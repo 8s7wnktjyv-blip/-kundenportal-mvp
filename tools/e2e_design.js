@@ -106,6 +106,11 @@ const BASIS = (process.env.BASE || 'http://localhost:8765/') + 'app/';
   await geh('einstellungen');
   ok(await ev(() => { const band = document.getElementById('pflicht-band'), f = document.querySelector('#inhalt form[data-f="betrieb"]'); return !!band && /IBAN/.test(band.innerText) && band.nextElementSibling === f; }), '4l. Einstellungen: Betriebsdaten zuerst, fehlende Pflichtangaben genannt');
 
+  // 4n) Kundenakte: Route, seltene Felder eingeklappt, Speichern geht weiter
+  const kid = await ev(async () => (await K.neu('kunden', { name: 'Akte Test', strasse: 'Gartenweg 3', plz: '91054', ort: 'Erlangen' })).id);
+  await geh('kunden/' + kid);
+  ok(await ev(() => { const r = document.querySelector('.kd-route'), d = document.querySelector('.kd-weitere'); return !!r && /destination=Gartenweg/.test(r.href) && !!d && !d.open && !!d.querySelector('[name=leitweg_id]'); }), '4n. Kundenakte: Route zur Adresse, weitere Angaben eingeklappt');
+
   // 4i) Kalender: + an einem Tag legt den Termin für genau diesen Tag an
   await geh('kalender');
   const tagIso = await ev(() => document.querySelectorAll('.kal-plus')[10].dataset.tag);

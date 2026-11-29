@@ -73,3 +73,23 @@
     f.insertAdjacentHTML("beforebegin", fehlt.length ? '<div class="hinweis-band" id="pflicht-band"><span><b>Für gültige Rechnungen fehlt noch:</b> ' + h(fehlt.join(", ")) + ".</span></div>" : '<div class="hinweis-band ok-band" id="pflicht-band"><span><b>✓ Betriebsdaten vollständig</b> – Ihre Rechnungen enthalten alle Pflichtangaben.</span></div>');
   };
 })();
+
+/* Kundenakte: Route zur Adresse, am Handy Vorgänge zuerst, selten genutzte Felder eingeklappt */
+(function () {
+  var V = K.views, h = U.h; if (!V.kunden) return; var alt = V.kunden.danach;
+  V.kunden.danach = async function (id, extra) {
+    if (alt) await alt(id, extra);
+    if (!id || id === "neu" || document.querySelector("#inhalt .kd-weitere")) return;
+    var k = await window.KDB.eins("kunden", id).catch(function () { return null; }); if (!k) return;
+    var knoepfe = document.querySelector("#inhalt .seite-kopf .kopf-knoepfe") || document.querySelector("#inhalt .seite-kopf");
+    var adr = [k.strasse, [k.plz, k.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    if (adr && knoepfe && !document.querySelector("#inhalt .kd-route")) { var a = document.createElement("a"); a.className = "btn btn-outline kd-route"; a.target = "_blank"; a.rel = "noopener"; a.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(adr); a.textContent = "Route"; var neu = knoepfe.querySelector(".btn-signal"); if (neu) neu.insertAdjacentElement("beforebegin", a); else knoepfe.appendChild(a); }
+    var form = document.querySelector('#inhalt form [name="rechnungsadresse"]'); form = form && form.closest("form"); if (!form) return;
+    var raster = form.querySelector(".raster"); if (raster && raster.parentElement) raster.parentElement.closest(".raster-2") && raster.closest(".raster-2").classList.add("kd-raster");
+    var felder = ["rechnungsadresse", "weitere", "ust_id", "leitweg_id"].map(function (n) { var el = form.querySelector('[name="' + n + '"]'); return el && el.closest(".fld"); }).filter(Boolean); if (!felder.length) return;
+    var voll = felder.some(function (f) { var i = f.querySelector("input, textarea"); return i && String(i.value).trim(); });
+    var d = document.createElement("details"); d.className = "kd-weitere"; d.open = voll; d.innerHTML = '<summary>Weitere Angaben <small>Rechnungsadresse, Ansprechpartner, USt-IdNr., E-Rechnung</small></summary><div class="raster"></div>';
+    felder[0].insertAdjacentElement("beforebegin", d); var ziel = d.querySelector(".raster");
+    felder.forEach(function (f) { var nx = f.nextElementSibling; ziel.appendChild(f); if (nx && nx.matches && nx.matches("button.mic, .mic-knopf, [data-a=diktat]")) ziel.appendChild(nx); });
+  };
+})();

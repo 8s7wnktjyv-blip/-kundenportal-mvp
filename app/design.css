@@ -370,3 +370,7 @@ a.hz-text { color: inherit; text-decoration: none; } a.hz-text:hover b { text-de
 .wk-weg:first-child { border-color: var(--signal-border); background: var(--signal-soft); }
 @media (max-width: 860px) { .wk-wege { grid-template-columns: 1fr; } }
 .ab-weiter { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.kd-weitere { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 14px; }
+.kd-weitere > summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 14px; } .kd-weitere > summary small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.kd-weitere[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; } .kd-weitere > .raster { padding-bottom: 14px; }
+@media (max-width: 860px) { .kd-raster > form { order: 2; } .kd-weitere > summary small { display: block; margin: 2px 0 0; } }
