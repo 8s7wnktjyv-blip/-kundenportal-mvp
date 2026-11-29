@@ -258,3 +258,8 @@ body.app-body .nz-karte, body.app-body .kf-preis { background: var(--surface); b
 body.app-body .stand-hinweis { border-radius: var(--r-sm); font-size: 13px; }
 body.app-body .stand-start { background: var(--erledigt-soft); color: var(--erledigt); }
 body.app-body .stand-hinweis .stand-int { background: var(--laeuft-soft); color: var(--laeuft); border-radius: var(--r-xs); }
+
+/* Logo wie in der App: Orange mit weißem „k.“ */
+body.app-body .app-brand .logo-mark { background: var(--marke) !important; }
+body.app-body .app-brand .logo-mark::before { color: #fff; }
+body.app-body .app-brand .logo-mark::after { background: #fff !important; }
