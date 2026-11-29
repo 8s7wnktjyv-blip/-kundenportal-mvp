@@ -32,6 +32,7 @@ Sie können alle Texte mit einem normalen Texteditor ändern. Empfehlung: **Visu
 | `js/rechner.js` | Angebots-Rechner auf der Startseite (Annahme: 10 % mehr Aufträge durch Nachfassen) |
 | `js/pflichtcheck.js` | Pflichten-Check auf der Hausverwaltungs-Seite (Heizungsprüfung § 60b GModG, Stand 11/2026). Regeln und Texte stehen in der Datei. Test: `python3 tools/e2e_pflichtcheck.py [basis-url]` |
 | `js/demo.js`, `css/demo.css` | Logik und Design der Demo. **Beispielkunden stehen ganz oben in `js/demo.js`** |
+| `css/demo-design.css` | Demo im Design der echten App („Präzision“: Inter, gleiche Farben, dunkle Seitenleiste). Farben immer zusammen mit `app/design.css` ändern |
 | `fonts/` | Schrift „Inter“, lokal gespeichert (DSGVO: keine Google-Server) |
 | `img/` | Bilder und Website-Symbol (Favicon) |
 | `sitemap.xml`, `robots.txt` | Für Google |
