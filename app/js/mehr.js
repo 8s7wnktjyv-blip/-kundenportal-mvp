@@ -243,7 +243,7 @@
           '<label class="btn btn-outline klein">Logo wählen<input type="file" accept="image/png,image/jpeg,image/svg+xml" hidden data-logo></label>' + (b.logo ? '<button type="button" class="btn btn-ghost klein" data-a="logoWeg">Entfernen</button>' : "") + "</div>" +
         '<div class="knoepfe"><button class="btn btn-signal">Speichern</button></div></form>' +
       '<section class="karte"><h2>Darstellung</h2><p>Nur für dieses Gerät.</p>' + U.feld("dunkel", "Dunkles Design verwenden", document.documentElement.getAttribute("data-theme") === "dark", { typ: "checkbox", attr: ' data-a-change="design"' }) + "</section>" +
-      '<section class="karte"><h2>Daten</h2><p>Alle Daten Ihres Betriebs als Datei herunterladen (z. B. für Ihren Steuerberater oder zur Sicherung).</p><button class="btn btn-outline" data-a="export">Daten herunterladen</button> <button class="btn btn-outline" data-a="beispiel">Beispieldaten anlegen</button> <a class="btn btn-ghost" href="#/fehler">Fehlerprotokoll</a></p><h3>Steuerberater</h3><p>Rechnungsausgangsbuch oder DATEV-Buchungsstapel für Ihren Steuerberater.</p><p><button class="btn btn-outline" data-a="steuerExport">Export für den Steuerberater</button> <button class="btn btn-outline" data-a="datevEinst">Konten und Beraternummer</button>' + (DB.modus === "lokal" ? ' <button class="btn btn-ghost gefahr" data-a="testReset">Testdaten löschen</button>' : "") + "</section>";
+      '<section class="karte"><h2>Daten</h2><p>Alle Daten Ihres Betriebs als Datei herunterladen (z. B. für Ihren Steuerberater oder zur Sicherung).</p><button class="btn btn-outline" data-a="export">Daten herunterladen</button> <button class="btn btn-outline" data-a="beispiel">Beispieldaten anlegen</button> <a class="btn btn-ghost" href="#/fehler">Fehlerprotokoll</a></p>' + (K.ctx.ich && K.ctx.ich.rolle === "gf" ? K.kuendigungKarte() : "") + '<h3>Steuerberater</h3><p>Rechnungsausgangsbuch oder DATEV-Buchungsstapel für Ihren Steuerberater.</p><p><button class="btn btn-outline" data-a="steuerExport">Export für den Steuerberater</button> <button class="btn btn-outline" data-a="datevEinst">Konten und Beraternummer</button>' + (DB.modus === "lokal" ? ' <button class="btn btn-ghost gefahr" data-a="testReset">Testdaten löschen</button>' : "") + "</section>";
   };
   K.formular.betrieb = async function (d) {
     var tage = String(d.nachfass_tage).split(/[,; ]+/).map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x > 0 && x < 100; }).sort(function (a, b) { return a - b; });
@@ -269,6 +269,20 @@
     var T = ["kunden", "anfragen", "angebote", "auftraege", "termine", "aufgaben", "berichte", "rechnungen", "zahlungen", "material", "aufmasse", "dokumente", "verlauf", "artikel", "vorlagen", "zeiten", "wartungen", "protokolle", "lager", "ausgaben", "kontostaende", "belege", "kasse"], out = { betrieb: K.ctx.betrieb, exportiert: new Date().toISOString() };
     for (var i = 0; i < T.length; i++) out[T[i]] = await K.liste(T[i]).catch(function () { return []; });
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "kundario-export-" + U.isoTag() + ".json"; a.click();
+  };
+  /* Kündigung und Löschung beantragen (Update 012) – nur Geschäftsführung, der Betreiber löscht frühestens nach 30 Tagen */
+  K.kuendigungKarte = function () {
+    var am = K.ctx.betrieb && K.ctx.betrieb.loeschung_beantragt_am;
+    return '<h3>Kündigen und Daten löschen</h3>' + (am
+      ? '<p class="hinweis">Löschung beantragt am ' + U.datum(am) + '. Ihre Daten werden frühestens 30 Tage danach und nach Vertragsende endgültig gelöscht. Bis dahin können Sie alles weiter nutzen und herunterladen.</p><p><button class="btn btn-outline" data-a="loeschungZurueck">Antrag zurücknehmen</button></p>'
+      : '<p class="still">Laden Sie vorher Ihre Daten herunter – Rechnungen müssen Sie selbst aufbewahren (in der Regel 8–10 Jahre). Die Löschung erfolgt frühestens 30 Tage nach dem Antrag und nach Vertragsende.</p><p><button class="btn btn-outline" data-a="loeschungAntrag">Löschung beantragen</button></p>');
+  };
+  K.aktion.loeschungAntrag = async function () {
+    if (!(await U.bestaetigen("Kündigung und Löschung aller Daten Ihres Betriebs beantragen? Haben Sie Ihre Daten heruntergeladen?", "Löschung beantragen", true))) return;
+    try { var t = await DB.rpc("loeschung_beantragen", { p_betrieb: K.bid(), p_an: true }); K.ctx.betrieb.loeschung_beantragt_am = t; U.toast("Löschung beantragt. Sie können den Antrag bis zur Löschung zurücknehmen."); K.neuLaden(); } catch (x) { U.fehler(x); }
+  };
+  K.aktion.loeschungZurueck = async function () {
+    try { await DB.rpc("loeschung_beantragen", { p_betrieb: K.bid(), p_an: false }); K.ctx.betrieb.loeschung_beantragt_am = null; U.toast("Antrag zurückgenommen."); K.neuLaden(); } catch (x) { U.fehler(x); }
   };
   K.aktion.testReset = async function () { if (!(await U.bestaetigen("Alle Testdaten in diesem Browser löschen?", "Löschen", true))) return; DB.testdatenLoeschen(); location.reload(); };
 })();

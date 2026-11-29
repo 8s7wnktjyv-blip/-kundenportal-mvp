@@ -322,7 +322,11 @@
             return { id: m.id, betrieb_name: m.betrieb_name, ort: m.ort, quelle: m.quelle, am: m.am, status: m.status, grund: m.grund, vertrag: m.status === "angenommen" && v ? { beginn: v.beginn, einrichtung: v.einrichtung, monatsbeitrag: v.monatsbeitrag, gekuendigt_am: v.gekuendigt_am, bezahlt: (v.bezahlt || []).slice(0, 2), provision_bezahlt_am: v.provision_bezahlt_am } : null };
           });
         }
-        if (fn === "betreiber_betriebe") { if (!istBetreiber()) throw Fehler("Nur für den Betreiber"); return T("betriebe").map(function (b0) { return { id: b0.id, name: b0.name, gewerk: b0.gewerk, ort: b0.ort, created_at: b0.created_at, partner_code: b0.partner_code || null }; }); }
+        if (fn === "betreiber_betriebe") { if (!istBetreiber()) throw Fehler("Nur für den Betreiber"); return T("betriebe").map(function (b0) { return { id: b0.id, name: b0.name, gewerk: b0.gewerk, ort: b0.ort, created_at: b0.created_at, partner_code: b0.partner_code || null, loeschung_beantragt_am: b0.loeschung_beantragt_am || null }; }); }
+        if (fn === "loeschung_beantragen") {   // wie Update 012: nur die Geschäftsführung
+          var mg = mitglied(a.p_betrieb); if (!mg || mg.rolle !== "gf") throw Fehler("Nur die Geschäftsführung");
+          var bl = T("betriebe").filter(function (x) { return x.id === a.p_betrieb; })[0]; bl.loeschung_beantragt_am = a.p_an ? new Date().toISOString() : null; speichere(); return bl.loeschung_beantragt_am;
+        }
         if (fn === "einladung_annehmen") {
           var i = T("einladungen").filter(function (x) { return x.token === a.p_token && !x.angenommen_at; })[0];
           if (!i) throw Fehler("Einladung ungültig oder schon verwendet");

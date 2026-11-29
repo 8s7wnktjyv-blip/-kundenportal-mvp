@@ -86,7 +86,7 @@
     return K.kopf(gruss + ", " + c.ich.name.split(" ")[0], "Das steht heute an – " + new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + ".") + (K.startCheckliste ? await K.startCheckliste() : "") +
       '<div class="kpis">' + (K.darf("anfragen") ? kpi("Neue Anfragen", anf.length, "warten auf Sie", "anfragen", "k-blau") : "") +
         (vertr ? kpi("Nachfassen fällig", faellig.length, "Angebote ohne Antwort", "nachfassen", "k-orange") + kpi("Offene Angebote", U.eur(ang.reduce(function (s, a) { return s + (+a.netto); }, 0)), ang.length + " gesendet, netto", "angebote", "k-lila") : "") +
-        kpi("Aufträge aktiv", au.length, U.eur(au.reduce(function (s, a) { return s + (+a.wert_netto); }, 0)) + " netto", "auftraege", "k-gruen") +
+        kpi("Aufträge aktiv", au.length, !K.darf("angebote") ? "in Arbeit oder geplant" : U.eur(au.reduce(function (s, a) { return s + (+a.wert_netto); }, 0)) + " netto", "auftraege", "k-gruen") +
         (fin ? kpi("Überfällig", U.eur(ueber.reduce(function (s, x) { return s + (+x.brutto); }, 0)), ueber.length + " Rechnungen", "rechnungen", ueber.length ? "k-rot" : "k-grau") : "") + "</div>" +
       '<div class="raster-2">' +
         '<section class="karte"><h2>Termine heute und morgen</h2>' + (ter.length ? '<ul class="liste">' + ter.map(function (t) { return '<li><a href="#/kalender/' + t.id + '"><b>' + (t.beginn.slice(0, 10) === heute ? "Heute" : "Morgen") + " " + U.zeit(t.beginn) + "</b> " + h(t.titel) + (t.kunde_id && km[t.kunde_id] ? " – " + h(km[t.kunde_id].name) : "") + "</a></li>"; }).join("") + "</ul>" : '<p class="still">Keine Termine.</p>') + '<a class="mehr" href="#/kalender">Zum Kalender</a></section>' +

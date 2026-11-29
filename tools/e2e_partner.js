@@ -75,6 +75,16 @@ const BASE = process.env.BASE || 'http://localhost:8765/', BASIS = BASE + 'app/'
 
   // 6) Normaler Betrieb kommt nicht in den Betreiberbereich
   await anmelden('huber@test.de', '#/betreiber'); ok(!(await body()).includes('Partnerbereich') && await ev(async () => !(await KDB.rpc('ist_betreiber'))), '6. Betrieb kommt nicht in den Betreiberbereich');
+  // 6b) Kündigung: Geschäftsführung beantragt Löschung, Betreiber sieht den Antrag (Update 012)
+  await p.goto('about:blank'); await p.goto(BASIS + '?testmodus#/einstellungen'); await warte(1200);
+  ok((await body()).includes('Kündigen und Daten löschen'), '6b. Einstellungen zeigen „Kündigen und Daten löschen“');
+  await p.click('[data-a=loeschungAntrag]'); await dlgOk(); await warte(800);
+  ok((await body()).includes('Löschung beantragt am'), '6c. Löschung beantragt und angezeigt');
+  await abmelden(); await anmelden('betreiber@kundario.test', '#/betreiber/vertraege'); await p.goto('about:blank'); await p.goto(BASIS + '?testmodus#/betreiber/vertraege'); await warte(1500);
+  ok((await body()).includes('Löschung beantragt am'), '6d. Betreiber sieht den Löschantrag');
+  await abmelden(); await anmelden('huber@test.de'); await p.goto('about:blank'); await p.goto(BASIS + '?testmodus#/einstellungen'); await warte(1200);
+  await p.click('[data-a=loeschungZurueck]'); await warte(800);
+  ok((await body()).includes('Löschung beantragen') && !(await body()).includes('Löschung beantragt am'), '6e. Antrag zurückgenommen');
   await p.setViewportSize({ width: 390, height: 844 }); await abmelden(); await anmelden('partner@test.de'); await warte(800);
   ok(await ev(() => document.documentElement.scrollWidth <= innerWidth + 1), '7. Partnerbereich am Handy ohne Überlauf');
   ok(js.filter(m => !/gibt es schon|TT\.MM\.JJJJ/.test(m)).length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 4)));

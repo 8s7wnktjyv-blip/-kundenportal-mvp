@@ -10,9 +10,9 @@
    Der eingebaute Versand von Supabase ist nur für Tests gedacht und auf wenige E-Mails pro Stunde begrenzt.
 5. **Auftragsverarbeitung:** In Supabase unter Organization → Legal den Vertrag zur Auftragsverarbeitung (DPA) abschließen.
 
-**★ Einfachster Weg für eine schon eingerichtete Datenbank – alle Updates auf einmal (Stand 23.11.2026):**
-Supabase → SQL Editor → New query → den ganzen Inhalt von `Kundario_Update_Sammel_004_bis_011.sql` einfügen → Run.
-Das ersetzt die einzelnen Updates 004 bis 011 unten. Es ist egal, welche davon schon gelaufen sind: Vorhandenes wird übersprungen, Daten bleiben erhalten, bei einem Fehler wird nichts geändert.
+**★ Einfachster Weg für eine schon eingerichtete Datenbank – alle Updates auf einmal (Stand 29.11.2026):**
+Supabase → SQL Editor → New query → den ganzen Inhalt von `Kundario_Update_Sammel_004_bis_012.sql` einfügen → Run.
+Das ersetzt die einzelnen Updates 004 bis 012 unten. Es ist egal, welche davon schon gelaufen sind: Vorhandenes wird übersprungen, Daten bleiben erhalten, bei einem Fehler wird nichts geändert.
 Danach einmal (eigene E-Mail-Adresse einsetzen): `insert into public.betreiber(user_id) select id from auth.users where email = 'ihre@adresse.de' on conflict do nothing;` – erst dann sehen Sie den Partnerbereich.
 
 Die einzelnen Updates (nur falls Sie sie lieber nacheinander ausführen):
@@ -50,3 +50,10 @@ Diese Punkte brauchen ein Konto oder einen Vertrag. Kundario hat dafür noch nic
 - **KI-Antworten im Assistenten:** vorbereitet in `supabase/functions/ki-assistent`. Braucht ein Konto bei einem KI-Anbieter mit Auftragsverarbeitungsvertrag. Secrets `KI_SCHLUESSEL` (optional `KI_MODELL`), Funktion bereitstellen, in `config.js` `kiAssistent: true`. Es wird nur die Frage gesendet, keine Kundendaten.
 - **Bank, Großhändler, Google/Outlook-Kalender, DATEV Unternehmen online:** brauchen jeweils einen Vertrag oder Zugang beim Anbieter. Bis dahin: Kontoauszug als CSV einlesen, Bestellung per E-Mail oder Datei, Termine als Kalenderdatei, Export als Datei.
 - **Supabase Pro:** Für den Echtbetrieb mit zahlenden Kunden (tägliche Sicherungen, kein Pausieren bei Inaktivität). Kostenpflichtig, Preis bitte auf supabase.com/pricing prüfen.
+
+**Update 012 (Kündigung und Löschung beantragen):** genauso mit `Kundario_Update_012.sql` (ist im Sammel-Update enthalten).
+
+**Löschanträge bearbeiten (Betreiber):** In der App unter Partnerbereich → Verträge steht „Löschung beantragt am …“.
+Frühestens 30 Tage danach und erst nach Ende des Vertrags endgültig löschen. Der Betrieb hat vorher „Daten herunterladen“ angeboten bekommen;
+die gesetzliche Aufbewahrung seiner Rechnungen ist Sache des Betriebs. Die endgültige Löschung bitte zusammen mit Claude durchführen
+(festgeschriebene Rechnungen sind gegen Löschen gesperrt – das muss bewusst und einmalig aufgehoben werden).
