@@ -98,9 +98,8 @@ select pg_temp.pruef((select count(*) from frist_nachweise) = 0, 'Montagekraft e
 -- und Nachweise hängen per Fremdschlüssel daran.
 select pg_temp.als('33333333-3333-3333-3333-333333333333');
 delete from objekte where name = 'Fristenstraße 7';
-reset role;
-select pg_temp.als('');
-select pg_temp.pruef((select count(*) from public.frist_nachweise) = 0, 'Objekte löschen entfernt auch die Nachweise');
+select pg_temp.pruef((select count(*) from frist_nachweise) = 0, 'Objekte löschen entfernt auch die Nachweise');
+select pg_temp.pruef((select count(*) from fristen) = 0, 'Objekte löschen entfernt auch die Fristen');
 
 reset role;
 select 'FRISTEN-SERVICE BESTANDEN' as ergebnis;
