@@ -42,7 +42,7 @@ jobs:
       - name: Update-Dateien sind mit den Migrationen identisch
         run: |
           fehler=0
-          for nr in 013; do
+          for nr in 013 014; do
             kopie="supabase/Kundario_Update_${nr}.sql"
             mig=$(ls supabase/migrations/${nr}_*.sql 2>/dev/null | head -1)
             if [ ! -f "$kopie" ]; then echo "FEHLT: $kopie"; fehler=1; continue; fi

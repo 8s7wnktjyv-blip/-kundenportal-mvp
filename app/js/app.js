@@ -53,7 +53,15 @@
     aussen: ["uebersicht", "assistent", "anfragen", "nachfassen", "kunden", "kalender", "suche", "auftraege", "plantafel", "berichte", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "angebote", "katalog", "vorlagen", "wartungen"],
     monteur: ["uebersicht", "assistent", "kalender", "suche", "auftraege", "plantafel", "berichte", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "kunden"]
   };
-  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "team" || view === "einstellungen") return r === "gf" || (view === "team" && r === "buero"); return !l || l.indexOf(view) > -1; };
+  /* Edition und Zusatzmodule: die Liste kommt aus der Datenbank (Tabelle funktionen),
+     damit sie nur an einer Stelle gepflegt wird. null = noch nicht geladen → nichts
+     sperren; maßgeblich bleibt ohnehin die Datenbank. */
+  K.funktionen = null;
+  K.hat = function (id) { return !K.funktionen || K.funktionen.indexOf(id) > -1; };
+  var EDITION_VIEW = { nachfassen: "nachfassen", plantafel: "plantafel", ablaeufe: "automatisierungen" };
+  K.editionGrund = function (view) { return EDITION_VIEW[view] && !K.hat(EDITION_VIEW[view]) ? { funktion: EDITION_VIEW[view] } : null; };
+  K.ladeFunktionen = async function () { try { var f = await DB.rpc("meine_funktionen", {}); K.funktionen = Array.isArray(f) ? f : null; } catch (e) { K.funktionen = null; } };
+  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; if (K.editionGrund(view)) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "team" || view === "einstellungen") return r === "gf" || (view === "team" && r === "buero"); return !l || l.indexOf(view) > -1; };
   K.rolleName = { gf: "Geschäftsführung", buero: "Büro", aussen: "Außendienst", monteur: "Montagekraft" };
   K.mitgliedName = function (id) { var m = K.ctx.team.filter(function (x) { return x.user_id === id; })[0]; return m ? m.name : ""; };
 
@@ -156,6 +164,7 @@
       K.ctx.ich = mg[0];
       K.ctx.betrieb = await DB.eins("betriebe", mg[0].betrieb_id);
       K.ctx.team = await DB.liste("mitglieder", { wo: { betrieb_id: K.ctx.betrieb.id }, sortiere: "name.asc" });
+      await K.ladeFunktionen();
       rahmen(); zeigen();
     } catch (x) {
       if (x && x.code === "abgemeldet") return authSeite("anmelden", x.message);
@@ -186,7 +195,7 @@
     var teile = (location.hash.replace(/^#\/?/, "") || "uebersicht").split("/"), view = teile[0], id = teile[1], extra = teile[2];
     if (!K.views[view]) { view = "uebersicht"; id = null; history.replaceState(null, "", location.pathname + location.search + "#/uebersicht"); }
     K.aktView = view;
-    if (!K.darf(view)) { view = "uebersicht"; U.toast("Dieser Bereich ist für Ihre Rolle nicht freigegeben."); }
+    if (!K.darf(view)) { var eg = K.editionGrund(view); view = "uebersicht"; U.toast(eg ? "Dieser Bereich ist in Ihrer Edition nicht enthalten. Kundario schaltet ihn auf Wunsch frei – Ihre Daten bleiben dabei erhalten." : "Dieser Bereich ist für Ihre Rolle nicht freigegeben."); }
     document.querySelectorAll(".nav a").forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("data-v") === view); });
     var m = $("#inhalt"), nr = ++laeuft;
     m.innerHTML = '<div class="laden">Wird geladen …</div>';
