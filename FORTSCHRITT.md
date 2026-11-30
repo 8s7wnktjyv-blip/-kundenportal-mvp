@@ -62,10 +62,15 @@ Testergebnis. Es gilt: was hier nicht mit einer CI-Nummer belegt ist, ist nicht 
 | 33 neue Prüfungen (Rechte, Grenzen, Protokoll, Zahlungen, Nummernkreis) | `supabase/tests/13_grundlagen_test.sql` |
 
 ### Getestet
-- CI-Lauf zu `3d434fb`: **3 von 3 grün** – Datenbank 29 s, JavaScript 11 s, Geheimnisse 7 s.
-  Darin: alle 13 Migrationen, **jede zweimal** ausgeführt, danach 13 Prüfdateien.
-- CI-Lauf zu `a8fd653` (Migration 014 + Oberfläche): Ergebnis siehe unten.
+- CI-Lauf zu `3d434fb` (Migration 013 + Prüfungen): **3 von 3 grün** – Datenbank 29 s,
+  JavaScript 11 s, Geheimnisse 7 s. Darin: alle 13 Migrationen, **jede zweimal**
+  ausgeführt, danach 13 Prüfdateien.
+- CI-Lauf zu `e3bd0e3` (Migration 014, Oberfläche, Prüfungen): **3 von 3 grün** –
+  Datenbank 28 s, JavaScript 11 s, Geheimnisse 5 s.
+  Zusammen **40 neue Einzelprüfungen** in `13_grundlagen_test.sql` und
+  `14_funktionen_test.sql`, alle bestanden.
 - **Nicht** getestet: die Oberfläche (Playwright-Tests laufen noch nicht im CI).
+  Die Änderung an `app.js` ist nur auf Syntax geprüft, nicht durchgeklickt.
 
 ### Offen / Risiko
 - **Ändern** von Kundendaten durch Montagekräfte ist weiter erlaubt (E-053).
