@@ -22,6 +22,7 @@ Das ersetzt die einzelnen Updates 004 bis 012 unten. Es ist egal, welche davon s
 | `Kundario_Update_014.sql` | Die App fragt beim Anmelden, welche Funktionen freigeschaltet sind |
 | `Kundario_Update_015.sql` | Rechnungsnummer vergibt die Datenbank; Storno und Korrekturrechnung |
 | `Kundario_Update_016.sql` | Fristen-Service: Nachweise je Frist, Erledigen mit Wiedervorlage, Liste der fälligen Fristen |
+| `Kundario_Update_017.sql` | Lager mit Bewegungen: Bestand ist die Summe aller Zu- und Abgänge |
 
 Die Dateien sind **exakte Kopien** der Migrationen in `supabase/migrations/`; die Prüfung im
 CI vergleicht sie Byte für Byte. Wer es einfacher will: die vier Dateien in **einer** Sitzung

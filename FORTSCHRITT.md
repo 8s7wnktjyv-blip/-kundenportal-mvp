@@ -191,3 +191,35 @@ sind die SQL-Tests da; beides zusammen deckt die Kette ab.
 
 ### Was Dominik tun muss
 - In Supabase **einmal** `supabase/Kundario_Update_016.sql` ausführen.
+
+---
+
+## Paket 5 – Modul E Teil 1: Lager mit Bewegungen (30.11.2026)
+
+**Branch:** `app-entwicklung` · **Migration:** `017_lager_bewegungen.sql`
+
+### Fertig
+| Was | Wo |
+|---|---|
+| **Jede Zu- und Abgabe wird gebucht** (Zugang, Abgang, Korrektur) mit Menge, Grund, Beleg und Auftrag | Tabelle `lager_bewegungen` |
+| **Der Bestand ist die Summe der Bewegungen** – ein Tippfehler kann ihn nicht mehr still verfälschen | Trigger `lager_bestand_nachziehen` |
+| **Abgang über dem Bestand wird abgelehnt** (mit Angabe, wie viel vorhanden ist) | `lager_buchen()` |
+| Gleichzeitige Abgänge können den Bestand nicht unter null drücken (Zeilensperre) | Trigger `lager_buchen_sperren` |
+| **Bewegungen sind unveränderlich** – kein Ändern, kein Löschen | Rechte-Entzug in der Migration |
+| **Startbestand einmalig übernommen** als Bewegung „Anfangsbestand“, mehrfach ausführbar | Ende der Migration |
+| Einfügedatei für Dominik | `supabase/Kundario_Update_017.sql` |
+| 22 Prüfungen (Zugang, Abgang, Grenzen, fremder Betrieb, Unveränderlichkeit) | `supabase/tests/17_lager_bewegungen_test.sql` |
+
+### Getestet
+- Ergebnis des CI-Laufs steht nach dem Push in der nächsten Zeile.
+
+### Offen / Risiko (wichtig)
+- **Die App bucht noch nicht über `lager_buchen`.** Die Lager-Ansicht schreibt den
+  Bestand weiterhin direkt. Solange beides nebeneinander läuft, kann der Bestand
+  von den Bewegungen abweichen. **Nächster Schritt in Modul E:** die Lager-Ansicht
+  auf `lager_buchen` umstellen (Zu-/Abgang statt Zahl überschreiben).
+- **Bestellungen und Wareneingang** (Lieferant, Bestellnummer, Teillieferung) fehlen
+  noch, ebenso Barcode-Scan und Fahrzeuglager als eigener Ort.
+
+### Was Dominik tun muss
+- In Supabase **einmal** `supabase/Kundario_Update_017.sql` ausführen.
