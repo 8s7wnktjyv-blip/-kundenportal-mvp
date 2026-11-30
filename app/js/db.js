@@ -376,6 +376,61 @@
           var bez = T("zahlungen").filter(function (z) { return z.rechnung_id === re.id; }).reduce(function (s, z) { return s + (+z.betrag); }, 0);
           return { rechnung: Object.assign({}, re, { bezahlt: bez }), kunde: kundeVon(re.kunde_id), betrieb: betriebVon(re.betrieb_id) };
         }
+        if (fn === "meine_funktionen") return null;   // Testmodus: alles freigeschaltet
+        if (fn === "rechnung_stellen") {              // wie Migration 015, nur im Browser
+          var rs = T("rechnungen").filter(function (x) { return x.id === a.p_rechnung; })[0];
+          if (!rs) throw Fehler("Rechnung nicht gefunden");
+          var ms = mitglied(rs.betrieb_id); if (!ms || ["gf", "buero"].indexOf(ms.rolle) < 0) throw Fehler("Für Rechnungen fehlt die Berechtigung");
+          if (rs.status !== "entwurf") throw Fehler("Diese Rechnung ist bereits gestellt.");
+          var bs = T("betriebe").filter(function (x) { return x.id === rs.betrieb_id; })[0];
+          var ks = T("kunden").filter(function (x) { return x.id === rs.kunde_id; })[0];
+          if (!ks) throw Fehler("Der Rechnung fehlt ein Kunde.");
+          if (!String(bs.strasse || "").trim() || !String(bs.plz || "").trim() || !String(bs.ort || "").trim()) throw Fehler("Dem Betrieb fehlt die vollständige Anschrift.");
+          if (!String(ks.strasse || "").trim() || !String(ks.ort || "").trim()) throw Fehler("Dem Kunden fehlt die vollständige Anschrift.");
+          if (!String(rs.leistungszeitraum || "").trim()) throw Fehler("Der Leistungszeitraum fehlt.");
+          var js = new Date().getFullYear(), schluessel = "RE-" + js, nummer = (bs.zaehler[schluessel] || 0) + 1;
+          bs.zaehler[schluessel] = nummer;
+          var nrs = schluessel + "-" + ("000" + nummer).slice(-4);
+          var f = new Date((rs.datum || heute()) + "T12:00:00"); f.setDate(f.getDate() + (+(bs.zahlungsziel_tage || 14)));
+          Object.assign(rs, { nr: nrs, status: "gestellt", gestellt_at: new Date().toISOString(), faellig: rs.faellig || f.toISOString().slice(0, 10) });
+          T("verlauf").push({ id: uuid(), betrieb_id: rs.betrieb_id, bezug_typ: "rechnung", bezug_id: rs.id, text: "Rechnung " + nrs + " gestellt", created_at: new Date().toISOString() });
+          speichere(); return { id: rs.id, nr: nrs, faellig: rs.faellig };
+        }
+        if (fn === "rechnung_stornieren") {           // wie Migration 015, nur im Browser
+          var rg = T("rechnungen").filter(function (x) { return x.id === a.p_rechnung; })[0];
+          if (!rg) throw Fehler("Rechnung nicht gefunden");
+          var mg2 = mitglied(rg.betrieb_id); if (!mg2 || ["gf", "buero"].indexOf(mg2.rolle) < 0) throw Fehler("Für Rechnungen fehlt die Berechtigung");
+          if (["gestellt", "teilbezahlt", "bezahlt"].indexOf(rg.status) < 0) throw Fehler("Nur gestellte Rechnungen lassen sich stornieren.");
+          if (rg.storno_von) throw Fehler("Eine Stornorechnung lässt sich nicht stornieren.");
+          if (T("rechnungen").some(function (x) { return x.storno_von === rg.id; })) throw Fehler("Diese Rechnung ist bereits storniert.");
+          var bg = T("betriebe").filter(function (x) { return x.id === rg.betrieb_id; })[0];
+          var jg = new Date().getFullYear(), sg = "RE-" + jg, ng = (bg.zaehler[sg] || 0) + 1; bg.zaehler[sg] = ng;
+          var nrg = sg + "-" + ("000" + ng).slice(-4);
+          var gg = { id: uuid(), created_at: new Date().toISOString(), betrieb_id: rg.betrieb_id, nr: nrg, art: "gutschrift",
+            kunde_id: rg.kunde_id, auftrag_id: rg.auftrag_id || null, mwst: rg.mwst, steuerfall: rg.steuerfall || "normal",
+            netto: -(+rg.netto), brutto: -(+rg.brutto), datum: heute(), faellig: heute(), status: "gestellt",
+            gestellt_at: new Date().toISOString(), leistungszeitraum: rg.leistungszeitraum || null, portal_token: uuid(),
+            portal_aktiv: true, storno_von: rg.id, storno_grund: String(a.p_grund || "").slice(0, 500) || null,
+            positionen: [{ id: uuid(), typ: "pos", text: "Storno zu Rechnung " + rg.nr, menge: 1, einheit: "pausch.", preis: -(+rg.netto) }] };
+          T("rechnungen").push(gg); rg.status = "storniert";
+          T("verlauf").push({ id: uuid(), betrieb_id: rg.betrieb_id, bezug_typ: "rechnung", bezug_id: rg.id, text: "Storniert durch Stornorechnung " + nrg, created_at: new Date().toISOString() });
+          speichere(); return { id: gg.id, nr: nrg, storno_von: rg.nr };
+        }
+        if (fn === "rechnung_korrektur_anlegen") {     // wie Migration 015, nur im Browser
+          var rk = T("rechnungen").filter(function (x) { return x.id === a.p_rechnung; })[0];
+          if (!rk) throw Fehler("Rechnung nicht gefunden");
+          var mk = mitglied(rk.betrieb_id); if (!mk || ["gf", "buero"].indexOf(mk.rolle) < 0) throw Fehler("Für Rechnungen fehlt die Berechtigung");
+          if (rk.status === "entwurf") throw Fehler("Ein Entwurf wird einfach geändert, dafür braucht es keine Korrekturrechnung.");
+          var nk = { id: uuid(), created_at: new Date().toISOString(), betrieb_id: rk.betrieb_id,
+            nr: "ENTWURF-" + uuid().slice(0, 10), art: rk.art || "rechnung", kunde_id: rk.kunde_id, auftrag_id: rk.auftrag_id || null,
+            mwst: rk.mwst, steuerfall: rk.steuerfall || "normal", netto: rk.netto, brutto: rk.brutto, datum: heute(), faellig: null,
+            status: "entwurf", leistungszeitraum: rk.leistungszeitraum || null, portal_token: uuid(), portal_aktiv: true,
+            korrektur_von: rk.id, storno_grund: String(a.p_grund || "").slice(0, 500) || null,
+            positionen: JSON.parse(JSON.stringify(rk.positionen || [])) };
+          T("rechnungen").push(nk);
+          T("verlauf").push({ id: uuid(), betrieb_id: rk.betrieb_id, bezug_typ: "rechnung", bezug_id: nk.id, text: "Korrekturentwurf zu Rechnung " + rk.nr, created_at: new Date().toISOString() });
+          speichere(); return { id: nk.id, korrektur_von: rk.nr };
+        }
         throw Fehler("Unbekannte Funktion " + fn);
       },
       datei: {

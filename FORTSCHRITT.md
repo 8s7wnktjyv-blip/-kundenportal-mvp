@@ -104,3 +104,58 @@ Testergebnis. Es gilt: was hier nicht mit einer CI-Nummer belegt ist, ist nicht 
 | Verständliche Meldung statt „für Ihre Rolle nicht freigegeben“ | `app.js` |
 | Cache-Nummer erhöht, damit Browser die neue Fassung laden | `app/index.html`, `app/sw.js` |
 | 13 Prüfungen: Pro/Start, gekauftes Modul, Rückschalten, ohne Anmeldung gesperrt | `supabase/tests/14_funktionen_test.sql` |
+
+---
+
+## Paket 2 – Oberfläche im Browser geprüft (30.11.2026)
+
+**Branch:** `app-entwicklung` · Commit `da46a4e`
+
+| Was | Wo |
+|---|---|
+| **Alle 17 Ende-zu-Ende-Tests laufen bei jedem Push** in Chromium | `.github/workflows/pruefungen.yml` (Job „Oberfläche“) |
+| Nur Entwicklungswerkzeuge, kein Bau-Schritt für die Website | `package.json` |
+
+**Testergebnis (CI-Lauf `da46a4e`): 4 von 4 Prüfungen grün.**
+Datenbank 33 s · JavaScript 10 s · Geheimnisse 7 s · **Oberfläche 9 min 36 s**.
+
+Damit ist zum ersten Mal belegt: Anmeldung, Betrieb anlegen, Anfragen, Angebote,
+Aufmaß, Berichte, Plantafel, Rechnungen, Kasse, Lager, Verwaltung, Partnerbereich
+und das Design funktionieren im Browser – nicht nur die Datenbank.
+
+**Grenze dieser Prüfung:** Sie läuft im **Testmodus** (ohne Server, Daten im Browser).
+Sie beweist Oberfläche und Logik, nicht die Verbindung zur echten Datenbank. Dafür
+sind die SQL-Tests da; beides zusammen deckt die Kette ab.
+
+---
+
+## Paket 3 – Modul F Teil 1: Rechnungen rechtssicher (30.11.2026)
+
+**Branch:** `app-entwicklung` · **Migration:** `015_rechnung_stellen.sql`
+
+### Fertig
+| Was | Wo |
+|---|---|
+| **Rechnungsnummer vergibt nur die Datenbank**, atomar beim Stellen; Entwürfe tragen `ENTWURF-…` und verbrauchen keine Nummer | `rechnung_stellen()` |
+| **Pflichtangaben nach § 14 UStG werden geprüft** (Anschriften, Steuernummer/USt-IdNr., Leistungszeitraum, Betrag, Positionen) | `rechnung_stellen()` |
+| **Fälligkeit** aus Zahlungsziel, sofern nicht gesetzt | `rechnung_stellen()` |
+| **Storno in einem Schritt**: Gutschrift mit eigener Nummer, negierten Beträgen, Verweis; nur einmal je Rechnung (Unique-Index) | `rechnung_stornieren()` |
+| **Korrekturrechnung** als bearbeitbarer Entwurf mit Verweis | `rechnung_korrektur_anlegen()` |
+| Verknüpfung nach dem Stellen unveränderlich | Trigger `rechnung_verknuepfung_schutz` |
+| Oberfläche: „Rechnung stellen“ nutzt die Datenbank-Funktion, neuer Knopf „Korrekturrechnung“ | `app/js/geld.js` |
+| Testmodus spiegelt die drei neuen Funktionen | `app/js/db.js` |
+| Einfügedatei für Dominik | `supabase/Kundario_Update_015.sql` |
+| 30 Prüfungen (Nummer, Festschreibung, Rechte, Pflichtangaben, Storno, Korrektur) | `supabase/tests/15_rechnung_stellen_test.sql` |
+
+### Getestet
+- Ergebnis des CI-Laufs steht nach dem Push in der nächsten Zeile.
+
+### Offen
+- **E-Rechnung als ZUGFeRD** (PDF mit eingebettetem XML) fehlt weiterhin; XRechnung ist
+  vorhanden. Die Prüfung mit dem KoSIT-Validator ist noch nicht im CI.
+- **Mahnzinsen** werden nicht berechnet (nur Mahnstufen).
+- Eine **Zahlung auf eine Stornorechnung** wird abgelehnt (negativer Betrag) – richtig,
+  aber Auszahlungen an Kunden lassen sich damit nicht abbilden.
+
+### Was Dominik tun muss
+- In Supabase **einmal** `supabase/Kundario_Update_015.sql` ausführen.

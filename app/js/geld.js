@@ -227,6 +227,7 @@
       (offen ? '<button class="btn btn-signal" data-a="rechnungStellen" data-id="' + id + '">Rechnung stellen</button>' : "") +
       (r.status === "gestellt" || r.status === "teilbezahlt" ? '<button class="btn btn-signal" data-a="zahlung" data-id="' + id + '">Zahlung erfassen</button><button class="btn btn-outline" data-a="mahnen" data-id="' + id + '">Zahlungserinnerung</button><button class="btn btn-outline" data-a="rechnungLink" data-id="' + id + '">Kundenlink</button>' : "") +
       (!offen ? '<button class="btn btn-outline" data-a="xrechnung" data-id="' + id + '" title="Strukturierte Rechnung (XRechnung) für Behörden und Firmen">E-Rechnung (XML)</button><button class="btn btn-ghost" data-a="portalSperren" data-t="rechnungen" data-id="' + id + '">' + (r.portal_aktiv === false ? "Kundenlink freigeben" : "Kundenlink sperren") + "</button>" : "") +
+      (!offen && r.status !== "storniert" ? '<button class="btn btn-outline" data-a="korrektur" data-id="' + id + '">Korrekturrechnung</button>' : "") +
       (!offen && r.status !== "storniert" && !bez ? '<button class="btn btn-ghost gefahr" data-a="stornieren" data-id="' + id + '">Stornieren</button>' : "");
     return K.kopf((offen ? "Rechnungsentwurf" : ARTNAME[r.art] + " " + r.nr), (k ? k.name : "") + (offen ? " · Die Rechnungsnummer wird beim Stellen vergeben" : " · " + U.datum(r.datum) + " · fällig " + U.datum(r.faellig) + " · " + K.ST.rechnung[r.status][0]), kn) +
       (!offen && r.status !== "storniert" ? '<div class="kpis"><div class="kpi"><span>Betrag</span><b>' + U.eur(r.brutto) + '</b></div><div class="kpi"><span>Bezahlt</span><b>' + U.eur(bez) + '</b></div><div class="kpi' + (rest > 0 && r.faellig < U.isoTag() ? " rot" : "") + '"><span>Offen</span><b>' + U.eur(rest) + "</b>" + (r.mahnstufe ? "<small>" + r.mahnstufe + ". Erinnerung gesendet</small>" : "") + "</div></div>" : "") +
@@ -264,10 +265,11 @@
     if (!r.positionen.some(function (p) { return p.typ === "pos" && String(p.text).trim(); })) fehlt.push("mindestens eine Position");
     if (fehlt.length) throw new Error("Für eine gültige Rechnung fehlt noch: " + fehlt.join(", ") + ". Betriebsdaten unter Einstellungen.");
     if (!(await U.bestaetigen("Rechnung über " + U.eur(r.brutto) + " stellen? Danach bekommt sie eine feste Nummer und kann nicht mehr geändert, nur noch storniert werden.", "Rechnung stellen"))) return;
-    var nr = await K.nr("RE"), heute = U.isoTag();
+    var heute = U.isoTag();
     var dok = { absender: { name: b.name, inhaber: b.inhaber, strasse: b.strasse, plz: b.plz, ort: b.ort, telefon: b.telefon, email: b.email, steuernummer: b.steuernummer, ust_id: b.ust_id, bank: b.bank, iban: b.iban, bic: b.bic, logo: b.logo || null },
       empfaenger: { name: k.name, strasse: k.strasse, plz: k.plz, ort: k.ort, email: k.email || null, ust_id: k.ust_id || null, leitweg_id: k.leitweg_id || null, rechnungsadresse: k.rechnungsadresse || null, id: k.id }, erstellt_von: K.ctx.ich.name };
-    await DB.aendern("rechnungen", r.id, { nr: nr, datum: heute, faellig: U.plusTage(heute, b.zahlungsziel_tage), status: "gestellt", gestellt_at: new Date().toISOString(), dokument: dok });
+    await DB.aendern("rechnungen", r.id, { datum: heute, dokument: dok });
+    var st = await DB.rpc("rechnung_stellen", { p_rechnung: r.id }), nr = st.nr;   // Nummer vergibt die Datenbank, atomar
     var ids = {}; r.positionen.forEach(function (p) { if (p.bericht) ids[p.bericht] = 1; });
     for (var bid in ids) await DB.aendern("berichte", bid, { status: "abgerechnet" }).catch(function () {});
     await K.verlauf("rechnung", r.id, "Rechnung " + nr + " gestellt (" + U.eur(r.brutto) + ")"); if (r.auftrag_id) await K.verlauf("auftrag", r.auftrag_id, "Rechnung " + nr + " gestellt"); if (k) await K.verlauf("kunde", k.id, "Rechnung " + nr + " über " + U.eur(r.brutto));
@@ -303,9 +305,22 @@
   };
   K.aktion.stornieren = async function (el) {
     var r = await DB.eins("rechnungen", el.dataset.id);
-    if (!(await U.bestaetigen("Rechnung " + r.nr + " stornieren? Es wird eine Stornorechnung (Gutschrift) mit eigener Nummer erzeugt.", "Stornieren", true))) return;
-    var nr = await K.nr("RE");
-    await K.neu("rechnungen", { nr: nr, art: "gutschrift", kunde_id: r.kunde_id, auftrag_id: r.auftrag_id, mwst: r.mwst, positionen: [{ id: U.uuid(), typ: "pos", text: "Storno zu Rechnung " + r.nr + " vom " + U.datum(r.datum), menge: 1, einheit: "pausch.", preis: -(+r.netto) }], netto: -(+r.netto), brutto: -(+r.brutto), status: "bezahlt", datum: U.isoTag(), faellig: U.isoTag(), leistungszeitraum: r.leistungszeitraum });
-    await DB.aendern("rechnungen", r.id, { status: "storniert" }); await K.verlauf("rechnung", r.id, "Storniert durch " + nr); K.neuLaden();
+    var d = await U.dialog("Rechnung " + r.nr + " stornieren",
+      "<p>Es wird eine <b>Stornorechnung</b> mit eigener Nummer angelegt. Die ursprüngliche Rechnung bleibt unverändert und wird als storniert gekennzeichnet.</p>" +
+      U.feld("grund", "Grund (erscheint auf der Stornorechnung)", "", { pflicht: true, ph: "z. B. falscher Betrag, Auftrag storniert" }),
+      [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Stornieren", primaer: true }]);
+    if (!d) return;
+    var g = await DB.rpc("rechnung_stornieren", { p_rechnung: r.id, p_grund: d.daten.grund });
+    U.toast("Stornorechnung " + g.nr + " angelegt."); K.neuLaden();
+  };
+  K.aktion.korrektur = async function (el) {
+    var r = await DB.eins("rechnungen", el.dataset.id);
+    var d = await U.dialog("Korrekturrechnung anlegen",
+      "<p>Es entsteht ein <b>Entwurf</b> mit den bisherigen Positionen, der auf " + h(r.nr) + " verweist. Sie ändern ihn und stellen ihn danach normal.</p>" +
+      U.feld("grund", "Grund der Korrektur", "", { pflicht: true, ph: "z. B. falsche Menge" }),
+      [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Entwurf anlegen", primaer: true }]);
+    if (!d) return;
+    var k = await DB.rpc("rechnung_korrektur_anlegen", { p_rechnung: r.id, p_grund: d.daten.grund });
+    U.toast("Korrekturentwurf angelegt."); K.go("rechnungen/" + k.id);
   };
 })();
