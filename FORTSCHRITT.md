@@ -334,7 +334,7 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - In Supabase **einmal** `supabase/Kundario_Update_019.sql` ausführen (nach 018). Keine Datei wird automatisch eingespielt.
 
 ### Testergebnis
-- Der Datenbankbindungs-Fix `0fcd066` wurde wegen eines PDF-Schrift-Subsetting-Fehlers durch den statischen Figtree-TTF-Fix `5eb737d` ergänzt. Für `5eb737d` sind Datenbank, JavaScript und Geheimnisprüfung grün; der Browser-Ende-zu-Ende-Test läuft noch. Daher ist die CI nicht grün und der Fix noch nicht auf Live übertragen.
+- Der Datenbankbindungs-Fix `0fcd066` wurde durch den statischen Figtree-TTF-Fix `5eb737d` ergänzt. Für `5eb737d` sind Datenbank, JavaScript und Geheimnisprüfung grün; der Browser-Ende-zu-Ende-Test ist nach 10 Minuten fehlgeschlagen. Der CI-Log enthält im Agent-Zugriff nicht die konkrete fehlerhafte Assertion. Die CI ist nicht grün; der Fix ist nicht auf Live übertragen.
 
 ---
 
@@ -356,5 +356,25 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - In Supabase der Reihe nach ausführen: `supabase/Kundario_Update_019.sql` (falls noch nicht geschehen), danach `supabase/Kundario_Update_020.sql`.
 
 ### Testergebnis
-- CI-Ergebnis steht noch aus.
+- CI für Punkt 6 läuft nach Push von `074fdf9`; noch kein Ergebnis.
 - Nächster Punkt: 7 – GAEB-Export.
+
+---
+
+## Arbeitspaket – Punkt 7: GAEB-Export (03.12.2026)
+
+### Umgesetzt, aber noch nicht als fertig bestätigt
+- Kundario übernimmt GAEB-DA-XML-Ausschreibungen und gibt bepreiste Leistungsverzeichnisse als GAEB DA XML 3.3, Phase 84 (.x84), zurück.
+- Der Export erhält Ordnungszahlen, Mengen, Einheiten, Positions-IDs, Hierarchie und Preise. Unnummerierte zusätzliche Positionen werden jetzt mit einer klaren Meldung blockiert statt still ausgelassen.
+- Der E2E-Test prüft Datei-XML, Preise, Summen, Ordnungszahlen und den Schutz vor still ausgelassenen Positionen.
+
+### Offen / Risiko
+- CI für diesen Stand läuft; ein externer GAEB-Prüfer und der Import in ein Vergabeportal wurden nicht ausgeführt.
+- Ob und wie Zusatzpositionen außerhalb des importierten LV automatisch nummeriert werden sollen, ist in E-082 offen.
+
+### Was Dominik tun muss
+- Keine Supabase-Datei für diesen Punkt.
+
+### Testergebnis
+- CI läuft für den Stand mit Punkt 6/7; noch kein Ergebnis.
+- Nächster Punkt: 8 – Mieter-Meldung per QR am Objekt.

@@ -206,6 +206,8 @@
   var xe = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]; }); };
   var z3 = function (x) { return (Math.round(x * 1000) / 1000).toFixed(3); }, z2 = function (x) { return rund(x).toFixed(2); };
   K.gaebAngebot = function (a, betrieb) {   // GAEB DA XML 3.3, Phase 84 (Angebotsabgabe)
+    var ohneOZ = (a.positionen || []).filter(function (p) { return p.typ === "pos" && (!p.gaeb || !p.gaeb.oz); });
+    if (ohneOZ.length) throw new Error(ohneOZ.length + " Position(en) haben keine GAEB-Ordnungszahl. Bitte vor dem Export prüfen; unnummerierte Positionen werden nicht stillschweigend ausgelassen.");
     var root = { kinder: [], items: [] }, stapel = [root];
     a.positionen.forEach(function (p) {
       if (!p.gaeb) return;
