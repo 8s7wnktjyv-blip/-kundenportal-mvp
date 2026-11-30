@@ -109,3 +109,15 @@ Diese Einträge **ersetzen alle früheren Beschränkungen des Funktionsumfangs**
 | E-062 | **Korrekturrechnung als Entwurfskopie** (`rechnung_korrektur_anlegen`) mit Verweis `korrektur_von`; die Nummer kommt erst beim Stellen | Ein Nachtrag zur Rechnung ist der übliche Weg; der Entwurf lässt sich prüfen, bevor er eine Nummer bekommt | Rechnung direkt nach Versand änderbar (unzulässig) | **umgesetzt** |
 | E-063 | **Jede Server-Funktion bekommt eine Entsprechung im Testmodus** (`app/js/db.js`), sonst schlägt die Demo fehl | Die Demo läuft ohne Server; ohne Entsprechung bricht sie mit „Unbekannte Funktion“. Die Browser-Tests im CI würden das sofort melden | Testmodus auf alte Funktionen beschränken | **umgesetzt** (Regel in `docs/PLAN-GESAMT.md`-Anhang unten) |
 | E-064 | **Die Oberfläche wird jetzt bei jedem Push im Browser geprüft** (Playwright, 17 Testdateien, Chromium) | Bis dahin war jede Aussage über die Oberfläche eine Behauptung. Laufzeit rund 10 Minuten je Push, im öffentlichen Repository kostenlos | nur Syntaxprüfung | **umgesetzt** |
+
+---
+
+## Entscheidungen aus Modul D Teil 1 (Fristen-Service), 30.11.2026
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-065 | **Nachweise als eigene Tabelle** `frist_nachweise` (mehrere je Frist) statt eines Pfads in der Frist | Eine Prüfung hat oft mehrere Papiere (Prüfbericht, Rechnung, Foto). Der alte Einzelpfad wurde beim zweiten Upload überschrieben | weiter ein Pfad je Frist | **umgesetzt** (Migration 016) |
+| E-066 | **Erledigen und Wiedervorlage in einer Funktion** `frist_erledigen`; die nächste Frist entsteht in derselben Transaktion | Vorher legte der Browser die Folgefrist an: bei Abbruch war die Frist erledigt, aber die nächste fehlte – der Kunde hätte sie nie gesehen | zwei getrennte Aufrufe | **umgesetzt** |
+| E-067 | **Status und Erledigt-Datum können nicht widersprechen** (Trigger `frist_status_pruefen`) | „offen mit Erledigt-Datum“ hätte den Fristenlauf verfälscht und die Mahnlogik verwirrt | Prüfung nur in der Oberfläche | **umgesetzt** |
+| E-068 | **Erinnerungen fragt die App als Liste ab** (`fristen_faellig`), kein Serverversand | Ohne E-Mail-Anbieter (nicht freigegeben) kann nichts verschickt werden; die Liste speist Morgenbericht und Glocke | Serverversand mit SMTP (kostenpflichtig, nicht freigegeben) | **umgesetzt**, Versand offen |
+| E-069 | **Testdaten werden am Ende jedes Testlaufs wieder entfernt** | Spätere Prüfdateien erwarten eine bestimmte Ausgangslage; ein Test darf den nächsten nicht brechen | jeder Test legt eigenes Konto an (aufwendig) | **umgesetzt** |

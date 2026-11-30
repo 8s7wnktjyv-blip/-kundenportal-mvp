@@ -159,3 +159,35 @@ sind die SQL-Tests da; beides zusammen deckt die Kette ab.
 
 ### Was Dominik tun muss
 - In Supabase **einmal** `supabase/Kundario_Update_015.sql` ausführen.
+
+---
+
+## Paket 4 – Modul D Teil 1: Fristen-Service (30.11.2026)
+
+**Branch:** `app-entwicklung` · **Migration:** `016_fristen_service.sql`
+
+### Fertig
+| Was | Wo |
+|---|---|
+| **Nachweise als eigene Ablage**, mehrere je Frist (Prüfbericht, Rechnung, Foto) | Tabelle `frist_nachweise` |
+| **Erledigen in einem Schritt**: Datum, Vermerk, Nachweis – und die **nächste Frist** entsteht in derselben Transaktion | `frist_erledigen()` |
+| **Fällige Fristen als Liste** für Morgenbericht und Erinnerungen (30 Tage, überfällig markiert) | `fristen_faellig()` |
+| Status und Erledigt-Datum können nicht widersprechen | Trigger `frist_status_pruefen` |
+| App: „Erledigt“ nutzt die Datenbank-Funktion, Nachweise werden abgelegt und angezeigt | `app/js/verwaltung.js` |
+| Testmodus spiegelt beide Funktionen | `app/js/db.js` |
+| Einfügedatei für Dominik | `supabase/Kundario_Update_016.sql` |
+| 20 Prüfungen (Nachweis, Wiedervorlage, fremder Betrieb, Statusregel) | `supabase/tests/16_fristen_service_test.sql` |
+
+### Getestet
+- Ergebnis des CI-Laufs steht nach dem Push in der nächsten Zeile.
+
+### Offen
+- **Erinnerungen werden nicht verschickt** (kein E-Mail-Anbieter freigegeben). Sie
+  erscheinen im Programm; das ist so gewollt und in `E-068` festgehalten.
+- **Wiederholungen nach § 60b** rechnet die App, die Datenbank prüft sie nicht nach
+  (die Hausverwaltung bleibt verantwortlich).
+- Eine **Sammel-Erinnerung** über alle Objekte (ein Schreiben für die Verwaltung)
+  fehlt noch.
+
+### Was Dominik tun muss
+- In Supabase **einmal** `supabase/Kundario_Update_016.sql` ausführen.
