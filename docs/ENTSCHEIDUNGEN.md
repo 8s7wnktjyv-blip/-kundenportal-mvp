@@ -121,3 +121,13 @@ Diese Einträge **ersetzen alle früheren Beschränkungen des Funktionsumfangs**
 | E-067 | **Status und Erledigt-Datum können nicht widersprechen** (Trigger `frist_status_pruefen`) | „offen mit Erledigt-Datum“ hätte den Fristenlauf verfälscht und die Mahnlogik verwirrt | Prüfung nur in der Oberfläche | **umgesetzt** |
 | E-068 | **Erinnerungen fragt die App als Liste ab** (`fristen_faellig`), kein Serverversand | Ohne E-Mail-Anbieter (nicht freigegeben) kann nichts verschickt werden; die Liste speist Morgenbericht und Glocke | Serverversand mit SMTP (kostenpflichtig, nicht freigegeben) | **umgesetzt**, Versand offen |
 | E-069 | **Testdaten werden am Ende jedes Testlaufs wieder entfernt** | Spätere Prüfdateien erwarten eine bestimmte Ausgangslage; ein Test darf den nächsten nicht brechen | jeder Test legt eigenes Konto an (aufwendig) | **umgesetzt** |
+
+---
+
+## Entscheidungen aus Modul E Teil 1 (Lager), 30.11.2026
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-070 | **Der Bestand ist die Summe der Bewegungen**, nicht eine gepflegte Zahl. Die App bucht Zu- und Abgänge über `lager_buchen` | Eine gepflegte Zahl kann sich vertippen und erklärt nichts. Mit Bewegungen ist jede Abweichung erklärbar („wo ist die Ware hin?“) – und der Bestand kann nicht still falsch werden | Bestand weiter als Feld führen, Bewegungen nur als Protokoll | **umgesetzt** (Migration 017) |
+| E-071 | **Bewegungen sind unveränderlich** (kein Ändern, kein Löschen) | Das ist die Voraussetzung dafür, dass die Summe stimmt. Korrekturen laufen als eigene Bewegung „Korrektur“ | Ändern erlauben (Summe wäre nicht mehr nachvollziehbar) | **umgesetzt** |
+| E-072 | **Startbestand wird als Bewegung „Anfangsbestand“ übernommen**, nur wo noch keine Bewegung existiert | Bestehende Bestände dürfen nicht verschwinden; die Migration bleibt mehrfach ausführbar | Bestand auf 0 setzen (Datenverlust) | **umgesetzt** |
