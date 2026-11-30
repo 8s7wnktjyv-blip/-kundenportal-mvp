@@ -431,6 +431,42 @@
           T("verlauf").push({ id: uuid(), betrieb_id: rk.betrieb_id, bezug_typ: "rechnung", bezug_id: nk.id, text: "Korrekturentwurf zu Rechnung " + rk.nr, created_at: new Date().toISOString() });
           speichere(); return { id: nk.id, korrektur_von: rk.nr };
         }
+        if (fn === "frist_erledigen") {           // wie Migration 016, nur im Browser
+          var fz = T("fristen").filter(function (x) { return x.id === a.p_frist; })[0];
+          if (!fz) throw Fehler("Frist nicht gefunden");
+          if (!mitglied(fz.betrieb_id)) throw Fehler("Kein Zugriff auf diese Frist");
+          if (fz.status === "erledigt") throw Fehler("Diese Frist ist bereits erledigt.");
+          var dz = a.p_datum || heute();
+          fz.status = "erledigt"; fz.erledigt_am = dz;
+          if (String(a.p_nachweis || "").trim()) fz.nachweis = String(a.p_nachweis).trim().slice(0, 200);
+          T("verlauf").push({ id: uuid(), betrieb_id: fz.betrieb_id, bezug_typ: "frist", bezug_id: fz.id,
+            text: "Frist erledigt am " + dz + ": " + fz.titel, created_at: new Date().toISOString() });
+          var nz = null;
+          if (fz.intervall_monate) {
+            var wz = new Date(dz + "T12:00"); wz.setMonth(wz.getMonth() + (+fz.intervall_monate));
+            var neuf = Object.assign({}, JSON.parse(JSON.stringify(STANDARD.fristen || {})), {
+              id: uuid(), created_at: new Date().toISOString(), betrieb_id: fz.betrieb_id, objekt_id: fz.objekt_id,
+              anlage_id: fz.anlage_id || null, titel: fz.titel, grundlage: fz.grundlage || "eigen",
+              faellig: wz.toISOString().slice(0, 10), intervall_monate: fz.intervall_monate, status: "offen",
+              fachbetrieb: fz.fachbetrieb || null, notiz: fz.notiz || null });
+            T("fristen").push(neuf); nz = neuf.id;
+          }
+          speichere(); return { frist: fz.id, erledigt_am: dz, naechste: nz };
+        }
+        if (fn === "fristen_faellig") {            // wie Migration 016, nur im Browser
+          var tage = a.p_tage == null ? 30 : +a.p_tage, grenze = new Date(); grenze.setDate(grenze.getDate() + tage);
+          var grenzeS = grenze.toISOString().slice(0, 10);
+          var meine = T("mitglieder").filter(function (x) { return u && x.user_id === u.id && x.aktiv; }).map(function (x) { return x.betrieb_id; });
+          return T("fristen").filter(function (x) { return meine.indexOf(x.betrieb_id) > -1 && x.status !== "erledigt" && x.faellig <= grenzeS; })
+            .sort(function (x, y) { return x.faellig < y.faellig ? -1 : 1; })
+            .map(function (x) {
+              var o = T("objekte").filter(function (y) { return y.id === x.objekt_id; })[0] || {};
+              return { id: x.id, titel: x.titel, faellig: x.faellig, status: x.status, grundlage: x.grundlage,
+                objekt: o.name || null, objekt_id: o.id || null,
+                adresse: [o.strasse, [o.plz, o.ort].filter(Boolean).join(" ")].filter(Boolean).join(" "),
+                einheiten: o.einheiten || null, fachbetrieb: x.fachbetrieb || null, ueberfaellig: x.faellig < heute() };
+            });
+        }
         throw Fehler("Unbekannte Funktion " + fn);
       },
       datei: {

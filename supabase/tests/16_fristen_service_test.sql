@@ -65,7 +65,8 @@ select pg_temp.pruef((select status from fristen where id = current_setting('tes
 select pg_temp.pruef((select faellig from fristen where id = current_setting('test.f2')::uuid) > (current_date + 300), 'Nächste Frist liegt zwei Jahre später');
 select pg_temp.pruef((select intervall_monate from fristen where id = current_setting('test.f2')::uuid) = 24, 'Intervall wird übernommen');
 select pg_temp.pruef((select anlage_id from fristen where id = current_setting('test.f2')::uuid) = current_setting('test.an')::uuid, 'Nächste Frist hängt an derselben Anlage');
-select pg_temp.pruef(jsonb_array_length(public.fristen_faellig(365)) = 1, 'Erledigte Frist ist nicht mehr in der Liste');
+select pg_temp.pruef(jsonb_array_length(public.fristen_faellig(365)) = 0, 'Erledigte Frist ist nicht mehr in der Liste');
+select pg_temp.pruef(jsonb_array_length(public.fristen_faellig(800)) = 1, 'Die Wiedervorlage erscheint im langen Zeitfenster');
 do $$ declare ok boolean := false; begin
   begin perform public.frist_erledigen(current_setting('test.f')::uuid, current_date, null); exception when others then ok := true; end;
   perform pg_temp.pruef(ok, 'Eine Frist lässt sich nur einmal erledigen');

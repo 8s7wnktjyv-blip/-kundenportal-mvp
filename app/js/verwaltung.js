@@ -184,19 +184,24 @@
       (f.grundlage === "60b" ? '<p class="still">Optimierungen aus der Prüfung sind innerhalb eines Jahres umzusetzen. Legen Sie dafür bei Bedarf eine eigene Frist an.</p>' : "") + (f.intervall_monate ? "<p>Kundario legt danach die nächste Frist in " + f.intervall_monate + " Monaten an.</p>" : ""));
     if (!r) return;
     var d = r.daten; if (d.erledigt_am > heute()) throw new Error("Das Datum liegt in der Zukunft.");
-    var inp = document.querySelector("dialog input[name=datei]"), datei = inp && inp.files && inp.files[0], pfad = null;
+    var inp = document.querySelector("dialog input[name=datei]"), datei = inp && inp.files && inp.files[0], pfad = null, dname = null;
     if (datei) {
       if (datei.size > 15e6) throw new Error("Die Datei ist zu groß (höchstens 15 MB).");
       if (/^image\//.test(datei.type) && K.bildVerkleinern) datei = await K.bildVerkleinern(datei);
+      dname = String(datei.name || "Nachweis").slice(0, 120);
       pfad = K.bid() + "/fristen/" + f.id + "/" + Date.now() + "-" + String(datei.name || "nachweis").replace(/[^\w.\-]/g, "_").slice(-60);
       await DB.datei.hoch(pfad, datei);
     }
-    await DB.aendern("fristen", f.id, { status: "erledigt", erledigt_am: d.erledigt_am, nachweis: pfad });
-    if (f.intervall_monate) { var n = new Date(f.faellig + "T12:00"); n.setMonth(n.getMonth() + f.intervall_monate); await K.neu("fristen", { objekt_id: f.objekt_id, anlage_id: f.anlage_id, titel: f.titel, grundlage: f.grundlage, faellig: U.isoTag(n), intervall_monate: f.intervall_monate, status: "offen" }); }
-    U.toast(f.intervall_monate ? "Erledigt. Nächste Frist angelegt." : "Erledigt."); K.neuLaden();
+    // Erledigen und Wiedervorlage macht die Datenbank in einem Schritt (Migration 016)
+    var e = await DB.rpc("frist_erledigen", { p_frist: f.id, p_datum: d.erledigt_am, p_nachweis: dname });
+    if (pfad) await K.neu("frist_nachweise", { frist_id: f.id, name: dname, pfad: pfad, typ: datei.type || null, groesse: datei.size || null }).catch(function () { /* Nachweis bleibt in der Frist vermerkt */ });
+    U.toast(e && e.naechste ? "Erledigt. Nächste Frist angelegt." : "Erledigt."); K.neuLaden();
   };
   K.aktion.fristNachweis = async function (el) {
-    var f = await DB.eins("fristen", el.dataset.id), u = f && f.nachweis && await DB.datei.link(f.nachweis); if (!u) throw new Error("Nachweis nicht gefunden.");
+    var f = await DB.eins("fristen", el.dataset.id); if (!f) throw new Error("Frist nicht gefunden.");
+    var n = await K.liste("frist_nachweise", { wo: { frist_id: f.id }, sortiere: "created_at.desc" }).catch(function () { return []; });
+    var u = n.length ? await DB.datei.link(n[0].pfad) : (f.nachweis && await DB.datei.link(f.nachweis));
+    if (!u) throw new Error("Nachweis nicht gefunden.");
     var w = window.open(); if (w) { w.opener = null; w.location = u; } else location.href = u;
   };
 })();
