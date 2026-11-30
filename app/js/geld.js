@@ -226,7 +226,7 @@
     var kn = '<a class="btn btn-outline" href="#/rechnungen">Zurück</a><button class="btn btn-outline" data-a="rechnungDruck" data-id="' + id + '">' + (offen ? "Vorschau" : "Drucken / PDF") + "</button>" +
       (offen ? '<button class="btn btn-signal" data-a="rechnungStellen" data-id="' + id + '">Rechnung stellen</button>' : "") +
       (r.status === "gestellt" || r.status === "teilbezahlt" ? '<button class="btn btn-signal" data-a="zahlung" data-id="' + id + '">Zahlung erfassen</button><button class="btn btn-outline" data-a="mahnen" data-id="' + id + '">Zahlungserinnerung</button><button class="btn btn-outline" data-a="rechnungLink" data-id="' + id + '">Kundenlink</button>' : "") +
-      (!offen ? '<button class="btn btn-outline" data-a="xrechnung" data-id="' + id + '" title="Strukturierte Rechnung (XRechnung) für Behörden und Firmen">E-Rechnung (XML)</button><button class="btn btn-ghost" data-a="portalSperren" data-t="rechnungen" data-id="' + id + '">' + (r.portal_aktiv === false ? "Kundenlink freigeben" : "Kundenlink sperren") + "</button>" : "") +
+      (!offen ? '<button class="btn btn-outline" data-a="xrechnung" data-id="' + id + '" title="Strukturierte Rechnung (XRechnung) für Behörden und Firmen">E-Rechnung (XML)</button>' + (r.status !== "storniert" ? '<button class="btn btn-outline" data-a="zugferd" data-id="' + id + '" title="PDF mit eingebetteten EN 16931-Rechnungsdaten">ZUGFeRD (PDF)</button>' : "") + '<button class="btn btn-ghost" data-a="portalSperren" data-t="rechnungen" data-id="' + id + '">' + (r.portal_aktiv === false ? "Kundenlink freigeben" : "Kundenlink sperren") + "</button>" : "") +
       (!offen && r.status !== "storniert" ? '<button class="btn btn-outline" data-a="korrektur" data-id="' + id + '">Korrekturrechnung</button>' : "") +
       (!offen && r.status !== "storniert" && !bez ? '<button class="btn btn-ghost gefahr" data-a="stornieren" data-id="' + id + '">Stornieren</button>' : "");
     return K.kopf((offen ? "Rechnungsentwurf" : ARTNAME[r.art] + " " + r.nr), (k ? k.name : "") + (offen ? " · Die Rechnungsnummer wird beim Stellen vergeben" : " · " + U.datum(r.datum) + " · fällig " + U.datum(r.faellig) + " · " + K.ST.rechnung[r.status][0]), kn) +
@@ -281,6 +281,7 @@
   };
   K.aktion.rechnungDruck = async function (el) {
     var r = K._rechnung && K._rechnung.id === el.dataset.id ? await rechnungSpeichern() : await DB.eins("rechnungen", el.dataset.id), b = K.ctx.betrieb, k = r.kunde_id ? await DB.eins("kunden", r.kunde_id) : {};
+    r.bezahlt = await bezahlt(r);
     U.drucken(U.rechnungsDoc(r, b, k, ARTNAME[r.art]), ARTNAME[r.art] + " " + r.nr);
   };
   K.aktion.rechnungLink = async function (el) { var r = await DB.eins("rechnungen", el.dataset.id); U.kopieren(K.portalLink("rechnung", r.portal_token)); };

@@ -121,9 +121,32 @@ const BILD = process.argv[2] || '';
   ok(/<cbc:ID>AE<\/cbc:ID>/.test(xml) && /<cbc:PayableAmount currencyID="EUR">154.00</.test(xml) && /DE89370400440532013000/.test(xml), 'E-Rechnung: Steuerkategorie AE, Betrag 154,00, IBAN');
   await p.click('[data-a=rechnungDruck]'); await warte(400);
   ok(await p.evaluate(() => /13b UStG/.test(document.getElementById('druck').innerText) && /ohne Umsatzsteuer/.test(document.getElementById('druck').innerText)), 'Druck: Hinweis § 13b, Summe ohne USt');
+  ok(await p.evaluate(() => { const q = document.querySelector('#druck .d-epc'); return !!(q && q.querySelector('svg') && /154,00/.test(q.innerText)); }), 'Rechnung: GiroCode und offen ausgewiesener Betrag auf dem Druck-PDF');
+  const epc = await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); r.bezahlt = 20; const bank = Object.assign({}, r.dokument.absender, { name: 'Müller & Söhne' }); const q = U.epcQr(r, bank); return q && { payload: q.payload, count: q.qr.getModuleCount(), amount: q.amount, bytes: new TextEncoder().encode(q.payload).length, reference: q.reference }; }, reId);
+  const epcFields = epc && epc.payload.split('\n');
+  ok(!!(epc && epc.payload.startsWith('BCD\n002\n1\nSCT\n') && epc.payload.includes('Müller & Söhne') && epc.payload.includes('EUR134') && epcFields.length === 12 && epcFields[10] === epc.reference && epcFields[11] === '' && epc.count <= 69 && epc.bytes <= 331 && epc.amount === 134), 'GiroCode: EPC069-12-Payload mit 12 Feldern, UTF-8, Teilbetrag und QR-Version innerhalb der Vorgaben');
+
+  // Synthetische EN-16931-Rechnung als Factur-X-PDF; CI extrahiert den Anhang und prüft ihn mit KoSIT.
+  const zugId = await p.evaluate(async (kid) => {
+    const k = await KDB.eins('kunden', kid), b = K.ctx.betrieb;
+    const dokument = { absender: { name: b.name, inhaber: b.inhaber, strasse: b.strasse, plz: b.plz, ort: b.ort, telefon: b.telefon, email: b.email, steuernummer: b.steuernummer, ust_id: b.ust_id, bank: b.bank, iban: b.iban, bic: b.bic }, empfaenger: { name: k.name, strasse: k.strasse, plz: k.plz, ort: k.ort, email: k.email, ust_id: null } };
+    return (await K.neu('rechnungen', Object.assign(K.reStandard(), { nr: 'RE-EN16931-TEST', status: 'gestellt', art: 'rechnung', datum: '2026-12-01', faellig: '2026-12-15', leistungszeitraum: 'November 2026', steuerfall: 'normal', mwst: 19, netto: 100, brutto: 119, kunde_id: kid, dokument, positionen: [{ id: U.uuid(), typ: 'pos', text: 'Synthetische Montageleistung', menge: 2, einheit: 'Std.', preis: 50 }] }))).id;
+  }, max);
+  await geh('rechnungen/' + zugId);
+  ok(await p.locator('[data-a=zugferd]').count() === 1, 'Rechnung: ZUGFeRD-Export sichtbar');
+  const zxml = await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); return K.zugferdXml(r, await KDB.eins('kunden', r.kunde_id)); }, zugId);
+  ok(/<ram:ID>urn:cen\.eu:en16931:2017<\/ram:ID>/.test(zxml) && /<ram:Name>Synthetische Montageleistung<\/ram:Name>/.test(zxml) && /<ram:GrandTotalAmount>119\.00<\/ram:GrandTotalAmount>/.test(zxml), 'Factur-X: synthetische CII-Rechnung mit EN 16931-Profil und Beträgen');
+  if (process.env.ZUGFERD_XML_AUS) fs.writeFileSync(process.env.ZUGFERD_XML_AUS, zxml, 'utf8');
+  const pdfDownload = p.waitForEvent('download', { timeout: 30000 }); await p.click('[data-a=zugferd]'); const pdf = await pdfDownload;
+  if (process.env.ZUGFERD_PDF_AUS) await pdf.saveAs(process.env.ZUGFERD_PDF_AUS);
+  ok(/RE-EN16931-TEST-zugferd\.pdf$/.test(pdf.suggestedFilename()), 'Factur-X: PDF-Datei wird im Browser erzeugt und heruntergeladen');
 
   // Kundenlink sperren
   const tok = await p.evaluate(async (id) => (await KDB.eins('rechnungen', id)).portal_token, reId);
+  const portalPage = await ctx.newPage(); await portalPage.addInitScript(() => { window.print = () => {}; }); await portalPage.goto(BASIS + 'portal.html?testmodus#rechnung=' + tok); await portalPage.waitForTimeout(800);
+  await portalPage.click('#drucken'); await portalPage.waitForTimeout(150);
+  ok(await portalPage.locator('#druck .d-epc svg').count() === 1 && /154,00/.test(await portalPage.locator('#druck .d-epc').innerText()), 'Kundenportal: Rechnung enthält GiroCode mit offenem Betrag');
+  await portalPage.close();
   await p.click('[data-a=portalSperren]'); await warte(); await dlgOk(); await warte(500);
   const pp = await ctx.newPage(); await pp.goto(BASIS + 'portal.html?testmodus#rechnung=' + tok); await pp.waitForTimeout(800);
   ok(!(await pp.evaluate(() => document.body.innerText.includes('Montage'))), 'Gesperrter Kundenlink zeigt nichts mehr');

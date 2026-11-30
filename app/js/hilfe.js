@@ -149,12 +149,13 @@
       "Regieberichte, Fotos und die Unterschrift des Kunden können Sie ohne Netz speichern. Sie werden gesendet, sobald wieder Netz da ist.",
       "Einen ganz neuen Bericht ohne Netz zuerst speichern. Fotos und Unterschrift kommen dazu, sobald er gesendet ist.",
       "Fotos brauchen Platz auf dem Gerät. Ist der Speicher voll, meldet Kundario das."] },
-    { id: "erechnung", view: "rechnungen", titel: "E-Rechnung und Steuerfälle", kurz: "XRechnung, § 13b, Kleinunternehmer, § 35a.", schritte: [
-      "Gestellte Rechnung → „E-Rechnung (XML)“ speichert die Rechnung im Format XRechnung. Behörden verlangen das, Firmen ab 2027/2028 nach und nach auch.",
+    { id: "erechnung", view: "rechnungen", titel: "E-Rechnung und Steuerfälle", kurz: "XRechnung, ZUGFeRD, GiroCode, § 13b, Kleinunternehmer, § 35a.", schritte: [
+      "Gestellte Rechnung → „E-Rechnung (XML)“ für XRechnung oder „ZUGFeRD (PDF)“ für ein PDF mit eingebetteten EN-16931-Daten.",
+      "Bei gültiger IBAN erscheint auf der Rechnung ein GiroCode. Der Code enthält den offenen Betrag; Empfänger, IBAN, Betrag und Verwendungszweck stehen daneben.",
       "Bauleistung an einen anderen Bauunternehmer: in der Rechnung Steuerfall „§ 13b“ wählen. Die USt.-IdNr. des Kunden muss in der Kundenkarte stehen.",
       "Kleinunternehmer: in den Einstellungen anhaken. Dann steht der Hinweis nach § 19 UStG automatisch auf jeder Rechnung.",
       "Positionen mit Haken „Lohn“ werden als Arbeitskosten nach § 35a ausgewiesen. Privatkunden können sie von der Steuer absetzen."],
-      tipp: "Die Datei wurde im Test gegen die Regeln der EN 16931 und der XRechnung geprüft, aber nicht mit dem vollständigen offiziellen Prüfprogramm (KoSIT-Validator). Vor dem ersten Einsatz bei einer Behörde einmal über deren Portal prüfen lassen." },
+      tipp: "Die automatisierte Prüfung mit KoSIT und veraPDF für diesen Export steht noch aus. Bis sie erfolgreich durchgelaufen ist, bitte die erzeugte Datei nicht als geprüft oder konform behandeln." },
     { id: "lager", view: "lager", titel: "Lager und Einkauf", kurz: "Bestände, Mindestmengen, Bestellung beim Lieferanten.", schritte: [
       "Menü → <b>Lager</b> → „Neuer Artikel“: Artikel, Bestand, Mindestbestand und Ort, zum Beispiel Lager oder Transporter 1. Der Bestand beim Anlegen wird als Anfangsbestand gebucht.",
       "Entnahme mit Auftrag: Das Material steht dann am Auftrag und zählt in der Rentabilität.",

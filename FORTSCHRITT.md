@@ -262,3 +262,36 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 
 ### Was Dominik tun muss
 - In Supabase **einmal** `supabase/Kundario_Update_018.sql` ausführen (nach 017).
+
+
+
+---
+
+## Arbeitspaket – Punkt 2: ZUGFeRD / EN 16931 (Stand 02.12.2026)
+
+### Umgesetzt, aber noch nicht als fertig bestätigt
+- Lokaler Browser-Export erzeugt ein PDF mit eingebetteter CII-Rechnung und Factur-X-Metadaten; die Rechnung wird dafür nicht an einen fremden Server gesendet.
+- CI ergänzt: KoSIT-Prüfung für XRechnung und EN-16931-CII, Vergleich des eingebetteten XML mit der Generatorausgabe sowie veraPDF-Prüfung auf PDF/A-3b.
+- E2E-Test erstellt dafür eine synthetische Rechnung ohne echte Personendaten. Eine doppelte Druckprüfung, die nach dem Test zur falschen Rechnung navigiert hätte, wurde entfernt.
+
+### Offen / Risiko
+- Der neue CI-Lauf wurde noch nicht ausgeführt. PDF-Erzeugung, KoSIT-Akzeptanz und PDF/A-3b-Konformität sind daher **nicht getestet**.
+- Die aktuelle KoSIT-Konfiguration nutzt CII D16B; die Kompatibilität des erzeugten XML muss der CI-Lauf bestätigen (E-077).
+- Lokale Tests konnten auf diesem Gerät nicht ausgeführt werden. Der Commit wird zur CI-Prüfung auf `app-entwicklung` gepusht; nach dem letzten Fetch lagen keine neuen Remote-Commits vor. Dominik hat den Push ohne `git pull --rebase` ausdrücklich freigegeben, da diese Git-Funktion hier nicht verfügbar ist.
+
+### Was Dominik tun muss
+- Keine Supabase-Datei. Es ist keine Datenbankänderung enthalten.
+
+### Punkt 3 – GiroCode/EPC-QR auf Rechnungen (Stand 02.12.2026)
+
+- Oberfläche: GiroCode erscheint auf Rechnungsdruck und im Kundenportal; sein Betrag berücksichtigt erfasste Teilzahlungen. Der ZUGFeRD-PDF-Export zeichnet denselben Code als Vektor.
+- EPC-Payload um die fehlende zwölfte Zeile ergänzt; QR-Tests prüfen jetzt die vollständige Zeilenstruktur.
+- Entscheidung E-078 dokumentiert EPC069-12 v3.1.
+- **Noch nicht fertig bestätigt:** Der E2E-Test und die CI liefen für diesen Arbeitsstand nicht. QR-Erzeugung und Druckdarstellung sind daher nicht getestet.
+
+### Gesamtstatus und nächste Schritte
+- Punkt 2 bleibt offen, bis KoSIT (EN 16931 CII und XRechnung) sowie veraPDF im CI erfolgreich sind.
+- Punkt 3 bleibt offen, bis der GiroCode-E2E-Test erfolgreich ist.
+- CI startet nach dem Push des Commits auf `app-entwicklung`. Dominik hat den Push ohne `git pull --rebase` ausdrücklich freigegeben; letzter Fetch: keine neuen Remote-Commits. CI-Ergebnis steht noch aus.
+- Keine Supabase-Änderungen oder Einspiel-Dateien in diesem Arbeitspaket.
+- Nächster Schritt: CI auf genau diesem Arbeitsstand ermöglichen; während der Prüfung mit Punkt 4 (CAMT.053 und datensparsame Bankabgleichsregeln) fortfahren.

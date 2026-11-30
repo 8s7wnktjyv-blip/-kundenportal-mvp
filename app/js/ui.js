@@ -49,6 +49,7 @@
     if (r.skonto_prozent > 0 && r.skonto_tage > 0 && r.status !== "entwurf") hinweise.push("Bei Zahlung innerhalb von " + r.skonto_tage + " Tagen ab Rechnungsdatum (bis " + U.datum(U.plusTage(r.datum, +r.skonto_tage)) + ") " + U.zahlText(r.skonto_prozent) + " % Skonto: Zahlbetrag " + U.eur(Math.round(r.brutto * (100 - r.skonto_prozent)) / 100) + ".");
     return U.dokument({ betrieb: b, kunde: k, titelArt: artName || "Rechnung", nr: r.status === "entwurf" ? "(Entwurf – keine gültige Rechnung)" : r.nr, positionen: r.positionen, mwst: r.mwst, steuerfall: r.steuerfall, hinweise: hinweise,
       meta: [["Rechnungsdatum", U.datum(r.status === "entwurf" ? new Date() : r.datum)], ["Leistungszeitraum", r.leistungszeitraum || ""]].concat(k.leitweg_id ? [["Leitweg-ID", k.leitweg_id]] : []),
+      epc: U.epcQr ? U.epcQr(r, b) : null,
       schluss: "Bitte überweisen Sie den Betrag " + (r.faellig ? "bis zum " + U.datum(r.faellig) : "innerhalb des Zahlungsziels") + " unter Angabe der Rechnungsnummer." + (r.steuerfall === "normal" ? "\nRechnungen über Bauleistungen an Privatpersonen sind zwei Jahre aufzubewahren (§ 14b UStG)." : "") + "\n\nVielen Dank für Ihren Auftrag." });
   };
 
@@ -122,7 +123,8 @@
         (ohneUSt ? '<table class="d-sum"><tr class="d-ges"><td>Gesamtbetrag (ohne Umsatzsteuer)</td><td class="r">' + U.eur(s.netto) + "</td></tr></table>" :
         '<table class="d-sum"><tr><td>Summe netto</td><td class="r">' + U.eur(s.netto) + "</td></tr><tr><td>zzgl. " + U.zahlText(o.mwst) + " % USt.</td><td class=\"r\">" + U.eur(s.mwst) + '</td></tr><tr class="d-ges"><td>Gesamtbetrag</td><td class="r">' + U.eur(s.brutto) + "</td></tr></table>") : "") +
       (o.hinweise && o.hinweise.length ? '<div class="d-hinweise">' + o.hinweise.map(function (x) { return "<p>" + U.h(x) + "</p>"; }).join("") + "</div>" : "") +
-      (o.zusatz || "") + (o.schluss ? '<p class="d-schluss">' + U.h(o.schluss).replace(/\n/g, "<br>") + "</p>" : "") +
+      (o.zusatz || "") + (o.epc ? '<section class="d-epc"><div class="d-epc-code">' + U.epcSvg(o.epc) + '</div><div><b>Per SEPA überweisen</b><p>Banking-App öffnen und Code scannen.</p><p>Empfänger: ' + U.h(o.epc.name) + '<br>IBAN: ' + U.h(o.epc.iban) + '<br>Betrag offen: ' + U.eur(o.epc.amount) + '<br>Verwendungszweck: ' + U.h(o.epc.reference) + '</p></div></section>' : "") +
+      (o.schluss ? '<p class="d-schluss">' + U.h(o.schluss).replace(/\n/g, "<br>") + "</p>" : "") +
       '<footer class="d-fuss"><span>' + U.h(b.name || "") + (b.inhaber ? " · Inhaber " + U.h(b.inhaber) : "") + "</span><span>" + (b.steuernummer ? "St.-Nr. " + U.h(b.steuernummer) : "") + (b.ust_id ? " · USt-IdNr. " + U.h(b.ust_id) : "") + "</span><span>" + (b.iban ? U.h(b.bank || "") + " · IBAN " + U.h(b.iban) + (b.bic ? " · BIC " + U.h(b.bic) : "") : "") + "</span></footer></div>";
     return html;
   };

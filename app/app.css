@@ -186,6 +186,10 @@ dialog.dlg::backdrop { background: rgba(20, 16, 12, .45); }
 .d-pos th, .d-pos td { padding: 5px 4px; border-bottom: .5pt solid #ccc; font-size: 9.5pt; } .d-pos .r { text-align: right; } .d-lang { font-size: 8.5pt; color: #444; } .d-titel td { font-weight: 700; background: #f3f3f3; } .d-opt td { color: #555; }
 .d-sum { width: 60%; margin: 6mm 0 0 auto; } .d-sum td { padding: 3px 4px; border: 0; } .d-ges td { font-weight: 700; border-top: 1pt solid #000; font-size: 11pt; }
 .d-fuss { margin-top: 14mm; border-top: .5pt solid #999; padding-top: 3mm; font-size: 7.5pt; color: #444; display: flex; flex-wrap: wrap; gap: 4mm; justify-content: space-between; }
+.d-epc { display: flex; align-items: center; gap: 6mm; margin-top: 8mm; break-inside: avoid; page-break-inside: avoid; font-size: 8pt; }
+.d-epc-code { width: 34mm; height: 34mm; flex: 0 0 34mm; }
+.d-epc-code svg { display: block; width: 100%; height: 100%; }
+.d-epc p { margin: 2mm 0 0; }
 .d-sig { max-width: 60mm; } .d-sigfeld { margin-top: 20mm; border-top: .5pt solid #000; width: 70mm; padding-top: 2mm; font-size: 8pt; }
 @media (max-width: 860px) { .tabelle td:first-child { white-space: nowrap; } th, td { padding: 9px 10px; } }
 
