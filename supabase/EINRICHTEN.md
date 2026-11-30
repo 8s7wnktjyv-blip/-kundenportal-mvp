@@ -24,6 +24,7 @@ Das ersetzt die einzelnen Updates 004 bis 012 unten. Es ist egal, welche davon s
 | `Kundario_Update_016.sql` | Fristen-Service: Nachweise je Frist, Erledigen mit Wiedervorlage, Liste der fälligen Fristen |
 | `Kundario_Update_017.sql` | Lager mit Bewegungen: Bestand ist die Summe aller Zu- und Abgänge |
 | `Kundario_Update_018.sql` | Anfangsbestand und Bestandskorrektur werden als Bewegung gebucht – **nötig nach 017**, sonst scheitert die erste Entnahme an einem neuen Artikel |
+| `Kundario_Update_019.sql` | EAN/GTIN am Lagerartikel, eindeutige Zuordnung je Betrieb und Wareneingang per Handykamera |
 
 Die Dateien sind **exakte Kopien** der Migrationen in `supabase/migrations/`; die Prüfung im
 CI vergleicht sie Byte für Byte. Wer es einfacher will: alle Dateien in **einer** Sitzung

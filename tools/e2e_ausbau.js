@@ -137,7 +137,9 @@ const BILD = process.argv[2] || '';
   const zxml = await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); return K.zugferdXml(r, await KDB.eins('kunden', r.kunde_id)); }, zugId);
   ok(/<ram:ID>urn:cen\.eu:en16931:2017<\/ram:ID>/.test(zxml) && /<ram:Name>Synthetische Montageleistung<\/ram:Name>/.test(zxml) && /<ram:GrandTotalAmount>119\.00<\/ram:GrandTotalAmount>/.test(zxml), 'Factur-X: synthetische CII-Rechnung mit EN 16931-Profil und Beträgen');
   if (process.env.ZUGFERD_XML_AUS) fs.writeFileSync(process.env.ZUGFERD_XML_AUS, zxml, 'utf8');
-  const pdfDownload = p.waitForEvent('download', { timeout: 30000 }); await p.click('[data-a=zugferd]'); const pdf = await pdfDownload;
+  let pdf;
+  try { const pdfDownload = p.waitForEvent('download', { timeout: 30000 }); await p.click('[data-a=zugferd]'); pdf = await pdfDownload; }
+  catch (e) { console.error('ZUGFeRD-Downloadfehler:', e.message, 'Browsermeldungen:', js.join(' | ')); throw e; }
   if (process.env.ZUGFERD_PDF_AUS) await pdf.saveAs(process.env.ZUGFERD_PDF_AUS);
   ok(/RE-EN16931-TEST-zugferd\.pdf$/.test(pdf.suggestedFilename()), 'Factur-X: PDF-Datei wird im Browser erzeugt und heruntergeladen');
 
@@ -230,7 +232,7 @@ const BILD = process.argv[2] || '';
 
   // Lager und Einkauf
   await geh('lager'); await p.click('[data-a=lagerNeu]'); await warte();
-  await p.fill('dialog[open] [name=text]', 'Schalter weiß'); await p.fill('dialog[open] [name=bestand]', '10'); await p.fill('dialog[open] [name=mindest]', '8'); await p.fill('dialog[open] [name=lieferant]', 'Elektro Großhandel'); await dlgOk(); await warte(500);
+  await p.fill('dialog[open] [name=text]', 'Schalter weiß'); await p.fill('dialog[open] [name=ean]', '4006381333931'); await p.fill('dialog[open] [name=bestand]', '10'); await p.fill('dialog[open] [name=mindest]', '8'); await p.fill('dialog[open] [name=lieferant]', 'Elektro Großhandel'); await dlgOk(); await warte(500);
   await p.click('[data-a=lagerBuchen][data-r=ab]'); await warte(); await p.fill('dialog[open] [name=menge]', '3'); await p.selectOption('dialog[open] [name=auftrag_id]', auId); await dlgOk(); await warte(600);
   ok(await p.evaluate(async (auid) => { const l = (await K.liste('lager'))[0]; const m = (await K.liste('material')).filter(x => x.auftrag_id === auid); return l.bestand === 7 && m.length === 1 && m[0].status === 'geliefert'; }, auId), 'Lager: Entnahme bucht ab und steht als Material am Auftrag');
   await geh('uebersicht'); ok((await text()).includes('Lager: nachbestellen'), 'Übersicht: Mindestbestand unterschritten');
@@ -242,6 +244,14 @@ const BILD = process.argv[2] || '';
   ok(await p.evaluate(async () => (await K.liste('material')).some(m => m.status === 'bestellt' && m.bestellt_at)), 'Bestellung: als bestellt markiert');
   await geh('material'); await p.click('[data-a=matStatus][data-s=geliefert]'); await warte(); await dlgOk(); await warte(600);
   ok(await p.evaluate(async () => (await K.liste('lager'))[0].bestand === 16), 'Wareneingang: 9 Stück ins Lager gebucht (7 + 9 = 16)');
+  await geh('lager');
+  await p.addScriptTag({ url: BASIS + 'vendor/zxing-browser-0.1.5.min.js' });
+  ok(await p.evaluate(() => typeof ZXingBrowser.BrowserMultiFormatReader === 'function'), 'Barcode-Scanner: lokale ZXing-Bibliothek geladen');
+  await p.evaluate(() => { window.ZXingBrowser.BrowserMultiFormatReader = function () { this.decodeFromVideoDevice = function (_device, _video, ergebnis) { ergebnis({ getText: function () { return '4006381333931'; } }, null); return Promise.resolve({ stop: function () { window.__kameraGestoppt = true; } }); }; }; });
+  await p.click('[data-a=lagerScan]'); await warte(); await p.click('dialog[open] [data-lager-scan-start]'); await warte(200);
+  ok(await p.inputValue('dialog[open] [name=ean]') === '4006381333931', 'Barcode-Scanner: erkannte EAN wird vor dem Buchen angezeigt');
+  await dlgOk(); await warte(); await p.fill('dialog[open] [name=menge]', '2'); await dlgOk(); await warte(500);
+  ok(await p.evaluate(async () => (await K.liste('lager'))[0].bestand === 18 && (await K.liste('lager_bewegungen')).some(x => x.grund === 'Wareneingang per EAN')), 'Barcode-Wareneingang: EAN ordnet Artikel zu und bucht Menge als Bewegung');
 
   // Finanzen und Kontoauszug
   await geh('finanzen'); await p.click('[data-a=kontostand]'); await warte(); await p.fill('dialog[open] [name=betrag]', '5000'); await dlgOk(); await warte(500);

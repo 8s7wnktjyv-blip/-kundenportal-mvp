@@ -158,6 +158,8 @@
       tipp: "Die automatisierte Prüfung mit KoSIT und veraPDF für diesen Export steht noch aus. Bis sie erfolgreich durchgelaufen ist, bitte die erzeugte Datei nicht als geprüft oder konform behandeln." },
     { id: "lager", view: "lager", titel: "Lager und Einkauf", kurz: "Bestände, Mindestmengen, Bestellung beim Lieferanten.", schritte: [
       "Menü → <b>Lager</b> → „Neuer Artikel“: Artikel, Bestand, Mindestbestand und Ort, zum Beispiel Lager oder Transporter 1. Der Bestand beim Anlegen wird als Anfangsbestand gebucht.",
+      "Für den Kamerascan zuerst beim Artikel die EAN/GTIN hinterlegen. „Wareneingang scannen“ startet die Kamera nach Ihrer Freigabe; der Code wird nur auf diesem Gerät gelesen. Falls die Kamera nicht verfügbar ist, können Sie die EAN eintippen.",
+      "Nach dem Scan den Lagerartikel und die eingegangene Menge prüfen und den Zugang buchen. Unbekannte EANs müssen zuerst beim passenden Lagerartikel hinterlegt werden.",
       "Entnahme mit Auftrag: Das Material steht dann am Auftrag und zählt in der Rentabilität.",
       "Zählen Sie nach und ändern Sie den Bestand im Artikel: Kundario bucht die Differenz als Korrektur – so bleibt nachvollziehbar, wie die Zahl entstanden ist.",
       "Unter dem Mindestbestand erscheint der Artikel auf der Übersicht. „Nachbestellen“ legt ihn zur Freigabe ins Material.",

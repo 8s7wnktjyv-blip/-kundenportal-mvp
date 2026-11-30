@@ -315,3 +315,24 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 ### Testergebnis
 - CI-Ergebnis für Punkt 4 steht noch aus.
 - Nächster Punkt: 5 – Wareneingang und Barcode-Scan per Handykamera.
+
+
+
+## Arbeitspaket – Punkt 5: Wareneingang und Barcode-Scan (Stand 03.12.2026)
+
+### Umgesetzt, aber noch nicht als fertig bestätigt
+- Lagerartikel können eine EAN/GTIN erhalten. Die Datenbank prüft Ziffernformat und eindeutige Zuordnung je Betrieb (Migration 019).
+- Der Lagerbereich hat „Wareneingang scannen“: ZXing wird lokal geladen, die Kamera startet erst nach Tippen auf „Kamera starten“, und ein erkannter Code wird einem bestehenden Lagerartikel zugeordnet. Ohne Kamerazugriff kann die EAN eingetippt werden.
+- Menge und Artikel werden vor der Buchung angezeigt; der Wareneingang wird als Lagerbewegung gebucht. Unbekannte Codes werden nicht automatisch angelegt.
+- E2E-Prüfung nutzt einen simulierten Kameratreffer und synthetische EAN-Daten. Ein physischer Kameratest auf dem iPhone steht noch aus.
+
+### Offen / Risiko
+- Punkt 5 ist erst fertig bestätigt, wenn der CI-Lauf für den Commit grün ist. Die iPhone-Kamera und Berechtigungsabfrage müssen zusätzlich auf einem echten Gerät geprüft werden.
+- ZXing wurde lokal eingebunden; Lizenztexte und Quellen liegen in `app/vendor/`.
+
+### Was Dominik tun muss
+- In Supabase **einmal** `supabase/Kundario_Update_019.sql` ausführen (nach 018). Keine Datei wird automatisch eingespielt.
+
+### Testergebnis
+- CI für Punkt 5 steht noch aus.
+- Nächster Punkt: 6 – Bautagesbericht, Mängel, Teams/Kolonnen, Fahrzeiten und Überstundenkonto.

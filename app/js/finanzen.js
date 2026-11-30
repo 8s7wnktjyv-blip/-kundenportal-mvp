@@ -13,28 +13,89 @@
     var l = await K.liste("lager", { sortiere: "text.asc" }), orte = [];
     l.forEach(function (x) { if (orte.indexOf(x.ort) < 0) orte.push(x.ort); });
     var knapp = l.filter(function (x) { return x.mindest != null && +x.bestand <= +x.mindest; });
-    return K.kopf("Lager", "Was liegt im Lager und in den Fahrzeugen? Unter dem Mindestbestand schlägt Kundario Nachbestellen vor.", '<button class="btn btn-signal" data-a="lagerNeu">Neuer Artikel</button>') +
+    return K.kopf("Lager", "Was liegt im Lager und in den Fahrzeugen? Unter dem Mindestbestand schlägt Kundario Nachbestellen vor.", '<button class="btn btn-outline" data-a="lagerScan">Wareneingang scannen</button><button class="btn btn-signal" data-a="lagerNeu">Neuer Artikel</button>') +
       (knapp.length ? '<section class="karte warnung"><h2>Nachbestellen (' + knapp.length + ')</h2><ul class="liste">' + knapp.map(function (x) { return "<li><b>" + h(x.text) + "</b> " + U.zahlText(x.bestand) + " " + h(x.einheit) + " (Mindestens " + U.zahlText(x.mindest) + ") · " + h(x.ort) + ' <button class="btn btn-outline klein" data-a="lagerNachbestellen" data-id="' + x.id + '">Nachbestellen</button></li>'; }).join("") + "</ul></section>" : "") +
       (l.length ? orte.map(function (o) {
         return '<section class="karte"><h2>' + h(o) + '</h2><div class="tabelle"><table><thead><tr><th>Artikel</th><th class="r">Bestand</th><th class="r">Mindestens</th><th></th></tr></thead><tbody>' + l.filter(function (x) { return x.ort === o; }).map(function (x) {
           var w = x.mindest != null && +x.bestand <= +x.mindest;
-          return "<tr><td><b>" + h(x.text) + "</b>" + (x.lieferant ? "<br><small>" + h(x.lieferant) + "</small>" : "") + '</td><td class="r">' + (w ? '<span class="pill rot">' : "<b>") + U.zahlText(x.bestand) + " " + h(x.einheit) + (w ? "</span>" : "</b>") + '</td><td class="r">' + (x.mindest != null ? U.zahlText(x.mindest) : "–") +
+          return "<tr><td><b>" + h(x.text) + "</b>" + (x.ean ? "<br><small>EAN " + h(x.ean) + "</small>" : "") + (x.lieferant ? "<br><small>" + h(x.lieferant) + "</small>" : "") + '</td><td class="r">' + (w ? '<span class="pill rot">' : "<b>") + U.zahlText(x.bestand) + " " + h(x.einheit) + (w ? "</span>" : "</b>") + '</td><td class="r">' + (x.mindest != null ? U.zahlText(x.mindest) : "–") +
             '</td><td class="r"><button class="btn btn-outline klein" data-a="lagerBuchen" data-id="' + x.id + '" data-r="ab">Entnahme</button> <button class="btn btn-outline klein" data-a="lagerBuchen" data-id="' + x.id + '" data-r="zu">Zugang</button> <button class="mini" data-a="lagerBearb" data-id="' + x.id + '" aria-label="bearbeiten">✎</button></td></tr>';
         }).join("") + "</tbody></table></div></section>";
       }).join("") : K.leer("Noch nichts im Lager. Legen Sie die Artikel an, die Sie vorrätig haben – auch je Fahrzeug."));
   };
+  function lagerEan(s) {
+    var ean = String(s || "").replace(/\s/g, ""); if (!ean) return null;
+    if (!/^(?:\d{8}|\d{12,14})$/.test(ean)) throw new Error("EAN/GTIN muss 8, 12, 13 oder 14 Ziffern haben.");
+    var sum = 0, gewicht = 3;
+    for (var i = ean.length - 2; i >= 0; i--) { sum += +ean[i] * gewicht; gewicht = gewicht === 3 ? 1 : 3; }
+    if ((10 - sum % 10) % 10 !== +ean[ean.length - 1]) throw new Error("Die Prüfziffer der EAN/GTIN stimmt nicht.");
+    return ean;
+  }
+  var scannerLaden;
+  function lagerScannerLaden() {
+    if (window.ZXingBrowser) return Promise.resolve(window.ZXingBrowser);
+    if (!scannerLaden) scannerLaden = new Promise(function (ok, nein) {
+      var s = document.createElement("script"); s.src = new URL("vendor/zxing-browser-0.1.5.min.js", location.href).href;
+      s.onload = function () { window.ZXingBrowser ? ok(window.ZXingBrowser) : nein(new Error("Der Barcode-Scanner konnte nicht geladen werden.")); };
+      s.onerror = function () { nein(new Error("Der Barcode-Scanner konnte nicht geladen werden. Bitte EAN manuell eingeben.")); };
+      document.head.appendChild(s);
+    }).catch(function (e) { scannerLaden = null; throw e; });
+    return scannerLaden;
+  }
+  async function lagerWareneingang(ean) {
+    var l = await K.liste("lager"), x = l.filter(function (a) { return a.ean === ean; })[0];
+    if (!x) throw new Error("Kein Lagerartikel mit dieser EAN. Legen Sie den Artikel unter „Neuer Artikel“ an und hinterlegen Sie die EAN.");
+    var r = await U.dialog("Wareneingang: " + x.text, "<p>EAN " + h(ean) + " · Bestand " + U.zahlText(x.bestand) + " " + h(x.einheit) + " · " + h(x.ort) + "</p>" +
+      U.feld("menge", "Eingegangene Menge (" + x.einheit + ")", "1", { typ: "number", pflicht: true }) + U.feld("grund", "Lieferant / Beleg (optional)", "", { max: 120 }),
+      [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Zugang buchen", primaer: true }]);
+    if (!r) return; var menge = U.zahl(r.daten.menge); if (!(menge > 0)) throw new Error("Bitte eine Menge größer als 0 eingeben.");
+    var z = await DB.rpc("lager_buchen", { p_lager: x.id, p_art: "zugang", p_menge: menge, p_grund: "Wareneingang per EAN" + (r.daten.grund ? " · " + r.daten.grund.trim() : "") });
+    U.toast("Wareneingang gebucht. Bestand jetzt " + U.zahlText(+z.bestand) + " " + x.einheit + "."); K.neuLaden();
+  }
+  K.aktion.lagerScan = async function () {
+    var status, video, feld, start, leser = null, steuerung = null, gestoppt = false;
+    function kameraStoppen() { gestoppt = true; if (steuerung) { steuerung.stop(); steuerung = null; } else if (leser && leser.reset) leser.reset(); }
+    var wartend = U.dialog("Wareneingang per Barcode", '<p>EAN/GTIN auf dem Artikel scannen oder von Hand eingeben. Der Barcode bleibt auf diesem Gerät; gebucht wird nur die Zugangsbewegung.</p>' +
+      '<video id="lager-scan-video" class="lager-scan-video" muted playsinline></video><p id="lager-scan-status" class="lager-scan-status" role="status">Kamera erst nach „Kamera starten“ aktivieren. Manuelle Eingabe funktioniert ebenfalls.</p>' +
+      '<button type="button" class="btn btn-outline klein" data-lager-scan-start>Kamera starten</button>' + U.feld("ean", "EAN / GTIN", "", { pflicht: true, max: 14, ph: "z. B. 4006381333931", attr: 'inputmode="numeric" autocomplete="off"' }),
+      [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Wareneingang buchen", primaer: true }]);
+    var dlg = document.querySelector("dialog[open]"); status = dlg.querySelector("#lager-scan-status"); video = dlg.querySelector("#lager-scan-video"); feld = dlg.querySelector('[name="ean"]'); start = dlg.querySelector("[data-lager-scan-start]");
+    start.addEventListener("click", async function () {
+      start.disabled = true; gestoppt = false; leser = null; steuerung = null; status.textContent = "Scanner wird geladen …";
+      try {
+        var zxing = await lagerScannerLaden(); if (!dlg.open) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Dieser Browser bietet keinen Kamerazugriff. Bitte EAN manuell eingeben.");
+        leser = new zxing.BrowserMultiFormatReader(); status.textContent = "Kamera wird gestartet …";
+        leser.decodeFromVideoDevice(undefined, video, function (result) {
+          if (!result || gestoppt) return;
+          try { var code = lagerEan(result.getText()); feld.value = code; status.textContent = "EAN " + code + " erkannt. Tippen Sie auf „Wareneingang buchen“."; kameraStoppen(); }
+          catch (e) { status.textContent = e.message + " Bitte den Barcode erneut ausrichten oder EAN manuell eingeben."; }
+        }).then(function (c) { steuerung = c; if (gestoppt) { c.stop(); steuerung = null; } status.textContent = gestoppt ? status.textContent : "Kamera aktiv. Barcode vor die Kamera halten."; })
+          .catch(function (e) { kameraStoppen(); status.textContent = (e && e.message) ? e.message + " EAN kann manuell eingegeben werden." : "Kamerazugriff fehlgeschlagen. EAN bitte manuell eingeben."; });
+      } catch (e) { status.textContent = e.message || "Kamerazugriff fehlgeschlagen. EAN bitte manuell eingeben."; }
+      finally { if (start.isConnected) start.disabled = false; }
+    });
+    var r = await wartend; kameraStoppen(); if (!r) return;
+    return lagerWareneingang(lagerEan(r.daten.ean));
+  };
   async function lagerDialog(x) {
     x = x || { einheit: "Stk.", ort: "Lager", bestand: 0 };
-    var r = await U.dialog(x.id ? "Lagerartikel" : "Neuer Lagerartikel", '<div class="raster">' + U.feld("text", "Artikel", x.text, { pflicht: true, breit: true }) + U.feld("einheit", "Einheit", x.einheit) + U.feld("bestand", "Bestand", U.zahlText(x.bestand), { typ: "number", hilfe: x.id ? "Eine Änderung wird als Korrektur gebucht." : "Wird als Anfangsbestand gebucht." }) +
+    var r = await U.dialog(x.id ? "Lagerartikel" : "Neuer Lagerartikel", '<div class="raster">' + U.feld("text", "Artikel", x.text, { pflicht: true, breit: true }) + U.feld("einheit", "Einheit", x.einheit) + U.feld("ean", "EAN / GTIN (optional)", x.ean || "", { max: 14, ph: "8, 12, 13 oder 14 Ziffern", hilfe: "Für Wareneingang per Handykamera. Die Prüfziffer wird kontrolliert." }) + U.feld("bestand", "Bestand", U.zahlText(x.bestand), { typ: "number", hilfe: x.id ? "Eine Änderung wird als Korrektur gebucht." : "Wird als Anfangsbestand gebucht." }) +
       U.feld("mindest", "Mindestbestand (optional)", x.mindest != null ? U.zahlText(x.mindest) : "", { typ: "number" }) + U.feld("ort", "Ort", x.ort, { hilfe: "z. B. Lager, Transporter 1" }) + U.feld("lieferant", "Lieferant", x.lieferant) + U.feld("preis", "Einkaufspreis € (optional)", x.preis != null ? U.zahlText(x.preis, 2) : "", { typ: "number" }) + "</div>",
       [{ wert: "", text: "Abbrechen" }].concat(x.id && K.darf("rechnungen") ? [{ wert: "weg", text: "Löschen", gefahr: true }] : []).concat([{ wert: "ok", text: "Speichern", primaer: true }]));
     if (!r) return; if (r.wert === "weg") { await DB.loeschen("lager", x.id); return K.neuLaden(); }
-    var d = r.daten, bestand = U.zahl(d.bestand) || 0;
+    var d = r.daten, bestand = U.zahl(d.bestand) || 0, ean = lagerEan(d.ean);
+    var doppler = ean && (await K.liste("lager")).some(function (a) { return a.ean === ean && a.id !== x.id; });
+    if (doppler) throw new Error("Diese EAN ist bereits einem anderen Lagerartikel zugeordnet.");
     var o = { text: d.text.trim(), einheit: d.einheit || "Stk.", mindest: d.mindest !== "" ? U.zahl(d.mindest) : null, ort: (d.ort || "Lager").trim(), lieferant: d.lieferant || null, preis: d.preis ? U.zahl(d.preis) : null };
+    // Bis Update 019 eingespielt ist, muss die App auch ohne die neue Spalte laufen.
+    if (ean || x.ean) o.ean = ean;
     // Der Bestand wird nicht still überschrieben: die Datenbank bucht die Differenz
     // als Anfangsbestand (neuer Artikel) bzw. als Korrektur (Migration 018).
     if (!x.id || bestand !== (+x.bestand || 0)) o.bestand = bestand;
-    if (x.id) await DB.aendern("lager", x.id, o); else await K.neu("lager", o); K.neuLaden();
+    try { if (x.id) await DB.aendern("lager", x.id, o); else await K.neu("lager", o); }
+    catch (e) { if (o.ean && /ean.*(column|schema cache)|column.*ean/i.test(e.message || "")) throw new Error("Für EAN/GTIN bitte zuerst supabase/Kundario_Update_019.sql einspielen."); throw e; }
+    K.neuLaden();
   }
   K.aktion.lagerNeu = function () { return lagerDialog(); };
   K.aktion.lagerBearb = async function (el) { return lagerDialog(await DB.eins("lager", el.dataset.id)); };

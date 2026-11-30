@@ -156,7 +156,7 @@
     if (!b || !b.strasse || !b.plz || !b.ort) throw new Error("Für die E-Rechnung fehlen Straße, PLZ oder Ort des Betriebs.");
     if (!k || !k.name || !k.strasse || !k.plz || !k.ort) throw new Error("Für die E-Rechnung fehlen Name oder vollständige Anschrift des Kunden.");
     var data = await pdfBytes(r, k, b), url = URL.createObjectURL(new Blob([data], { type: "application/pdf" })), a = document.createElement("a");
-    a.href = url; a.download = r.nr + "-zugferd.pdf"; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    a.href = url; a.download = r.nr + "-zugferd.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
     U.toast("ZUGFeRD-Rechnung erstellt. PDF und XML wurden lokal auf diesem Gerät erzeugt.");
   };
 })();

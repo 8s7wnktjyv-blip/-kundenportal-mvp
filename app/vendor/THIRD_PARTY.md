@@ -78,3 +78,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 - `qrcode-generator-2.0.4.js` — qrcode-generator 2.0.4, MIT License, copyright 2009 Kazuhiko Arase. Source: https://github.com/kazuhikoarase/qrcode-generator/tree/js2.0.4/js/dist.
+
+
+
+## Offline barcode scanner
+
+- `zxing-browser-0.1.5.min.js` — `@zxing/browser` 0.1.5 UMD distribution. It bundles `@zxing/library` 0.21.3 and is loaded locally only when a user opens the camera scanner; no barcode image or scan is sent to a third party.
+- `zxing-browser-0.1.5-LICENSE` — MIT License for `@zxing/browser` 0.1.5.
+- `zxing-library-0.21.3-LICENSE` — Apache License 2.0 and the included jai-imageio notices for the bundled `@zxing/library` 0.21.3 code.
+- Sources: https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js and https://github.com/zxing-js/browser/tree/v0.1.5
