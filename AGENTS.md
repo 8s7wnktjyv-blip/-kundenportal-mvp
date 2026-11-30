@@ -1,0 +1,68 @@
+# AGENTS.md – Regeln für jede KI, die an Kundario arbeitet
+
+Gilt für FreeMilk, Claude und jedes andere Werkzeug. Vor jeder Arbeit lesen.
+Inhaber: Dominik Böhm, Einzelgründer, arbeitet vom iPhone, kein Entwickler.
+
+## 1. Rollen
+- **Bauen:** FreeMilk.
+- **Prüfen und beraten:** Claude (Tests, SQL-Updates vor dem Einspielen, Plan, Preise). Claude baut nicht, außer Dominik sagt es ausdrücklich.
+- **Entscheiden und Supabase-Updates einspielen:** Dominik.
+- Nie zu zweit gleichzeitig am selben Branch arbeiten.
+
+## 2. Branches (wichtig)
+- **Live** = `claude/auftragsassistent-website-jpkcpg` (GitHub Pages).
+- Gearbeitet wird auf `app-entwicklung`. Auf Live erst übertragen, wenn die CI für genau diesen Commit grün ist.
+- `main` nicht benutzen. Keine Branches löschen.
+- Vor jedem Push: `git pull --rebase`.
+
+## 3. Ziel bis April 2027 (fest)
+Handwerk und Hausverwaltung, dazu in dieser Reihenfolge:
+1. Import aus HERO, plancraft, Lexware, CSV
+2. ZUGFeRD (EN 16931) + KoSIT-Validator in der CI
+3. GiroCode/EPC-QR auf Rechnungen
+4. Bankabgleich per Upload (CSV, CAMT.053) mit automatischer Zuordnung. Nur Datum, Betrag, Verwendungszweck, Name speichern; nicht zugeordnete Umsätze nach 90 Tagen löschen. Kein Bankanbieter.
+5. Wareneingang und Barcode-Scan per Handykamera
+6. Bautagesbericht, Mängel, Teams/Kolonnen, Fahrzeiten, Überstundenkonto
+7. GAEB-Export
+8. Mieter-Meldung per QR am Objekt (Hausverwaltung)
+9. Baustellen-Chat
+
+Neue Ideen nicht bauen, sondern in `docs/NACH-LAUNCH.md` eintragen.
+
+## 4. Verboten ohne ausdrückliche Freigabe von Dominik
+- Kostenpflichtige Dienste, Konten, Käufe, Verträge (KI-Dienst, finAPI, SMTP, Domains, Supabase-Tarif)
+- Anträge (ELSTER, ITSG, BaFin)
+- Preise ändern
+- Unumkehrbares Löschen (Branches, Tabellen, Daten)
+- Rechtstexte als „geprüft“ veröffentlichen
+- Behauptungen „GoBD-zertifiziert“, „ISO 27001“, „Server in Deutschland“ (richtig: Server in der EU)
+- Geheimnisse (Schlüssel, Passwörter) in Code, Commits, Logs; echte Personendaten in Tests/Demo
+
+## 5. Preise (Stand 30.11.2026, Entscheidung Dominik)
+- 249 €/Monat, **alle Funktionen inklusive**, inkl. 2 Büro-Nutzer
+- weiterer Büro-Nutzer 49 €, Außendienst 59 €, Montagekraft 19 € (erste 2 frei)
+- Fristen-Service 5 € je Objekt/Monat, mind. 10 Objekte
+- Edition Start (Preis offen)
+- Website-Preise erst ändern, wenn Dominik es freigibt.
+
+## 6. Qualität
+- Zu jeder Funktion Tests. Vor jedem Push: `sh supabase/tests/lauf.sh` und `sh tools/alle_tests.sh`. Push auf Live nur bei grüner CI.
+- Nie „getestet“ schreiben, wenn kein Test lief.
+- Datenbank-Änderungen als neue Migration **und** als `supabase/Kundario_Update_NNN.sql`, mehrfach ausführbar, auf frischem Postgres und auf dem vorherigen Stand getestet.
+- Die App muss ohne das neue Update weiterlaufen, bis Dominik es eingespielt hat.
+- Neue Lager- oder Buchungsdaten nie direkt überschreiben, immer als Bewegung buchen.
+- Design beibehalten: `app/design.css`, `css/site-design.css`, `css/demo-design.css` (Farben immer in allen drei).
+- Website bewirbt nur, was läuft; alles andere als „geplant“ kennzeichnen.
+
+## 7. Arbeitsweise
+- Selbstständig durcharbeiten, nicht für Kleinigkeiten nachfragen.
+- Offene Entscheidungen in `docs/ENTSCHEIDUNGEN.md` als „offen“ eintragen und mit dem nächsten Punkt weitermachen.
+- Kleine Commits, oft pushen.
+
+## 8. Bericht am Ende jeder Sitzung (in `FORTSCHRITT.md` und an Dominik)
+Kurz, in einfacher Sprache:
+- Fertig und getestet (mit Commit und CI-Ergebnis)
+- Teilweise / offen
+- **Supabase-Dateien, die Dominik einspielen muss, in Reihenfolge**
+- Was Dominik entscheiden muss
+- Nächster Schritt
