@@ -46,7 +46,7 @@ declare
   r public.rechnungen;
   b public.betriebe;
   k public.kunden;
-  nr text;
+  v_nr text;
   v_faellig date;
   versuche int := 0;
 begin
@@ -82,8 +82,8 @@ begin
 
   -- Nummer holen und dabei bereits vergebene überspringen (z. B. aus Altdaten)
   loop
-    nr := public.naechste_nr(r.betrieb_id, 'RE');
-    exit when not exists (select 1 from public.rechnungen x where x.betrieb_id = r.betrieb_id and x.nr = nr);
+    v_nr := public.naechste_nr(r.betrieb_id, 'RE');
+    exit when not exists (select 1 from public.rechnungen x where x.betrieb_id = r.betrieb_id and x.nr = v_nr);
     versuche := versuche + 1;
     if versuche > 10000 then raise exception 'Es konnte keine freie Rechnungsnummer gefunden werden.'; end if;
   end loop;
@@ -91,15 +91,15 @@ begin
   v_faellig := coalesce(r.faellig, coalesce(r.datum, current_date) + coalesce(b.zahlungsziel_tage, 14));
 
   update public.rechnungen
-     set nr = nr, status = 'gestellt', gestellt_at = now(), faellig = v_faellig
+     set nr = v_nr, status = 'gestellt', gestellt_at = now(), faellig = v_faellig
    where id = r.id and status = 'entwurf';
   if not found then raise exception 'Die Rechnung wurde zwischenzeitlich gestellt.'; end if;
 
   insert into public.verlauf(betrieb_id, bezug_typ, bezug_id, text)
   values (r.betrieb_id, 'rechnung', r.id,
-          'Rechnung ' || nr || ' gestellt (' || to_char(r.brutto, 'FM999999990.00') || ' €)');
+          'Rechnung ' || v_nr || ' gestellt (' || to_char(r.brutto, 'FM999999990.00') || ' €)');
 
-  return jsonb_build_object('id', r.id, 'nr', nr, 'faellig', v_faellig);
+  return jsonb_build_object('id', r.id, 'nr', v_nr, 'faellig', v_faellig);
 end $$;
 revoke all on function public.rechnung_stellen(uuid) from public, anon;
 grant execute on function public.rechnung_stellen(uuid) to authenticated;
@@ -110,7 +110,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   r public.rechnungen;
   g public.rechnungen;
-  nr text;
+  v_nr text;
   versuche int := 0;
 begin
   select * into r from public.rechnungen where id = p_rechnung;
@@ -127,8 +127,8 @@ begin
   end if;
 
   loop
-    nr := public.naechste_nr(r.betrieb_id, 'RE');
-    exit when not exists (select 1 from public.rechnungen x where x.betrieb_id = r.betrieb_id and x.nr = nr);
+    v_nr := public.naechste_nr(r.betrieb_id, 'RE');
+    exit when not exists (select 1 from public.rechnungen x where x.betrieb_id = r.betrieb_id and x.nr = v_nr);
     versuche := versuche + 1;
     if versuche > 10000 then raise exception 'Es konnte keine freie Rechnungsnummer gefunden werden.'; end if;
   end loop;
@@ -137,7 +137,7 @@ begin
       betrieb_id, nr, art, kunde_id, auftrag_id, mwst, netto, brutto, datum, faellig, status,
       leistungszeitraum, steuerfall, storno_von, storno_grund, positionen, gestellt_at)
   values (
-      r.betrieb_id, nr, 'gutschrift', r.kunde_id, r.auftrag_id, r.mwst, -(+r.netto), -(+r.brutto),
+      r.betrieb_id, v_nr, 'gutschrift', r.kunde_id, r.auftrag_id, r.mwst, -(+r.netto), -(+r.brutto),
       current_date, current_date, 'gestellt', r.leistungszeitraum, coalesce(r.steuerfall, 'normal'),
       r.id, left(nullif(trim(coalesce(p_grund, '')), ''), 500),
       jsonb_build_array(jsonb_build_object(
@@ -150,9 +150,9 @@ begin
   update public.rechnungen set status = 'storniert' where id = r.id;
 
   insert into public.verlauf(betrieb_id, bezug_typ, bezug_id, text)
-  values (r.betrieb_id, 'rechnung', r.id, 'Storniert durch Stornorechnung ' || nr);
+  values (r.betrieb_id, 'rechnung', r.id, 'Storniert durch Stornorechnung ' || v_nr);
 
-  return jsonb_build_object('id', g.id, 'nr', nr, 'storno_von', r.nr);
+  return jsonb_build_object('id', g.id, 'nr', v_nr, 'storno_von', r.nr);
 end $$;
 revoke all on function public.rechnung_stornieren(uuid, text) from public, anon;
 grant execute on function public.rechnung_stornieren(uuid, text) to authenticated;
