@@ -72,6 +72,16 @@ const BILD = process.argv[2] || '';
   await dlgOk(); await warte(300);
   ok(await p.evaluate(() => { const t = document.querySelector('dialog[open]').innerText; return /0 Rechnungen importierbar/.test(t) && /Teilzahlungen werden hier nicht übernommen/.test(t) && /abgeschlossen/.test(t) && /unbekannt/.test(t) && /existiert bereits/.test(t); }), 'Rechnungsimport: Teilzahlungen, bezahlte, unbekannte und doppelte Zeilen werden erklärt'); await dlgOk('');
 
+  // HERO-Export: sichtbare Kontakt- und Rechnungsspalten
+  await geh('kunden'); await p.click('[data-a=kundenImport]'); await warte(); await p.selectOption('dialog[open] [name=quelle]', 'hero');
+  await p.setInputFiles('dialog[open] input[type=file]', datei('hero-kunden.csv', 'Typ;Kundennummer;Firmenname;Vorname;Nachname;E-Mail;Ort;Telefon;Leitweg-ID\nFirma;H-100;Elektro Nord GmbH;Mia;Beispiel;mia@example.org;Erlangen;09131 123;04011000-12345-67\n'));
+  await dlgOk(); await warte(300); ok(await p.evaluate(() => /1 Kunden importierbar/.test(document.querySelector('dialog[open]').innerText) && /HERO-Export/.test(document.querySelector('dialog[open]').innerText)), 'HERO-Kontakte: sichtbare Spalten in Vorschau erkannt'); await dlgOk(); await warte(600);
+  ok(await p.evaluate(async () => { const k = (await K.liste('kunden')).find(x => x.name === 'Elektro Nord GmbH'); return k && k.email === 'mia@example.org' && k.ort === 'Erlangen' && k.leitweg_id === '04011000-12345-67' && /Kundennr. alt: H-100/.test(k.notiz); }), 'HERO-Kontakte: Kundennummer, Leitweg-ID und sichtbare Kontaktdaten übernommen');
+  await geh('rechnungen'); await p.click('[data-a=rechnungenImport]'); await warte(); await p.selectOption('dialog[open] [name=quelle]', 'hero');
+  await p.setInputFiles('dialog[open] input[type=file]', datei('hero-rechnungen.csv', 'Rechnungsnummer;Kunde;Rechnungsdatum;Fälligkeit;Rechnungsbetrag;MwSt %;Zahlungsstatus;Zahlungen;Offen\nHERO-RE-01;Max Muster;01.12.2026;15.12.2026;119;19;Offen;0;119\nHERO-RE-02;Max Muster;01.12.2026;15.12.2026;119;19;Teilbezahlt;20;99\n'));
+  await dlgOk(); await warte(300); ok(await p.evaluate(() => { const t = document.querySelector('dialog[open]').innerText; return /1 Rechnungen importierbar/.test(t) && /Teilzahlungen werden hier nicht übernommen/.test(t); }), 'HERO-Rechnungen: offene Zeile erkannt, Teilzahlung ausgelassen'); await dlgOk(); await warte(600);
+  ok(await p.evaluate(async () => { const r = (await K.liste('rechnungen')).find(x => x.nr === 'HERO-RE-01'); return r && r.status === 'gestellt' && r.brutto === 119 && r.faellig === '2026-12-15' && !(await K.liste('rechnungen')).some(x => x.nr === 'HERO-RE-02'); }), 'HERO-Rechnungen: Nummer, Betrag und Fälligkeit aus sichtbaren Spalten übernommen');
+
   // Angebot mit Katalog und Vorlage
   await geh('angebote'); await p.click('[data-a=angebotNeu], a[href="#/angebote/neu"]').catch(() => {}); await warte(800);
   if (!(await p.locator('#ang-form').count())) { const id = await p.evaluate(async () => (await K.neu('angebote', { nr: await K.nr('AN'), titel: 'Elektro Küche', mwst: 19 })).id); await geh('angebote/' + id); }
