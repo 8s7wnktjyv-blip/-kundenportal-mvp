@@ -18,7 +18,7 @@ select pg_temp.als('11111111-1111-1111-1111-111111111111');
 select pg_temp.pruef(pg_temp.hat('kunden'), 'Kunden sind freigeschaltet');
 select pg_temp.pruef(pg_temp.hat('rechnungen'), 'Rechnungen sind freigeschaltet');
 select pg_temp.pruef(pg_temp.hat('plantafel'), 'Pro: Plantafel ist freigeschaltet');
-select pg_temp.pruef(pg_temp.hat('brichtnicht'), 'Unbekannte Funktion meldet nichts');
+select pg_temp.pruef(not pg_temp.hat('brichtnicht'), 'Unbekannte Funktion meldet nichts');
 select pg_temp.pruef(not pg_temp.hat('hausverwaltung'), 'Zusatzmodul ohne Kauf fehlt');
 select pg_temp.pruef(jsonb_array_length(public.meine_funktionen()) >= 20, 'Liste ist vollständig');
 
