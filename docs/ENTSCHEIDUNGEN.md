@@ -1,32 +1,46 @@
 # Entscheidungen – Kundario
 
-Hier steht jede wesentliche Entscheidung: **was**, **warum**, **welche Alternativen** und **wer sie freigegeben hat**.
-Stand: 28. November 2026 · alle Einträge bis zur Freigabe sind **Vorschläge**.
+Hier steht jede wesentliche Entscheidung: **was**, **warum**, **welche Alternativen**, **wer freigegeben hat**.
+Stand: 29. November 2026 · Einträge mit „umgesetzt“ sind erledigt, alle anderen sind Vorschläge.
 
 | Nr. | Entscheidung | Warum | Alternativen | Status |
 |---|---|---|---|---|
-| E-001 | Backend bleibt **Supabase Cloud, Region Frankfurt** | Code nutzt es bereits; Mandantentrennung über Row-Level-Security ist gebaut und mit Tests hinterlegt; Auth und Dateispeicher enthalten; Wartung durch eine Einzelperson machbar | (B) Neon + eigene Anmeldung/API, (C) eigener Server bei Hetzner | **Vorschlag**, Freigabe offen (Frage 3) |
-| E-002 | **Free-Tarif** für Entwicklung, **Pro (25 $/Monat)** ab dem ersten Pilotbetrieb | Free pausiert nach 1 Woche Inaktivität und hat keine automatischen Sicherungen – für Pilotkunden ungeeignet | Team (599 $/Monat) erst bei mehreren Kunden | **Vorschlag** (Frage 3) |
-| E-003 | **Kein ISO-27001-Satz** auf der Website, solange kein Team-Tarif und kein Nachweis vorliegt | ISO/SOC 2 sind laut Preisseite erst im Team-Tarif enthalten; die Aussage wäre irreführend (UWG) | Aussage auf „Supabase, Region Frankfurt, AVV“ umstellen | **umgesetzt 28.11.2026** (Aussage jetzt „Server in der EU“) |
-| E-004 | Die Website beschreibt künftig **nur, was läuft**; jeder Bereich bekommt die Stufe aus der Modul-Liste | Heute sagt die Website „keine Datenbank, kein Login“, der Code nutzt beides – und umgekehrt sind viele Bereiche „Pilot“, obwohl sie im Code existieren | Website unverändert lassen | **Vorschlag** (Paket 5) |
-| E-005 | **Rechnungsnummer wird in der Datenbank** vergeben, in einer Funktion `rechnung_stellen(id)`, in derselben Transaktion | Heute vergibt der Browser die Nummer; Abbruch erzeugt Lücken, jeder Mitarbeiter kann Nummern „verbrennen“ (GoBD) | Nummer weiter im Browser (abgelehnt) | **Vorschlag** (Paket 3) |
-| E-006 | **Storno- und Korrekturrechnung** mit Spalte `storno_von`/`korrektur_von` | Nachweis des Zusammenhangs fehlt heute; Storno verweist nur im Text auf das Original | Textvermerk beibehalten (abgelehnt) | **Vorschlag** (Paket 3) |
-| E-007 | **E-Rechnung mit Bibliothek**: `e-invoice-eu` (freie Lizenz, JS/TS auch im Browser, XRechnung UBL/CII, Factur-X/ZUGFeRD) statt Eigenbau-XML | Selbst gebautes UBL ist nicht gegen die offiziellen Regeln geprüft; Pflegeaufwand und Fehlerrisiko | Eigenbau weiterpflegen; Python-Bibliothek `factur-x`/`drafthorse` mit eigenem Dienst | **Vorschlag** (Paket 3) |
-| E-008 | **Validierung im CI mit dem KoSIT-Validator** (Apache 2.0) | Anerkanntes Prüfwerkzeug; heute steht im Hilfetext selbst, dass nicht geprüft wurde | Nur manuelle Prüfung | **Vorschlag** (Paket 3) |
-| E-009 | Zuerst **XRechnung (XML)**, **ZUGFeRD-PDF** als eigener Schritt | ZUGFeRD braucht PDF/A; die Bibliothek nennt das selbst als nicht kampferprobt | ZUGFeRD zuerst (höheres Risiko) | **Vorschlag** (Frage 5) |
-| E-010 | **Mieter hat kein Konto**; Zugang über Token je Objekt/Meldung | Datensparsamkeit, kein Passwortaufwand, Weniger Angriffsfläche; gleiches Muster wie das bestehende Kundenportal | Konto für Mieter | **Vorschlag** (Paket 4) |
-| E-011 | **Vergabe** (Hausverwaltung → Handwerker) über eigene Tabelle + View, nicht über Mitgliedschaft | Mandanten dürfen nie Mitglied beim anderen werden; der Handwerker braucht nur Titel, Beschreibung, Fotos, Objektadresse – **keine** Mieterkontaktdaten | Handwerker als Mitglied des HV-Betriebs | **Vorschlag** (Paket 4) |
-| E-012 | **Positionen** bleiben in Stufe 1 JSON im Angebot/Rechnung (eingefrorenes Dokument), eigene Tabelle ab Stufe 2 | Umbau in Stufe 1 wäre Risiko ohne Nutzen; Nachkalkulation je Position braucht erst Stufe 2 | Sofort normalisieren | **Vorschlag** |
-| E-013 | **Hintergrundjobs** zuerst über GitHub Actions, später `pg_cron` | GitHub Actions ist kostenlos und heute beherrschbar; ein bezahlter Scheduler ist im Pilot nicht nötig | Supabase `pg_cron`/`pg_net`, externer Scheduler | **Vorschlag** (Frage 6) |
-| E-014 | **App hinter Cloudflare Pages** (Website kann auf GitHub Pages bleiben) | Nur dort lassen sich CSP/HSTS als Header setzen; `_headers` liegt bereits im Repo | GitHub Pages (keine Header möglich) | **Vorschlag** (Paket 1) |
-| E-015 | **`.gitignore` + `.env.example`** sofort anlegen | Es gibt heute keine `.gitignore`; eine künftige `.env` landete im Repo | – | **Vorschlag, dringend** (Paket 0) |
-| E-016 | **Tests laufen im CI** mit Postgres-Dienst und `supabase/tests/lauf.sh` | Ich kann hier nichts ausführen; ohne CI bleibt „getestet“ eine Behauptung | Tests nur von Hand | **Vorschlag** (Paket 0) |
-| E-017 | Keine **kostenpflichtigen Dienste** ohne Freigabe; E-Mail erst über das E-Mail-Programm | Auftragsregel; SMTP-Anbieter kostet Geld und braucht AVV | Sofort SMTP-Anbieter | **Vorschlag** |
-| E-018 | **Preisvorschlag** Solo 39 € / Betrieb 89 € / Hausverwaltung 129 €, Einrichtung 249–490 € | 249 € Grundpreis ist nicht „deutlich günstiger“ als HERO Select 69 € und OS 119 € | Preis bleibt bei 249 € | **Vorschlag** (Frage 8) |
-| E-019 | **Fristservice** mit Vorlagen (Heizungsprüfung, Rauchmelder, Legionellen, Feuerstättenschau) und Quellenangabe; Richtigkeit fachlich prüfen lassen | Ich kann gesetzliche Fristen nicht verantworten (§ 60b GEG u. a.) | Fristen frei eingeben ohne Vorlagen | **Vorschlag** (Frage 7) |
+| E-001 | Backend bleibt **Supabase Cloud** | Code nutzt es bereits; Mandantentrennung über RLS gebaut und mit Tests hinterlegt; Auth und Dateispeicher enthalten; für eine Einzelperson wartbar | (B) Neon + eigene Anmeldung/API, (C) eigener Server bei Hetzner | **freigegeben** (Antwort 2: Free) |
+| E-002 | **Free-Tarif** bis zum ersten echten Kunden; Pro (25 $/Monat) vorher | Free pausiert nach 1 Woche Inaktivität und hat keine Sicherungen – für Kundendaten ungeeignet | Team (599 $/Monat) erst bei mehreren Kunden | **Free freigegeben**, Upgrade offen (O2/O4 im Plan) |
+| E-003 | **Kein ISO-27001-Satz** auf der Website | ISO/SOC 2 erst im Team-Tarif; Aussage wäre irreführend (UWG) | Aussage auf „Supabase, Region Frankfurt“ umstellen | **umgesetzt 28.11.2026** („Server in der EU“) |
+| E-004 | Website beschreibt künftig **nur, was läuft**; jeder Bereich mit Stufe | Heute behauptet die Website „keine Datenbank, kein Login“, `app/` nutzt beides | Website unverändert lassen | Vorschlag (Paket 5) |
+| E-005 | **Rechnungsnummer in der Datenbank**, Funktion `rechnung_stellen(id)`, atomar | Heute vergibt der Browser die Nummer; Abbruch erzeugt Lücken, jeder Mitarbeiter kann Nummern „verbrennen“ (GoBD) | Nummer weiter im Browser | Vorschlag (Paket 3) |
+| E-006 | **Storno/Korrektur** mit `storno_von`/`korrektur_von` | Zusammenhang steht heute nur im Text | Textvermerk beibehalten | Vorschlag (Paket 3) |
+| E-007 | **E-Rechnung mit Bibliothek** `e-invoice-eu` statt Eigenbau | Selbst gebautes UBL ist nicht gegen die offiziellen Regeln geprüft | Eigenbau; Python `factur-x`/`drafthorse` | Vorschlag (Paket 3) |
+| E-008 | **KoSIT-Validator im CI** | Anerkanntes Prüfwerkzeug; heute steht im Hilfetext, dass nicht geprüft wurde | nur manuelle Prüfung | Vorschlag (Paket 3) |
+| E-009 | **ZUGFeRD zuerst**, XRechnung als Export | Kunden können ZUGFeRD als normales PDF lesen; XRechnung bleibt für Behörden | XRechnung zuerst | **freigegeben** (Antwort 7) |
+| E-010 | **Mieter ohne Konto**, Zugang über Token je Objekt/Meldung | Datensparsamkeit, kein Passwortaufwand; gleiches Muster wie Kundenportal | Mieter-Konto | Vorschlag (Paket 4) |
+| E-011 | **Vergabe** (Hausverwaltung → Handwerker) über eigene Tabelle + View | Mandanten dürfen nie Mitglied beim anderen werden; Handwerker braucht keine Mieterkontaktdaten | Handwerker als Mitglied | Vorschlag (Paket 4) |
+| E-012 | **Positionen** bleiben in Stufe 1 JSON, eigene Tabelle ab Stufe 2 | Umbau wäre Risiko ohne Nutzen; eingefrorenes Dokument bleibt maßgeblich | sofort normalisieren | Vorschlag |
+| E-013 | **Hintergrundjobs** zuerst über GitHub Actions, später `pg_cron` | kostenlos, beherrschbar; kein bezahlter Scheduler im Pilot | `pg_cron`/`pg_net`, externer Scheduler | **freigegeben** (Antwort 8) |
+| E-014 | **App hinter Cloudflare Pages** (Website kann bleiben) | Nur dort sind CSP/HSTS als Header möglich; `_headers` liegt im Repo | GitHub Pages (keine Header) | **freigegeben zum Planen** (Antwort 9), Umzug offen (O7) |
+| E-015 | **`.gitignore` + `.env.example`** | Es gab keine `.gitignore`; eine künftige `.env` landete im Repo | – | **umgesetzt 28.11.2026** |
+| E-016 | **Tests laufen im CI** mit Postgres | Ich kann hier nichts ausführen; ohne CI bleibt „getestet“ eine Behauptung | Tests nur von Hand | Vorschlag (Paket 0) |
+| E-017 | Keine **kostenpflichtigen Dienste** ohne Freigabe | Auftragsregel | sofort SMTP-Anbieter | **freigegeben** (Antwort 2/6) |
+| E-018 | ~~Preisvorschlag Solo 39 €~~ → ersetzt durch **E-020** | Businessplan-Preise sind fix; zwei Editionen statt vier Pakete | – | **überholt** (Antwort 4) |
+| E-019 | **Fristservice** mit Vorlagen und Quellenangabe | Ich kann gesetzliche Fristen nicht verantworten | freie Eingabe ohne Vorlagen | Vorschlag (O5) |
+| E-020 | **Zwei Editionen, eine Codebasis, eine Datenbank** – „Kundario Start“ und „Kundario Pro“, gesteuert über Feature-Flags | Kleinstbetriebe brauchen ein günstiges Werkzeug; Pro bleibt das Komplettpaket. Kein zweites Programm, das gepflegt werden müsste | zwei getrennte Apps (abgelehnt), vier Pakete nach Nutzerzahl (unübersichtlich) | **freigegeben** (Antwort 4) |
+| E-021 | **Edition Start: 39 €/Monat**, 1 Nutzer, monatlich kündbar, keine Einrichtungsgebühr, Selbst-Einrichtung | Deutlich unter Pro (249 €) und unter HERO Select 69 € / plancraft ~48–60 €; Einzelkämpfer können keine 249 € tragen | 29 € (zu knapp), 49 € (Abstand zu plancraft zu klein) | **Vorschlag**, Freigabe offen (O4) |
+| E-022 | **Funktionsgrenze:** Start enthält Kunden, Angebote, Aufträge, Termine, Fotos/Abnahme am Handy, E-Rechnung, Zahlungserinnerung, DATEV/Export. Nicht enthalten: KI, Nachfassen, Kundenportal, Plantafel, Montagekräfte, Automatisierungen, Anbindungen, Betreuung, HV, Fristen | Start darf kein „Pro light“ sein, sonst wechseln Pro-Kunden | mehr Funktionen in Start (Kannibalisierung) | **freigegeben** (Antwort 4) |
+| E-023 | **Wechsel ohne Datenverlust:** Upgrade jederzeit; Rückwechsel lässt Daten lesbar, Pro-Funktionen schreibgeschützt, Montagekräfte deaktiviert (nicht gelöscht) | Datenhoheit und Vertrauen; niemand verliert Daten beim Ausprobieren | harte Sperre (abgelehnt) | **freigegeben** (Antwort 4) |
+| E-024 | **Oberfläche:** gesperrte Pro-Funktionen dezent mit „In Pro enthalten“, kein Fenster, kein Sperrbildschirm | Nicht aufdringlich; der Kunde sieht, was es gibt, ohne bedrängt zu werden | Verkaufsfenster (abgelehnt) | **freigegeben** (Antwort 4) |
+| E-025 | **Eine zentrale Editionen-Konfiguration** (`app/js/editionen.js`) + `betriebe.edition` + `hat_funktion()`; CI prüft, dass Code- und Datenbankliste übereinstimmen | Preise und Grenzen später ohne Umbau änderbar | Flags verstreut im Code (abgelehnt) | **freigegeben** (Antwort 4) |
+| E-026 | **Start nicht veröffentlichen** (keine Website, kein Preisrechner), bis Dominik freigibt | Sortimentsentscheidung, Preishoheit | sofort veröffentlichen | **freigegeben** (Antwort 4) |
+| E-027 | **Kostenrechnung Start:** ~4 € Technik + ~10 € Support je Kunde → ~25 € Marge (64 %); Break-even bei ~40 Min Support/Monat; Start nur mit Selbsteinrichtung und E-Mail-Support | Sonst frisst der Support die Marge | Telefonsupport auch für Start | Vorschlag (7.4) |
+| E-028 | **Kannibalisierung begrenzen:** kein Pro-Merkmal in Start, kein Rückwechsel-Rabatt, monatliche Messung; über 5 % Wechsel wird Start neu geschnitten | 1 von 10 Pro-Kunden = −210 €/Monat | nichts tun und messen | Vorschlag (7.5) |
+| E-029 | **Hausverwaltung:** eigenes Paket statt Pro + 2 Module | Sonst 507 €/Monat für eine kleine Verwaltung | Pro + 129 + 129 € | **offen** (O11) |
+| E-030 | **`nurTestdaten`-Schalter** bis AVV bestätigt | Ohne AVV keine echten Kundendaten | Datenverarbeitung ohne AVV (unzulässig) | **freigegeben** (Antwort 3) |
 
 ## Offene Freigaben
 
-- Fragen 1–11 aus `docs/PLAN-GESAMT.md`.
-- Ohne Freigabe wird **nichts** umgesetzt, kein Dienst gebucht und nichts veröffentlicht.
-- Dringend: **E-003** (ISO-Aussage) und **E-004** (Website-Aussagen), weil sie ein akutes rechtliches Risiko darstellen.
+- **O1** Businessplan-PDF (Umsatz/Kosten) für die Start-Rechnung.
+- **O2** AVV im Supabase-Dashboard – nur Dominik.
+- **O3** Datenbank-Stand prüfen (Konto in `/app/` anlegen).
+- **O4** Edition Start (39 €, Funktionsgrenzen).
+- **O11** Hausverwaltung: eigenes Paket oder Pro + Module.
+- Ohne Freigabe wird **nichts** umgesetzt, umgezogen, veröffentlicht oder gebucht.
