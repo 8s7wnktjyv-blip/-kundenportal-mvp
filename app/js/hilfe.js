@@ -168,7 +168,8 @@
       "Menü → <b>Finanzen</b> → „Kontostand eintragen“. Ohne Bankanbindung einmal pro Woche aktualisieren.",
       "Feste Kosten als „Ausgabe“ eintragen, zum Beispiel Miete monatlich oder Versicherung jährlich.",
       "Die Vorschau zeigt 13 Wochen: offene Rechnungen als Eingang, Ihre Ausgaben als Abgang.",
-      "„Kontoauszug einlesen“: Im Online-Banking die Umsätze als CSV herunterladen und hier auswählen. Kundario findet Zahlungen zu offenen Rechnungen, Sie bestätigen."],
+      "„Kontoauszug einlesen“: Im Online-Banking die Umsätze als CSV oder CAMT.053-XML herunterladen und hier auswählen. Kundario findet Zahlungen zu offenen Rechnungen und Belegen, Sie bestätigen.",
+      "Nicht zugeordnete Umsätze werden nicht gespeichert. Bestätigte Rechnungseingänge speichern nur Datum, Betrag sowie Name und Verwendungszweck als Zahlungsnotiz."],
       tipp: "Die Rücklage für die Umsatzsteuer ist ein Richtwert ohne Vorsteuer. Die genaue Zahl kommt von Ihrem Steuerberater." },
     { id: "export", view: "einstellungen", titel: "Export für den Steuerberater", kurz: "Rechnungsausgangsbuch und DATEV.", schritte: [
       "Einstellungen → Daten → „Konten und Beraternummer“: Beraternummer, Mandantennummer und Kontenrahmen eintragen.",

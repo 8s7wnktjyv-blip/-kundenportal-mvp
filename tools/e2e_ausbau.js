@@ -153,7 +153,8 @@ const BILD = process.argv[2] || '';
   await pp.close();
 
   // Zeiterfassung
-  await geh('zeiten'); await p.click('form[data-f=kommen] button'); await warte(600);
+  console.log('Abschnitt: Zeiterfassung beginnt');
+  await geh('zeiten'); console.log('Abschnitt: Zeiterfassung geöffnet'); await p.click('form[data-f=kommen] button'); await warte(600);
   ok(await p.locator('[data-a=gehen]').count() === 1, 'Zeiterfassung: Kommen gestempelt');
   await p.evaluate(async () => { const z = (await K.liste('zeiten'))[0]; await KDB.aendern('zeiten', z.id, { beginn: new Date(Date.now() - 7 * 36e5).toISOString() }); }); await geh('zeiten');
   await p.click('[data-a=gehen]'); await warte(); ok(await p.inputValue('dialog[open] [name=pause]') === '30', 'Zeiterfassung: 30 Min. Pause vorgeschlagen bei 7 Std.'); await dlgOk(); await warte(600);
@@ -249,10 +250,17 @@ const BILD = process.argv[2] || '';
     ok(/Kontostand 5\.000,00 €/.test(t) && await p.locator('.fv-w').count() === 13, 'Finanzen: Kontostand und 13-Wochen-Vorschau');
     ok(/Ausgaben 90 Tage (2\.700|3\.600),00 €/.test(t), 'Finanzen: Miete monatlich in 90 Tagen (3 oder 4 Fälligkeiten)'); }
   const reNr = await p.evaluate(async (id) => (await KDB.eins('rechnungen', id)).nr, reId);
+  ok(await p.evaluate((nr) => {
+    const csv = K.kontoLesen('Kontoumsätze Girokonto\n"Buchungstag";"Beguenstigter/Zahlungspflichtiger";"Verwendungszweck";"Betrag"\n"14.11.2026";"Max Muster";"Rechnung ' + nr + ' danke";"1.234,50"\n');
+    return csv.length === 1 && csv[0].betrag === 1234.5 && csv[0].datum === '2026-11-14' && csv[0].name === 'Max Muster';
+  }, reNr), 'Kontoauszug CSV: deutsches Zahlenformat, Datum, Name und Verwendungszweck gelesen');
+  const camt = '<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt><Ntry><Amt Ccy="EUR">154.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>2026-11-14</Dt></BookgDt><NtryDtls><TxDtls><RltdPties><Dbtr><Pty><Nm>Max Muster</Nm></Pty></Dbtr></RltdPties><RmtInf><Ustrd>Rechnung ' + reNr + ' danke</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry><Ntry><Amt Ccy="EUR">89.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><BookgDt><Dt>2026-11-13</Dt></BookgDt><NtryDtls><TxDtls><RltdPties><Cdtr><Pty><Nm>Stadtwerke</Nm></Pty></Cdtr></RltdPties><RmtInf><Ustrd>Abschlag Strom</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry></Stmt></BkToCstmrStmt></Document>';
+  const gelesen = await p.evaluate((x) => K.kontoLesen(x), camt);
+  ok(gelesen.length === 2 && gelesen[0].betrag === 154 && gelesen[0].datum === '2026-11-14' && gelesen[0].name === 'Max Muster' && gelesen[0].zweck.includes('Rechnung') && gelesen[1].betrag === -89 && gelesen[1].name === 'Stadtwerke', 'CAMT.053: Eingänge und Abbuchungen mit Buchungsdatum, Betrag, Name und Referenz gelesen');
   await p.click('[data-a=kontoImport]'); await warte();
-  await p.setInputFiles('dialog[open] input[type=file]', datei('umsaetze.csv', 'Kontoumsätze Girokonto\n\n"Buchungstag";"Valutadatum";"Beguenstigter/Zahlungspflichtiger";"Verwendungszweck";"Betrag"\n"14.11.2026";"14.11.2026";"Max Muster";"Rechnung ' + reNr + ' danke";"154,00"\n"13.11.2026";"13.11.2026";"Stadtwerke";"Abschlag Strom";"-89,00"\n'));
+  await p.setInputFiles('dialog[open] input[type=file]', { name: 'auszug.xml', mimeType: 'application/xml', buffer: Buffer.from(camt) });
   await dlgOk(); await warte(800); await dlgOk(); await warte(800);
-  ok(await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); const z = (await K.liste('zahlungen')).filter(x => x.rechnung_id === id); return r.status === 'bezahlt' && z.length === 1 && z[0].betrag === 154 && z[0].datum === '2026-11-14'; }, reId), 'Kontoauszug: Zahlung über die Rechnungsnummer zugeordnet, Rechnung bezahlt');
+  ok(await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); const z = (await K.liste('zahlungen')).filter(x => x.rechnung_id === id); return r.status === 'bezahlt' && z.length === 1 && z[0].betrag === 154 && z[0].datum === '2026-11-14' && /Max Muster/.test(z[0].notiz) && /Rechnung/.test(z[0].notiz); }, reId), 'CAMT.053: Zahlung über Rechnungsreferenz zugeordnet, bestätigt und gespeichert');
 
   await geh('finanzen'); await p.click('[data-a=monatsPdf]'); await warte(); await p.selectOption('dialog[open] [name=monat]', { index: 0 }); await dlgOk(); await warte(400);
   ok(await p.evaluate(() => /Monatsübersicht/.test(document.getElementById('druck').innerText) && /Zahlungseingänge \(1\)/.test(document.getElementById('druck').innerText)), 'Finanzen: Monatsübersicht als PDF mit Zahlungseingang');

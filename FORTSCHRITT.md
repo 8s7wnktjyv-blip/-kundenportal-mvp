@@ -275,9 +275,9 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - E2E-Test erstellt dafür eine synthetische Rechnung ohne echte Personendaten. Eine doppelte Druckprüfung, die nach dem Test zur falschen Rechnung navigiert hätte, wurde entfernt.
 
 ### Offen / Risiko
-- Der neue CI-Lauf wurde noch nicht ausgeführt. PDF-Erzeugung, KoSIT-Akzeptanz und PDF/A-3b-Konformität sind daher **nicht getestet**.
-- Die aktuelle KoSIT-Konfiguration nutzt CII D16B; die Kompatibilität des erzeugten XML muss der CI-Lauf bestätigen (E-077).
-- Lokale Tests konnten auf diesem Gerät nicht ausgeführt werden. Der Commit wird zur CI-Prüfung auf `app-entwicklung` gepusht; nach dem letzten Fetch lagen keine neuen Remote-Commits vor. Dominik hat den Push ohne `git pull --rebase` ausdrücklich freigegeben, da diese Git-Funktion hier nicht verfügbar ist.
+- CI-Lauf für Commit `5af9222`: Datenbank, JavaScript-Syntax und Geheimnisprüfung bestanden; der Browser-Ende-zu-Ende-Job **scheiterte** nach 9 min 33 s. Er meldete 34 bestandene Prüfungen und danach einen `TimeoutError`; der genaue Test war in den verfügbaren CI-Logs nicht sichtbar.
+- Die KoSIT-Prüfungen für XRechnung und CII sowie veraPDF wurden dadurch **übersprungen**. EN-16931-Akzeptanz und PDF/A-3b-Konformität sind nicht bestätigt.
+- Die aktuelle KoSIT-Konfiguration nutzt CII D16B; die Kompatibilität des erzeugten XML muss ein grüner CI-Lauf bestätigen (E-077). Lokale Tests können auf diesem Gerät nicht ausgeführt werden.
 
 ### Was Dominik tun muss
 - Keine Supabase-Datei. Es ist keine Datenbankänderung enthalten.
@@ -287,11 +287,31 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - Oberfläche: GiroCode erscheint auf Rechnungsdruck und im Kundenportal; sein Betrag berücksichtigt erfasste Teilzahlungen. Der ZUGFeRD-PDF-Export zeichnet denselben Code als Vektor.
 - EPC-Payload um die fehlende zwölfte Zeile ergänzt; QR-Tests prüfen jetzt die vollständige Zeilenstruktur.
 - Entscheidung E-078 dokumentiert EPC069-12 v3.1.
-- **Noch nicht fertig bestätigt:** Der E2E-Test und die CI liefen für diesen Arbeitsstand nicht. QR-Erzeugung und Druckdarstellung sind daher nicht getestet.
+- **Noch nicht fertig bestätigt:** Der E2E-Lauf meldete insgesamt 34 bestandene Prüfungen, bevor der Browser-Job mit einem `TimeoutError` scheiterte. Die QR-Prüfungen liegen vor diesem Abbruch; der gesamte CI-Lauf war aber nicht grün.
 
 ### Gesamtstatus und nächste Schritte
 - Punkt 2 bleibt offen, bis KoSIT (EN 16931 CII und XRechnung) sowie veraPDF im CI erfolgreich sind.
-- Punkt 3 bleibt offen, bis der GiroCode-E2E-Test erfolgreich ist.
-- CI startet nach dem Push des Commits auf `app-entwicklung`. Dominik hat den Push ohne `git pull --rebase` ausdrücklich freigegeben; letzter Fetch: keine neuen Remote-Commits. CI-Ergebnis steht noch aus.
+- Punkt 3 bleibt offen, bis der gesamte Browser-E2E-Job grün ist.
+- Der CI-Lauf `5af9222` ist teilweise bestanden (3 Jobs grün, Browser-E2E rot); wegen des Fehlers liefen die E-Rechnungs-Validatoren nicht. Der Live-Branch bleibt unverändert.
 - Keine Supabase-Änderungen oder Einspiel-Dateien in diesem Arbeitspaket.
-- Nächster Schritt: CI auf genau diesem Arbeitsstand ermöglichen; während der Prüfung mit Punkt 4 (CAMT.053 und datensparsame Bankabgleichsregeln) fortfahren.
+- Punkt 4 ist lokal erweitert, aber nicht CI-geprüft; offene 90-Tage-Aufbewahrung bleibt in E-079 dokumentiert.
+
+
+
+## Arbeitspaket – Punkt 4: Bankabgleich mit CSV und CAMT.053 (Stand 03.12.2026)
+
+### Umgesetzt, aber noch nicht als fertig bestätigt
+- Der Import liest CSV-Umsätze und CAMT.053-XML lokal im Browser. Buchungsdatum, Betrag, Name und Verwendungszweck werden eingelesen; erkannte Rechnungs- und Belegzuordnungen müssen bestätigt werden.
+- CSV-Beträge und -Daten werden streng geprüft. Der neue E2E-Test nutzt erfundene Beispieldaten und prüft CSV-Lesen sowie CAMT.053-Zuordnung.
+- Bestätigte Rechnungseingänge speichern Datum, Betrag und Name/Verwendungszweck in der Zahlungsnotiz. Die Datei selbst wird nicht hochgeladen.
+
+### Offen / Risiko
+- Nicht zugeordnete Umsätze werden direkt verworfen, nicht erst nach 90 Tagen. Eine spätere manuelle Zuordnung mit 90-Tage-Aufbewahrung würde eine neue Datenbanktabelle und automatische Löschung brauchen; dafür wurden keine Supabase-Dateien geändert. Das ist in E-079 festgehalten.
+- Die neuen Prüfungen liefen auf diesem Arbeitsstand noch nicht. Daher ist Punkt 4 nicht als getestet oder fertig bestätigt.
+
+### Was Dominik tun muss
+- Keine Supabase-Datei. Es wurden keine Datenbankdateien geändert.
+
+### Testergebnis
+- CI-Ergebnis für Punkt 4 steht noch aus.
+- Nächster Punkt: 5 – Wareneingang und Barcode-Scan per Handykamera.

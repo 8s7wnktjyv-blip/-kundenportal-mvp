@@ -166,15 +166,69 @@
   };
   K.aktion.ausgabeWeg = async function (el) { if (!(await U.bestaetigen("Ausgabe löschen?", "Löschen", true))) return; await DB.loeschen("ausgaben", el.dataset.id); K.neuLaden(); };
 
-  /* ======================= Kontoauszug (CSV) einlesen und Zahlungen zuordnen ======================= */
+  /* ======================= Kontoauszug (CSV / CAMT.053) einlesen und zuordnen ======================= */
+  function kontoDatum(s) {
+    s = String(s || "").trim(); var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (m) { var iso = m[1] + "-" + m[2] + "-" + m[3], test = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); if (test.getUTCFullYear() === +m[1] && test.getUTCMonth() === +m[2] - 1 && test.getUTCDate() === +m[3]) return iso; }
+    m = /^(\d{1,2})[.\/]([0-9]{1,2})[.\/](\d{2,4})$/.exec(s);
+    if (m) { var y = m[3].length === 2 ? "20" + m[3] : m[3], d = y + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2); if (new Date(d + "T12:00:00Z").toISOString().slice(0, 10) === d) return d; }
+    throw new Error("Ungültiges Buchungsdatum: " + s);
+  }
+  function kontoBetrag(s) {
+    s = String(s == null ? "" : s).replace(/\s|€|EUR/gi, "").replace(/−/g, "-");
+    if (s.indexOf(",") > -1 && s.indexOf(".") > -1) { if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, ""); }
+    else if (s.indexOf(",") > -1) s = s.replace(",", ".");
+    else if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    if (!/^[+-]?\d+(?:\.\d{1,2})?$/.test(s)) throw new Error("Ungültiger Umsatzbetrag: " + s);
+    return Math.round(parseFloat(s) * 100) / 100;
+  }
+  function xmlName(n) { return n.localName || String(n.nodeName || "").split(":").pop(); }
+  function xmlAlle(n, name) { return Array.prototype.slice.call(n.getElementsByTagName("*")).filter(function (x) { return xmlName(x) === name; }); }
+  function xmlErstes(n, name) { return xmlAlle(n, name)[0] || null; }
+  function xmlText(n, name) { var x = xmlErstes(n, name); return x ? String(x.textContent || "").trim() : ""; }
+  function camtLesen(text) {
+    if (!window.DOMParser) throw new Error("Dieser Browser kann CAMT.053-Dateien nicht einlesen.");
+    var doc = new DOMParser().parseFromString(text, "application/xml");
+    if (xmlAlle(doc, "parsererror").length || !xmlAlle(doc, "BkToCstmrStmt").length) throw new Error("Keine gültige CAMT.053-Kontoauszugsdatei.");
+    var entries = []; xmlAlle(doc, "Stmt").forEach(function (s) { entries = entries.concat(xmlAlle(s, "Ntry")); });
+    if (!entries.length) throw new Error("Der CAMT.053-Auszug enthält keine Buchungen.");
+    var out = [];
+    entries.forEach(function (entry, ix) {
+      var details = xmlAlle(entry, "TxDtls"), dirEntry = xmlText(entry, "CdtDbtInd"), entryAmt = xmlErstes(entry, "Amt"), booking = xmlErstes(entry, "BookgDt"), value = xmlErstes(entry, "ValDt"), dateText = booking ? (xmlText(booking, "Dt") || xmlText(booking, "DtTm")) : "";
+      if (!dateText && value) dateText = xmlText(value, "Dt") || xmlText(value, "DtTm");
+      details = details.length ? details : [entry];
+      details.forEach(function (tx) {
+        var txAmt = xmlErstes(tx, "TxAmt") || xmlErstes(tx, "InstdAmt"), amtNode = txAmt ? xmlErstes(txAmt, "Amt") : xmlErstes(tx, "Amt");
+        if (!amtNode && details.length === 1) amtNode = entryAmt;
+        if (!amtNode) throw new Error("Betrag in CAMT.053-Buchung " + (ix + 1) + " fehlt.");
+        var amount = Math.abs(kontoBetrag(amtNode.textContent)), dir = xmlText(tx, "CdtDbtInd") || dirEntry;
+        if (!(amount > 0) || (dir !== "CRDT" && dir !== "DBIT")) throw new Error("Betrag oder Soll/Haben-Kennzeichen in CAMT.053-Buchung " + (ix + 1) + " ist ungültig.");
+        var date = dateText || xmlText(tx, "Dt"), partyTag = dir === "CRDT" ? "Dbtr" : "Cdtr", related = xmlErstes(tx, "RltdPties"), party = related && xmlErstes(related, partyTag), name = party ? xmlText(party, "Nm") : "";
+        if (!name && tx !== entry) { var entryParty = xmlErstes(xmlErstes(entry, "RltdPties") || entry, partyTag); name = entryParty ? xmlText(entryParty, "Nm") : ""; }
+        var rem = xmlErstes(tx, "RmtInf"), purpose = rem ? xmlAlle(rem, "Ustrd").map(function (x) { return String(x.textContent || "").trim(); }).filter(Boolean).join(" ") : "";
+        if (!purpose && rem) purpose = xmlText(rem, "Ref");
+        if (!purpose && tx !== entry) { var entryRem = xmlErstes(entry, "RmtInf"); purpose = entryRem ? xmlAlle(entryRem, "Ustrd").map(function (x) { return String(x.textContent || "").trim(); }).filter(Boolean).join(" ") : ""; }
+        if (!purpose) purpose = xmlText(tx, "EndToEndId") || xmlText(tx, "InstrId");
+        if (!date) throw new Error("Buchungsdatum in CAMT.053-Buchung " + (ix + 1) + " fehlt.");
+        out.push({ betrag: dir === "DBIT" ? -amount : amount, zweck: purpose, datum: kontoDatum(date), name: name });
+      });
+    });
+    return out;
+  }
   K.kontoLesen = function (text) {
-    var roh = text.replace(/^\ufeff/, "").replace(/\r/g, "").split("\n"), kopfI = roh.findIndex(function (z) { var k = z.toLowerCase(); return /betrag|umsatz/.test(k) && /(verwendungszweck|buchungstext|vorgang)/.test(k); });
-    if (kopfI < 0) throw new Error("In der Datei fehlen die Spalten „Betrag“ und „Verwendungszweck“. Bitte den Umsatzexport (CSV) aus dem Online-Banking nehmen.");
+    text = String(text || "").replace(/^\ufeff/, "").trim();
+    if (/^</.test(text)) return camtLesen(text);
+    var roh = text.replace(/\r/g, "").split("\n"), kopfI = roh.findIndex(function (z) { var k = z.toLowerCase(); return /betrag|umsatz/.test(k) && /(verwendungszweck|buchungstext|vorgang)/.test(k); });
+    if (kopfI < 0) throw new Error("CSV: Spalten für Betrag und Verwendungszweck fehlen. Für CAMT.053 wählen Sie die XML-Datei aus dem Online-Banking.");
     var csv = K.csvLesen(roh.slice(kopfI).join("\n")), sp = csv.spalte;
-    var iB = sp(["betrag", "betrag (eur)", "betrag (€)", "umsatz"]), iV = sp(["verwendungszweck", "buchungstext", "vorgang/verwendungszweck"]), iD = sp(["buchungstag", "buchungsdatum", "datum", "valuta", "wertstellung"]), iN = sp(["beguenstigter/zahlungspflichtiger", "auftraggeber / begünstigter", "zahlungspflichtige*r", "name zahlungsbeteiligter", "auftraggeber", "name", "empfänger", "zahler"]);
-    var zahl = function (s) { s = String(s || "").replace(/\s|€|EUR/g, ""); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); return parseFloat(s) || 0; };
-    var datum = function (s) { var m = String(s || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/); if (m) return (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2); m = String(s || "").match(/\d{4}-\d{2}-\d{2}/); return m ? m[0] : U.isoTag(); };
-    return csv.zeilen.map(function (z) { return { betrag: zahl(z[iB]), zweck: iV > -1 ? z[iV] || "" : "", datum: iD > -1 ? datum(z[iD]) : U.isoTag(), name: iN > -1 ? z[iN] || "" : "" }; }).filter(function (u) { return u.betrag !== 0; });
+    var iB = sp(["betrag", "betrag (eur)", "betrag (€)", "umsatz"]), iV = sp(["verwendungszweck", "buchungstext", "vorgang/verwendungszweck"]), iD = sp(["buchungstag", "buchungsdatum", "datum", "valutadatum", "valuta", "wertstellung"]), iN = sp(["beguenstigter/zahlungspflichtiger", "auftraggeber / begünstigter", "zahlungspflichtige*r", "name zahlungsbeteiligter", "auftraggeber", "name", "empfänger", "zahler"]);
+    if (iB < 0 || iV < 0 || iD < 0) throw new Error("CSV benötigt die Spalten Buchungsdatum, Betrag und Verwendungszweck.");
+    var out = csv.zeilen.map(function (z, i) {
+      try { return { betrag: kontoBetrag(z[iB]), zweck: z[iV] || "", datum: kontoDatum(z[iD]), name: iN > -1 ? z[iN] || "" : "" }; }
+      catch (e) { throw new Error("CSV-Zeile " + (kopfI + i + 2) + ": " + e.message); }
+    }).filter(function (u) { return u.betrag !== 0; });
+    if (!out.length) throw new Error("Die CSV-Datei enthält keine Buchungen mit Betrag.");
+    return out;
   };
   K.zuordnen = function (umsaetze, offene, km) {   // offene: [{r, rest}]
     var vergeben = {};
@@ -189,8 +243,8 @@
     });
   };
   K.aktion.kontoImport = async function () {
-    var r = await U.dialog("Kontoauszug einlesen", "<p>Laden Sie im Online-Banking Ihre Umsätze als <b>CSV</b> herunter und wählen Sie die Datei hier aus. Kundario sucht Zahlungen zu Ihren offenen Rechnungen. Sie bestätigen jede Zuordnung.</p><p class=\"still\">Die Datei bleibt auf Ihrem Gerät. Gespeichert werden nur die Zahlungen, die Sie bestätigen.</p>" +
-      '<input type="file" name="datei" accept=".csv,text/csv,text/plain" required>', [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einlesen", primaer: true }]);
+    var r = await U.dialog("Kontoauszug einlesen", "<p>Laden Sie im Online-Banking Ihre Umsätze als <b>CSV oder CAMT.053 (XML)</b> herunter. Kundario sucht Zahlungen zu offenen Rechnungen und Belegen. Sie bestätigen jede Zuordnung.</p><p class=\"still\">Die Datei wird nur auf diesem Gerät verarbeitet. Gespeichert werden bestätigte Zahlungen; nicht zugeordnete Umsätze werden nicht dauerhaft gespeichert und nach diesem Einlesevorgang verworfen.</p>" +
+      '<input type="file" name="datei" accept=".csv,.xml,text/csv,text/plain,application/xml,text/xml" required>', [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einlesen", primaer: true }]);
     if (!r) return; var f = r.dlg.querySelector("input[type=file]").files[0]; if (!f) return;
     var buf = await f.arrayBuffer(), text = new TextDecoder("utf-8").decode(buf); if (/\ufffd/.test(text)) text = new TextDecoder("windows-1252").decode(buf);
     var alleU = K.kontoLesen(text), ums = alleU.filter(function (u) { return u.betrag > 0; }), ab = alleU.filter(function (u) { return u.betrag < 0; });
