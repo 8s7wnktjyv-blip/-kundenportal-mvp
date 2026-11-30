@@ -80,7 +80,7 @@
     if (!window.PDFLib || !window.fontkit) throw new Error("Die lokale PDF-Bibliothek konnte nicht geladen werden. Bitte Kundario online öffnen und erneut versuchen.");
     var PDF = window.PDFLib, doc = await PDF.PDFDocument.create(), today = new Date();
     doc.registerFontkit(window.fontkit);
-    var fontRes = await fetch("../fonts/figtree.woff2"), iccRes = await fetch("vendor/sRGB2014.icc");
+    var fontRes = await fetch("../fonts/Figtree-Regular.ttf"), iccRes = await fetch("vendor/sRGB2014.icc");
     if (!fontRes.ok || !iccRes.ok) throw new Error("Schrift oder sRGB-Farbprofil für PDF/A fehlen.");
     var font = await doc.embedFont(await fontRes.arrayBuffer(), { subset: true }), icc = new Uint8Array(await iccRes.arrayBuffer());
     var black = PDF.rgb(0.15, 0.16, 0.17), muted = PDF.rgb(0.38, 0.4, 0.42), signal = PDF.rgb(0.13, 0.32, 0.55), pale = PDF.rgb(0.93, 0.95, 0.97);

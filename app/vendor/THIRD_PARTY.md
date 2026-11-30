@@ -5,7 +5,8 @@ All assets are served locally by Kundario; invoice content is not sent to a thir
 - `pdf-lib-1.17.1.min.js` — pdf-lib 1.17.1, MIT License, copyright 2019 Andrew Dillon. The applicable MIT license text is included below.
 - `fontkit-1.1.1.umd.min.js` — `@pdf-lib/fontkit` 1.1.1, package metadata declares MIT. It is based on fontkit, MIT License, copyright 2014-present Devon Govett. The applicable MIT license text is included below.
 - `sRGB2014.icc` — ICC sRGB v4 profile from the ICC Registry. ICC permits copying, distributing and embedding the unmodified profile without restriction.
-- `../fonts/figtree.woff2` — Figtree typeface, SIL Open Font License 1.1; see `../../fonts/Figtree-OFL.txt`.
+- `../fonts/Figtree-Regular.ttf` — static Figtree Regular typeface used in exported PDFs, SIL Open Font License 1.1; source: https://github.com/erikdkennedy/figtree/tree/master/fonts/ttf; see `../../fonts/Figtree-OFL.txt`.
+- `../fonts/figtree.woff2` — Figtree typeface used by the app UI, SIL Open Font License 1.1; see `../../fonts/Figtree-OFL.txt`.
 
 ## MIT License — pdf-lib
 
