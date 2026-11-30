@@ -1,0 +1,78 @@
+/* =====================================================================
+   VERGLEICH (vergleich.html): Kundario neben HERO OS Plus, plancraft,
+   ToolTime und Meisterwerk – mit Quelle und Datum.
+   Nutzt Grundstile aus css/style.css.
+   ===================================================================== */
+
+/* Link im Text – die Klasse .sc-link kommt normalerweise aus css/start.css */
+.sc-link { color: var(--signal-text); font-weight: 600; text-decoration: none; }
+
+/* Hinweis zum Stand – steht oben unter dem Titel */
+.vk-stand { text-align: left; display: grid; gap: 6px; margin: 22px auto 0; max-width: 86ch; padding: 16px 18px; border-radius: 18px; background: var(--soft); color: var(--muted); font-size: .92rem; line-height: 1.55; }
+main > .section:nth-of-type(even) .vk-stand { background: var(--surface); }
+.vk-stand b { color: var(--text); }
+
+/* Kurzfassung: vier Karten, was in 30 Sekunden zählt */
+.vk-kurz { display: grid; gap: 14px; margin: 0 auto; max-width: 980px; }
+@media (min-width: 760px) { .vk-kurz { grid-template-columns: 1fr 1fr; } }
+.vk-kurz-karte { display: grid; gap: 6px; align-content: start; padding: 22px; border-radius: 22px; background: var(--soft); }
+main > .section:nth-of-type(even) .vk-kurz-karte { background: var(--surface); }
+.vk-kurz-karte b { font-size: 1.05rem; line-height: 1.35; }
+.vk-kurz-karte p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.vk-kurz-karte .sc-link { font-size: .93rem; }
+.vk-kurz-karte.ist { box-shadow: inset 0 0 0 2px var(--signal); background: var(--signal-soft); }
+.vk-kurz-tag { justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--signal-text); font-size: .76rem; font-weight: 700; }
+
+/* Anbieter-Karten */
+.vk-anbieter { display: grid; gap: 16px; max-width: 980px; margin: 0 auto; }
+@media (min-width: 820px) { .vk-anbieter { grid-template-columns: 1fr 1fr; } }
+.vk-karte { display: grid; gap: 8px; align-content: start; padding: 22px 24px; border-radius: 24px; background: var(--soft); }
+main > .section:nth-of-type(even) .vk-karte { background: var(--surface); }
+.vk-karte h3 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+.vk-karte h3 a { color: var(--text); text-decoration: none; }
+.vk-karte h3 a:hover { color: var(--signal-text); text-decoration: underline; text-underline-offset: 3px; }
+.vk-karte .vk-claim { margin: 0; font-style: italic; color: var(--muted); font-size: .95rem; }
+.vk-karte dl { margin: 4px 0 0; display: grid; gap: 8px; }
+.vk-karte dt { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.vk-karte dd { margin: 2px 0 0; font-size: .95rem; line-height: 1.5; }
+.vk-karte dd.tipp { color: var(--signal-text); font-weight: 600; }
+.vk-quelle { margin: 2px 0 0; font-size: .78rem; color: var(--muted); }
+
+/* Große Vergleichstabelle: auf dem Handy seitlich schieben */
+.vk-breit { max-width: 1020px; }
+.vk-gross { min-width: 1000px; }
+.vk-scroll { display: none; margin: 0 0 8px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 1040px) { .vk-scroll { display: block; } }
+.vg td small { display: block; font-size: .8rem; opacity: .8; margin-top: 2px; }
+
+/* Zwei Listen: wo wir vorne liegen, wo die anderen vorne liegen */
+.vk-paar { display: grid; gap: 16px; max-width: 980px; margin: 0 auto; }
+@media (min-width: 820px) { .vk-paar { grid-template-columns: 1fr 1fr; } }
+.vk-liste { padding: 22px 24px; border-radius: 24px; background: var(--soft); }
+main > .section:nth-of-type(even) .vk-liste { background: var(--surface); }
+.vk-liste.ist { box-shadow: inset 0 0 0 2px var(--signal); background: var(--signal-soft); }
+.vk-liste h3 { margin: 0 0 10px; font-size: 1.1rem; letter-spacing: -.01em; }
+.vk-liste ol, .vk-liste ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.vk-liste b { color: var(--text); }
+
+/* Fragen, die man jedem Anbieter stellen sollte */
+.vk-fragen { max-width: 900px; margin: 0 auto; display: grid; gap: 12px; }
+.vk-fragen > div { display: grid; gap: 6px; padding: 16px 20px; border-radius: 18px; background: var(--soft); }
+main > .section:nth-of-type(even) .vk-fragen > div { background: var(--surface); }
+.vk-fragen dt { font-weight: 650; }
+.vk-fragen dd { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.vk-fragen dd b { color: var(--text); }
+
+/* Anbieter-Check (interaktiv) */
+.vk-check { max-width: 780px; margin: 0 auto; display: grid; gap: 18px; padding: 22px 24px; border-radius: 24px; background: var(--soft); }
+main > .section:nth-of-type(even) .vk-check { background: var(--surface); }
+.vk-check fieldset { border: 0; margin: 0; padding: 0 0 14px; display: grid; gap: 8px; min-width: 0; }
+.vk-check legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+.vk-check .btn { justify-self: start; }
+.vk-ergebnis { display: grid; gap: 8px; padding: 20px 22px; border-radius: 20px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--line); }
+.vk-ergebnis:empty { display: none; }
+.vk-ergebnis b { font-size: 1.15rem; }
+.vk-ergebnis p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.55; }
+.vk-ergebnis p.meinung { color: var(--text); }
+.vk-ergebnis .sc-link { font-size: .95rem; }
+.vk-klein { margin: 0; font-size: .82rem; color: var(--muted); }
