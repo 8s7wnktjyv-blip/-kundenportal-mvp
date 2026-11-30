@@ -207,19 +207,20 @@ sind die SQL-Tests da; beides zusammen deckt die Kette ab.
 | Gleichzeitige Abgänge können den Bestand nicht unter null drücken (Zeilensperre) | Trigger `lager_buchen_sperren` |
 | **Bewegungen sind unveränderlich** – kein Ändern, kein Löschen | Rechte-Entzug in der Migration |
 | **Startbestand einmalig übernommen** als Bewegung „Anfangsbestand“, mehrfach ausführbar | Ende der Migration |
+| **Die App bucht über die Datenbank**: Entnahme, Zugang und Wareneingang erzeugen Bewegungen, kein Überschreiben mehr | `app/js/finanzen.js`, Testmodus in `app/js/db.js` |
 | Einfügedatei für Dominik | `supabase/Kundario_Update_017.sql` |
-| 22 Prüfungen (Zugang, Abgang, Grenzen, fremder Betrieb, Unveränderlichkeit) | `supabase/tests/17_lager_bewegungen_test.sql` |
+| 24 Prüfungen (Zugang, Abgang, Grenzen, fremder Betrieb, Unveränderlichkeit) | `supabase/tests/17_lager_bewegungen_test.sql` |
 
 ### Getestet
 - Ergebnis des CI-Laufs steht nach dem Push in der nächsten Zeile.
 
-### Offen / Risiko (wichtig)
-- **Die App bucht noch nicht über `lager_buchen`.** Die Lager-Ansicht schreibt den
-  Bestand weiterhin direkt. Solange beides nebeneinander läuft, kann der Bestand
-  von den Bewegungen abweichen. **Nächster Schritt in Modul E:** die Lager-Ansicht
-  auf `lager_buchen` umstellen (Zu-/Abgang statt Zahl überschreiben).
+### Offen / Risiko
 - **Bestellungen und Wareneingang** (Lieferant, Bestellnummer, Teillieferung) fehlen
-  noch, ebenso Barcode-Scan und Fahrzeuglager als eigener Ort.
+  noch, ebenso **Barcode-Scan** und **Fahrzeuglager als eigener Ort mit eigenem Bestand**.
+- Der **Bestand kann weiterhin direkt geändert werden**, wenn jemand die
+  Einstellungen des Artikels bearbeitet (Feld „Bestand“). Wer dort einen Wert
+  einträgt, umgeht die Bewegung. **Nächster Schritt:** das Feld beim Bearbeiten
+  schreibgeschützt machen und nur noch über Zu-/Abgang ändern.
 
 ### Was Dominik tun muss
 - In Supabase **einmal** `supabase/Kundario_Update_017.sql` ausführen.
