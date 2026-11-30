@@ -62,19 +62,40 @@ Testergebnis. Es gilt: was hier nicht mit einer CI-Nummer belegt ist, ist nicht 
 | 33 neue Prüfungen (Rechte, Grenzen, Protokoll, Zahlungen, Nummernkreis) | `supabase/tests/13_grundlagen_test.sql` |
 
 ### Getestet
-- CI-Lauf nach diesem Paket: Ergebnis steht unten nach dem Push.
-- Die 13 Prüfungen aus `13_grundlagen_test.sql` laufen bei **jedem** Push mit,
-  zusammen mit den 12 bestehenden Prüfdateien.
+- CI-Lauf zu `3d434fb`: **3 von 3 grün** – Datenbank 29 s, JavaScript 11 s, Geheimnisse 7 s.
+  Darin: alle 13 Migrationen, **jede zweimal** ausgeführt, danach 13 Prüfdateien.
+- CI-Lauf zu `a8fd653` (Migration 014 + Oberfläche): Ergebnis siehe unten.
 - **Nicht** getestet: die Oberfläche (Playwright-Tests laufen noch nicht im CI).
 
 ### Offen / Risiko
 - **Ändern** von Kundendaten durch Montagekräfte ist weiter erlaubt (E-053).
 - **Playwright-Tests** (`tools/e2e_*.js`) laufen nicht im CI – sie brauchen einen
   Browser-Download. Kommt als eigenes Paket.
-- Der **Modul-Registry in der App** (`K.module`) fehlt noch: die Datenbank kennt die
-  Flags, die Oberfläche nutzt sie noch nicht (kommt in Paket 2).
+- Gesperrte Bereiche werden in der Navigation **ausgeblendet**, nicht mit
+  „In Pro enthalten“ markiert (E-056). Wer die Adresse von Hand eingibt, bekommt
+  eine verständliche Meldung.
 
 ### Was Dominik tun muss
-- In Supabase **einmal** `supabase/Kundario_Update_013.sql` im SQL-Editor ausführen
-  (kann gefahrlos wiederholt werden). Am iPhone möglich, am Computer bequemer.
+- In Supabase **einmal** diese beiden Dateien im SQL-Editor ausführen (in dieser
+  Reihenfolge, jede kann gefahrlos wiederholt werden):
+  1. `supabase/Kundario_Update_013.sql`
+  2. `supabase/Kundario_Update_014.sql`
+  Am iPhone möglich, am Computer bequemer.
 - Danach in `app/` anmelden und prüfen, dass keine Fehlermeldung erscheint.
+  Solange die Dateien nicht eingespielt sind, verhält sich die App wie bisher
+  (sie sperrt nichts, weil sie die Liste nicht bekommt) – es geht nichts kaputt.
+
+---
+
+## Paket 1b – Funktions-Flags in der Oberfläche (30.11.2026)
+
+**Branch:** `app-entwicklung` · **Migration:** `014_funktionen_app.sql`
+
+| Was | Wo |
+|---|---|
+| Die App fragt beim Anmelden `meine_funktionen()` ab – **eine Liste, eine Quelle** (Datenbank) | `app.js` (`K.ladeFunktionen`) |
+| `K.hat(funktion)` und `K.editionGrund(view)`; Nachfassen, Plantafel, Abläufe sind editionsgesteuert | `app.js` |
+| Fehlt die Antwort (z. B. Migration noch nicht eingespielt), wird **nichts** gesperrt | `K.funktionen = null` |
+| Verständliche Meldung statt „für Ihre Rolle nicht freigegeben“ | `app.js` |
+| Cache-Nummer erhöht, damit Browser die neue Fassung laden | `app/index.html`, `app/sw.js` |
+| 13 Prüfungen: Pro/Start, gekauftes Modul, Rückschalten, ohne Anmeldung gesperrt | `supabase/tests/14_funktionen_test.sql` |
