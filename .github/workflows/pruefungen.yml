@@ -86,7 +86,35 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Alle Oberflächen-Tests
+        env:
+          XML_AUS: ${{ runner.temp }}/kundario-xrechnung.xml
         run: sh tools/alle_tests.sh
+      - name: Java für den KoSIT-Validator bereitstellen
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: KoSIT-Validator und XRechnung-Regeln laden
+        run: |
+          mkdir -p "$RUNNER_TEMP/kosit"
+          cd "$RUNNER_TEMP/kosit"
+          curl -fsSL "https://repo1.maven.org/maven2/org/kosit/validator/1.6.3/validator-1.6.3-standalone.jar" -o validator-1.6.3-standalone.jar
+          curl -fsSL "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip" -o validator-configuration.zip
+          printf '%s  %s\n' '799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9' validator-1.6.3-standalone.jar | sha256sum -c -
+          printf '%s  %s\n' '2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8' validator-configuration.zip | sha256sum -c -
+          unzip -q validator-configuration.zip
+          curl -fsSL "https://raw.githubusercontent.com/itplr-kosit/xrechnung-testsuite/v2026-08-31/src/test/business-cases/standard/01.01a-INVOICE_ubl.xml" -o "$RUNNER_TEMP/kosit-reference.xml"
+      - name: KoSIT-Referenzbeispiel validieren
+        run: java -jar "$RUNNER_TEMP/kosit/validator-1.6.3-standalone.jar" -s "$RUNNER_TEMP/kosit/scenarios.xml" -r "$RUNNER_TEMP/kosit" -h "$RUNNER_TEMP/kosit-reference.xml"
+      - name: Kundario-XRechnung mit KoSIT prüfen
+        run: java -jar "$RUNNER_TEMP/kosit/validator-1.6.3-standalone.jar" -s "$RUNNER_TEMP/kosit/scenarios.xml" -r "$RUNNER_TEMP/kosit" -h "$RUNNER_TEMP/kundario-xrechnung.xml"
+      - name: KoSIT-Prüfbericht sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kosit-xrechnung-report
+          path: ${{ runner.temp }}/*-report.*
+          if-no-files-found: ignore
 
   geheimnisse:
     name: Keine Geheimnisse im Code
