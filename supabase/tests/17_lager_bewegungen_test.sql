@@ -71,7 +71,8 @@ end $$;
 -- ---------- 6. Bewegungen sind unveränderlich ----------
 select public.lager_buchen(current_setting('test.l')::uuid, 'korrektur', 2, 'Zählfehler');
 select pg_temp.pruef((select bestand from lager where id = current_setting('test.l')::uuid) = 72, 'Korrektur zählt zum Bestand');
-reset role;
+-- als angemeldeter Nutzer prüfen: der Superuser umgeht Rechte
+select pg_temp.als('11111111-1111-1111-1111-111111111111');
 do $$ declare ok boolean := false; begin
   begin update public.lager_bewegungen set menge = 500; exception when others then ok := true; end;
   perform pg_temp.pruef(ok, 'Bewegung lässt sich nicht ändern');
