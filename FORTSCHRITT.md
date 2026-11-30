@@ -248,7 +248,7 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 | **Der Dialog schickt den Bestand nur, wenn er sich ändert** (kein Zurücksetzen auf einen alten Wert) | `app/js/finanzen.js` |
 | **Testmodus spiegelt das** (Anfangsbestand, Korrektur, Verbot negativer Bestände) | `app/js/db.js` |
 | Einfügedatei für Dominik | `supabase/Kundario_Update_018.sql` |
-| 15 Prüfungen (Anfangsbestand, erste Entnahme, Korrektur hoch/runter, gleicher Wert, negativer Wert, Summe) | `supabase/tests/18_lager_anfangsbestand_test.sql` |
+| 19 Prüfungen (Anfangsbestand, erste Entnahme, Korrektur hoch/runter, gleicher Wert, negativer Wert, Summe) | `supabase/tests/18_lager_anfangsbestand_test.sql` |
 
 ### Getestet
 - Ergebnis des CI-Laufs (Datenbank, JavaScript, Oberfläche mit `tools/alle_tests.sh`,
