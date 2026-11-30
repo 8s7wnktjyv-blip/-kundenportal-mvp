@@ -109,7 +109,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', TD = path.join(
   // Lexware OPOS-Feldnamen aus einer vorbereiteten CSV; Teilzahlungen werden ausgelassen
   await geh('rechnungen'); await p.click('[data-a=rechnungenImport]'); await warte(); await p.selectOption('dialog[open] [name=quelle]', 'lexware');
   await p.setInputFiles('dialog[open] input[type=file]', { name: 'lexware-opos.csv', mimeType: 'text/csv', buffer: Buffer.from('Belegnummer;Kunde / Lieferant;Datum;Fälligkeit;Rechnungsbetrag;Zahlungen;Offen\nLEX-RE-01;Familie Sommer;01.12.2026;15.12.2026;119;0;119\nLEX-RE-02;Familie Sommer;01.12.2026;15.12.2026;119;20;99\nLEX-RE-03;Familie Sommer;01.12.2026;15.12.2026;119;119;0\n') });
-  await dlgOk(); await warte(300); ok(await p.evaluate(() => { const t = document.querySelector('dialog[open]').innerText; return /1 Rechnungen importierbar/.test(t) && /Teilzahlungen werden hier nicht übernommen/.test(t) && /offener Betrag ist 0/.test(t); }), 'Lexware-OPOS: Teilzahlungen und beglichene Posten ausgewiesen'); await dlgOk(); await warte(600);
+  await dlgOk(); await warte(300); ok(await p.evaluate(() => { const t = document.querySelector('dialog[open]').innerText; return /1 Rechnungen importierbar/.test(t) && /Teilzahlungen werden hier nicht übernommen/.test(t) && /offene Betrag ist 0/.test(t); }), 'Lexware-OPOS: Teilzahlungen und beglichene Posten ausgewiesen'); await dlgOk(); await warte(600);
   ok(await p.evaluate(async () => { const l = await K.liste('rechnungen'), r = l.find(x => x.nr === 'LEX-RE-01'); return r && r.faellig === '2026-12-15' && r.brutto === 119 && !l.some(x => x.nr === 'LEX-RE-02' || x.nr === 'LEX-RE-03'); }), 'Lexware-OPOS: nur offene Rechnung übernommen');
 
   // Ansichten und Handy
