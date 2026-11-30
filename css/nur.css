@@ -1,0 +1,165 @@
+/* =====================================================================
+   NUR BEI KUNDARIO (nur-bei-kundario.html)
+   Zehn Funktionen – vier davon als funktionierende Prototypen.
+   Nutzt Grundstile aus css/style.css.
+   ===================================================================== */
+
+/* Hinweis oben: Prototyp, Beispieldaten */
+.nk-hinweis { display: grid; gap: 6px; margin: 22px auto 0; max-width: 84ch; padding: 16px 18px; border-radius: 18px; background: var(--soft); color: var(--muted); font-size: .92rem; line-height: 1.55; text-align: left; }
+main > .section:nth-of-type(even) .nk-hinweis { background: var(--surface); }
+.nk-hinweis b { color: var(--text); }
+
+/* Drei Sätze: warum keine Kacheln */
+.nk-warum { display: grid; gap: 14px; max-width: 980px; margin: 0 auto; }
+@media (min-width: 760px) { .nk-warum { grid-template-columns: repeat(3, 1fr); } }
+.nk-warum > div { padding: 20px 22px; border-radius: 20px; background: var(--soft); display: grid; gap: 6px; align-content: start; }
+main > .section:nth-of-type(even) .nk-warum > div { background: var(--surface); }
+.nk-warum b { font-size: 1rem; }
+.nk-warum p { margin: 0; color: var(--muted); font-size: .94rem; line-height: 1.5; }
+
+/* Die zehn Ideen */
+.nk-ideen { list-style: none; margin: 0 auto; padding: 0; max-width: 980px; display: grid; gap: 10px; }
+@media (min-width: 760px) { .nk-ideen { grid-template-columns: 1fr 1fr; } }
+.nk-idee { display: grid; grid-template-columns: 36px 1fr; gap: 4px 12px; align-items: start; padding: 16px 18px; border-radius: 18px; background: var(--soft); }
+main > .section:nth-of-type(even) .nk-idee { background: var(--surface); }
+.nk-idee .nr { grid-row: 1 / span 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-weight: 700; font-size: .85rem; }
+.nk-idee.ist-gebaut .nr { background: var(--signal); color: var(--on-signal); }
+.nk-idee b { font-size: 1rem; line-height: 1.3; }
+.nk-idee p { margin: 0; color: var(--muted); font-size: .93rem; line-height: 1.45; }
+.nk-idee .was { font-size: .88rem; color: var(--signal-text); font-weight: 650; }
+.nk-idee .was a { color: inherit; }
+
+/* Rahmen der Prototypen: sieht aus wie eine App-Ansicht */
+.nk-screen { max-width: 900px; margin: 18px auto 0; border-radius: 24px; background: var(--soft); overflow: hidden; box-shadow: var(--shadow); }
+main > .section:nth-of-type(even) .nk-screen { background: var(--surface); }
+.nk-screen-kopf { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; padding: 14px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+main > .section:nth-of-type(even) .nk-screen-kopf { background: var(--soft); }
+.nk-screen-kopf b { font-size: .95rem; }
+.nk-screen-kopf span { color: var(--muted); font-size: .82rem; }
+.nk-screen-body { padding: 14px 16px 18px; display: grid; gap: 14px; }
+
+/* Kennzahlen oben in jeder Ansicht */
+.nk-kpi { display: grid; gap: 10px; }
+@media (min-width: 560px) { .nk-kpi { grid-template-columns: repeat(3, 1fr); } }
+.nk-kpi > div { padding: 12px 14px; border-radius: 16px; background: var(--surface); }
+main > .section:nth-of-type(even) .nk-kpi > div { background: var(--soft); }
+.nk-kpi b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.nk-kpi small { color: var(--muted); font-size: .8rem; line-height: 1.3; }
+
+/* Filter oben (Entscheidungsliste) */
+.nk-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.nk-tab { border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; background: var(--surface); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.nk-tab[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+/* Listenzeile: links Text, rechts Betrag */
+.nk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 14px 12px; border-bottom: 1px solid var(--line); }
+.nk-row:last-child { border-bottom: 0; }
+.nk-row-main { min-width: 0; display: grid; gap: 4px; }
+.nk-row-main b { font-size: 1rem; line-height: 1.3; }
+.nk-row-main small { color: var(--muted); font-size: .84rem; line-height: 1.4; }
+.nk-row-wert { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nk-row-wert b { display: block; font-size: 1rem; }
+.nk-row-wert small { color: var(--muted); font-size: .78rem; }
+.nk-row .nk-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+/* Kleine Knöpfe und Marken */
+.nk-knopf { border: 0; border-radius: 999px; min-height: 38px; padding: 8px 14px; font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.nk-knopf:hover { box-shadow: inset 0 0 0 2px var(--signal); color: var(--signal-text); }
+.nk-knopf.ist-stark { background: var(--signal); color: var(--on-signal); box-shadow: none; }
+.nk-knopf.ist-stark:hover { background: var(--signal-dark); color: var(--on-signal); }
+.nk-badge { justify-self: start; padding: 3px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .02em; background: var(--bg); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.nk-badge.ist-geld { background: var(--signal-soft); color: var(--signal-text); box-shadow: none; }
+.nk-badge.ist-kunde { color: var(--signal-text); }
+.nk-badge.ist-termin { color: var(--text); }
+.nk-badge.ist-ok { background: var(--signal-soft); color: var(--signal-text); box-shadow: none; }
+
+/* Geldkalender: Balken je Rechnung */
+.nk-zeile { display: grid; gap: 4px; }
+.nk-zeile-kopf { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; }
+.nk-zeile-kopf b { font-variant-numeric: tabular-nums; }
+.nk-balken { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.nk-balken i { display: block; height: 100%; border-radius: 999px; background: var(--signal); }
+.nk-zeile small { color: var(--muted); font-size: .8rem; }
+
+/* Schieberegler */
+.nk-regler { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; background: var(--surface); }
+main > .section:nth-of-type(even) .nk-regler { background: var(--soft); }
+.nk-regler label { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; font-weight: 650; }
+.nk-regler output { color: var(--signal-text); font-variant-numeric: tabular-nums; }
+.nk-regler input[type="range"] { width: 100%; accent-color: var(--signal); }
+.nk-regler small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+
+/* Rechnungsreife: Auftrag mit Häkchen */
+.nk-auftrag { display: grid; gap: 8px; padding: 14px 16px; border-radius: 18px; background: var(--surface); }
+main > .section:nth-of-type(even) .nk-auftrag { background: var(--soft); }
+.nk-auftrag-kopf { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; align-items: baseline; }
+.nk-auftrag-kopf b { font-size: 1rem; }
+.nk-auftrag-kopf span { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.nk-schritte { display: grid; gap: 6px; }
+@media (min-width: 620px) { .nk-schritte { grid-template-columns: 1fr 1fr; } }
+.nk-schritte label { display: flex; gap: 8px; align-items: center; font-size: .88rem; }
+.nk-schritte input { width: 18px; height: 18px; accent-color: var(--signal); margin: 0; flex: none; }
+
+/* Tabelle für Verlustgründe */
+.nk-tab-rahmen { overflow-x: auto; }
+.nk-tabelle { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .9rem; }
+.nk-tabelle th, .nk-tabelle td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.nk-tabelle thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+.nk-tabelle td.zahl { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nk-tabelle tr:last-child td { border-bottom: 0; }
+.nk-tabelle select { font: inherit; font-size: .88rem; padding: 7px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); max-width: 100%; }
+.nk-minus { color: var(--signal-text); }
+.nk-plus { color: var(--text); }
+
+/* Auswertungstext */
+.nk-fazit { display: grid; gap: 8px; padding: 16px 18px; border-radius: 18px; background: var(--signal-soft); }
+.nk-fazit b { font-size: 1.05rem; }
+.nk-fazit p { margin: 0; color: var(--text); font-size: .94rem; line-height: 1.55; }
+.nk-klein { margin: 0; font-size: .82rem; color: var(--muted); }
+
+/* Warum das die anderen nicht haben */
+.nk-grund { max-width: 900px; margin: 16px auto 0; padding: 16px 18px; border-radius: 16px; border: 1px dashed var(--line); color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.nk-grund b { color: var(--text); }
+
+
+/* Einfache Liste für die Zeilen der Prototypen */
+.nk-liste { list-style: none; margin: 0; padding: 0; }
+
+
+/* Fortschritt in der Entscheidungsliste */
+.nk-fortschritt { display: grid; gap: 6px; }
+.nk-fortschritt small { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+
+/* Überschrift einer Gruppe im Geldkalender */
+.nk-gruppe { margin: 8px 0 0; font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+/* Kleine Marke „neu“ an einer Rechnung */
+.nk-neu { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--signal); color: var(--on-signal); font-size: .64rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
+
+/* Kurzes Aufleuchten, wenn ein Sprung ein Ziel markiert */
+.nk-hervor { animation: nk-hervor 2.6s ease; }
+@keyframes nk-hervor {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 98, 15, 0); }
+  12%, 70% { box-shadow: 0 0 0 3px var(--signal); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nk-hervor { animation: none; box-shadow: 0 0 0 3px var(--signal); }
+}
+
+/* Kurzmeldung nach einer Aktion */
+.nk-toast {
+  position: fixed; left: 50%; bottom: 88px; z-index: 60;
+  max-width: min(92vw, 460px); padding: 12px 18px; border-radius: 14px;
+  background: var(--navy); color: #fff; font-size: .9rem; line-height: 1.4;
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+  transform: translate(-50%, 12px); transition: opacity .2s, transform .2s;
+}
+.nk-toast.ist-da { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .nk-toast { transition: none; } }
+
+
+/* Marke für „Baustelle“ (Unterlagen fehlen) */
+.nk-badge.ist-baustelle { color: var(--text); }
+
+/* Abstand zwischen den Zeilen im Geldkalender */
+#nk-g-liste { display: grid; gap: 12px; }
