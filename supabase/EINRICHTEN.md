@@ -13,6 +13,20 @@
 **★ Einfachster Weg für eine schon eingerichtete Datenbank – alle Updates auf einmal (Stand 29.11.2026):**
 Supabase → SQL Editor → New query → den ganzen Inhalt von `Kundario_Update_Sammel_004_bis_012.sql` einfügen → Run.
 Das ersetzt die einzelnen Updates 004 bis 012 unten. Es ist egal, welche davon schon gelaufen sind: Vorhandenes wird übersprungen, Daten bleiben erhalten, bei einem Fehler wird nichts geändert.
+
+**★ Danach die neueren Pakete, in dieser Reihenfolge (jedes ist gefahrlos wiederholbar):**
+
+| Datei | Was es bringt |
+|---|---|
+| `Kundario_Update_013.sql` | Edition Start/Pro, Zusatzmodule, Funktionsliste, Schnittstellen-Register, unveränderbares Änderungsprotokoll, Verfahrensdokumentation, Zahlungsprüfung, Nummernkreis je Rolle |
+| `Kundario_Update_014.sql` | Die App fragt beim Anmelden, welche Funktionen freigeschaltet sind |
+| `Kundario_Update_015.sql` | Rechnungsnummer vergibt die Datenbank; Storno und Korrekturrechnung |
+| `Kundario_Update_016.sql` | Fristen-Service: Nachweise je Frist, Erledigen mit Wiedervorlage, Liste der fälligen Fristen |
+
+Die Dateien sind **exakte Kopien** der Migrationen in `supabase/migrations/`; die Prüfung im
+CI vergleicht sie Byte für Byte. Wer es einfacher will: die vier Dateien in **einer** Sitzung
+nacheinander einfügen und ausführen.
+
 Danach einmal (eigene E-Mail-Adresse einsetzen): `insert into public.betreiber(user_id) select id from auth.users where email = 'ihre@adresse.de' on conflict do nothing;` – erst dann sehen Sie den Partnerbereich.
 
 Die einzelnen Updates (nur falls Sie sie lieber nacheinander ausführen):
