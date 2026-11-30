@@ -1298,3 +1298,13 @@ body.nav-offen { overflow: hidden; }
 
 /* Nach dem Sprung aus dem „Zum Inhalt springen“-Link nicht unter die Kopfzeile rutschen */
 :target { scroll-margin-top: 80px; }
+
+/* ---------- Pflichten-Check (hausverwaltungen.html) ---------- */
+.pflichtcheck { display: grid; gap: 14px; align-self: start; }
+.pflichtcheck .field select { width: 100%; }
+.pc-ergebnis:empty { display: none; }
+.pc-ergebnis { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--line); background: var(--surface); }
+.pc-ergebnis p { margin: 6px 0 0; }
+.pc-ok { border-left: 5px solid #1f9d55; }
+.pc-info { border-left: 5px solid var(--signal); }
+.pc-warn { border-left: 5px solid #E0A400; }

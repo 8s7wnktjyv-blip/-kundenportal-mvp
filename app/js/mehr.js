@@ -43,8 +43,8 @@
     if (id === "neu") { var a = await K.neu("aufmasse", { titel: "Aufmaß " + U.datum(new Date()), anfrage_id: extra || null, daten: { raeume: [{ name: "Raum 1", l: "", b: "", h: "2,5", abzug: "" }] } }); location.replace("#/aufmass/" + a.id); return ""; }
     if (id) return aufmassEditor(id);
     var l = await K.liste("aufmasse", { sortiere: "created_at.desc" });
-    return K.kopf("Aufmaß", "Räume vermessen, Flächen werden sofort berechnet und lassen sich ins Angebot übernehmen.", '<a class="btn btn-signal" href="#/aufmass/neu">Neues Aufmaß</a>') +
-      (l.length ? '<ul class="liste karte">' + l.map(function (a) { var s = flaechen(a.daten); return '<li><a href="#/aufmass/' + a.id + '"><b>' + h(a.titel) + "</b> · " + (a.daten.raeume || []).length + " Räume · Boden " + U.zahlText(s.boden) + " m² · Wand " + U.zahlText(s.wand) + " m²</a></li>"; }).join("") + "</ul>" : K.leer("Noch kein Aufmaß."));
+    return K.kopf("Aufmaß", "Räume, Fenster, Türen und Sonnenschutz vermessen. Flächen werden sofort berechnet und lassen sich ins Angebot übernehmen.", '<a class="btn btn-signal" href="#/aufmass/neu">Neues Aufmaß</a>') +
+      (l.length ? '<ul class="liste karte">' + l.map(function (a) { var s = flaechen(a.daten); return '<li><a href="#/aufmass/' + a.id + '"><b>' + h(a.titel) + "</b> · " + (a.daten.raeume || []).length + " Räume · Boden " + U.zahlText(s.boden) + " m² · Wand " + U.zahlText(s.wand) + " m²" + (K.btSummen && K.btSummen(a.daten).stueck ? " · " + K.btSummen(a.daten).stueck + " Bauteile" : "") + "</a></li>"; }).join("") + "</ul>" : K.leer("Noch kein Aufmaß."));
   };
   function raum(r) { var l = U.zahl(r.l), b = U.zahl(r.b), hh = U.zahl(r.h), ab = U.zahl(r.abzug); return { boden: Math.round(l * b * 100) / 100, umfang: Math.round(2 * (l + b) * 100) / 100, wand: Math.max(0, Math.round((2 * (l + b) * hh - ab) * 100) / 100) }; }
   function flaechen(d) { return (d.raeume || []).reduce(function (s, r) { var x = raum(r); s.boden += x.boden; s.wand += x.wand; s.umfang += x.umfang; return s; }, { boden: 0, wand: 0, umfang: 0 }); }
@@ -67,16 +67,18 @@
     var a = await DB.eins("aufmasse", el.dataset.id), s = flaechen(a.daten);
     var offen = (await K.liste("angebote", { wo: { status: "entwurf" }, sortiere: "created_at.desc" }));
     var r = await U.dialog("Ins Angebot übernehmen", U.feld("ziel", "Angebot", offen[0] ? offen[0].id : "", { optionen: [["", "Neues Angebot"]].concat(offen.map(function (x) { return [x.id, x.nr + " · " + x.titel]; })) }) +
-      U.feld("boden", "Bodenfläche " + U.zahlText(s.boden) + " m² übernehmen", s.boden > 0, { typ: "checkbox" }) + U.feld("wand", "Wandfläche " + U.zahlText(s.wand) + " m² übernehmen", s.wand > 0, { typ: "checkbox" }) + U.feld("decke", "Deckenfläche " + U.zahlText(s.boden) + " m² übernehmen", false, { typ: "checkbox" }) + U.feld("sockel", "Sockelleisten " + U.zahlText(s.umfang) + " m übernehmen", false, { typ: "checkbox" }) + U.feld("raeume", "Je Raum eine eigene Position", false, { typ: "checkbox" }) + (K.amFormelPos && (a.daten.zeilen || []).length ? U.feld("formeln", "Positionen aus den Formelzeilen übernehmen", true, { typ: "checkbox" }) : ""));
+      U.feld("boden", "Bodenfläche " + U.zahlText(s.boden) + " m² übernehmen", s.boden > 0, { typ: "checkbox" }) + U.feld("wand", "Wandfläche " + U.zahlText(s.wand) + " m² übernehmen", s.wand > 0, { typ: "checkbox" }) + U.feld("decke", "Deckenfläche " + U.zahlText(s.boden) + " m² übernehmen", false, { typ: "checkbox" }) + U.feld("sockel", "Sockelleisten " + U.zahlText(s.umfang) + " m übernehmen", false, { typ: "checkbox" }) + U.feld("raeume", "Je Raum eine eigene Position", false, { typ: "checkbox" }) + (K.amFormelPos && (a.daten.zeilen || []).length ? U.feld("formeln", "Positionen aus den Formelzeilen übernehmen", true, { typ: "checkbox" }) : "") +
+      (K.amBauteilPos && K.btSummen(a.daten).stueck ? U.feld("bauteile", "Fenster, Türen, Sonnenschutz: je Bauteil eine Position (" + K.btSummen(a.daten).stueck + " Stk.)", true, { typ: "checkbox" }) + (K.btSummen(a.daten).fuge ? U.feld("fuge", "Anschlussfuge " + U.zahlText(K.btSummen(a.daten).fuge) + " lfm übernehmen", true, { typ: "checkbox" }) : "") + (K.btMontageDa && K.btMontageDa(a.daten) ? U.feld("montage", "Montage je Bauteil-Art als eigene Position (Preise aus „Bauteil-Preise“)", true, { typ: "checkbox" }) : "") : ""));
     if (!r) return;
     var pos = [], P = function (t, m, e) { pos.push({ id: U.uuid(), typ: "pos", text: t, menge: Math.round(m * 100) / 100, einheit: e, preis: 0 }); };
     var liste = r.daten.raeume ? a.daten.raeume.map(function (x) { return { n: x.name + ": ", s: raum(x) }; }) : [{ n: "", s: { boden: s.boden, wand: s.wand, umfang: s.umfang } }];
     liste.forEach(function (x) { if (r.daten.boden) P(x.n + "Bodenfläche", x.s.boden, "m²"); if (r.daten.wand) P(x.n + "Wandfläche", x.s.wand, "m²"); if (r.daten.decke) P(x.n + "Deckenfläche", x.s.boden, "m²"); if (r.daten.sockel) P(x.n + "Sockelleiste", x.s.umfang, "m"); });
     if (r.daten.formeln) pos = pos.concat(K.amFormelPos(a.daten));
+    if (r.daten.bauteile) pos = pos.concat(K.amBauteilPos(a.daten, r.daten.fuge, r.daten.montage));
     var ziel;
     if (r.daten.ziel) { ziel = await DB.eins("angebote", r.daten.ziel); await DB.aendern("angebote", ziel.id, { positionen: ziel.positionen.filter(function (p) { return p.typ !== "pos" || String(p.text).trim(); }).concat(pos) }); }
     else { var an = a.anfrage_id ? await DB.eins("anfragen", a.anfrage_id) : null; ziel = await K.neu("angebote", { nr: await K.nr("AN"), kunde_id: an ? an.kunde_id : null, anfrage_id: a.anfrage_id, titel: an ? an.betreff : a.titel, mwst: K.mwst(), positionen: pos }); }
-    U.toast("Übernommen – bitte Preise eintragen."); K.go("angebote/" + ziel.id);
+    U.toast(pos.some(function (x) { return !x.preis; }) ? "Übernommen – bitte fehlende Preise eintragen." : "Übernommen – Preise aus Ihren Bauteil-Preisen."); K.go("angebote/" + ziel.id);
   };
 
   /* ---------- Dokumente ---------- */
@@ -232,7 +234,7 @@
   V.einstellungen = async function () {
     var b = K.ctx.betrieb = await DB.eins("betriebe", K.bid());
     return K.kopf("Einstellungen", "Diese Angaben stehen auf Angeboten und Rechnungen.") +
-      '<form class="karte formular" data-f="betrieb"><h2>Betrieb</h2><div class="raster">' + U.feld("name", "Name", b.name, { pflicht: true }) + U.feld("inhaber", "Inhaber", b.inhaber) + U.feld("gewerk", "Gewerk", b.gewerk) +
+      '<form class="karte formular" data-f="betrieb"><h2>Betrieb</h2><div class="raster">' + U.feld("name", "Name", b.name, { pflicht: true }) + U.feld("inhaber", "Inhaber", b.inhaber) + U.feld("gewerk", K.istVerwaltung && K.istVerwaltung() ? "Art" : "Gewerk", b.gewerk, K.istVerwaltung && K.istVerwaltung() ? { attr: " readonly", hilfe: "Hausverwaltung – wird von Kundario festgelegt." } : {}) +
         U.feld("strasse", "Straße und Nr.", b.strasse) + U.feld("plz", "PLZ", b.plz) + U.feld("ort", "Ort", b.ort) + U.feld("telefon", "Telefon", b.telefon, { typ: "tel" }) + U.feld("email", "E-Mail", b.email, { typ: "email" }) + U.feld("website", "Website", b.website) + "</div>" +
         '<h2>Steuer und Bank</h2><div class="raster">' + U.feld("steuernummer", "Steuernummer", b.steuernummer) + U.feld("ust_id", "USt-IdNr.", b.ust_id) + U.feld("mwst", "Umsatzsteuer %", U.zahlText(b.mwst), { typ: "number" }) + U.feld("kleinunternehmer", "Kleinunternehmer (§ 19 UStG) – keine Umsatzsteuer", b.kleinunternehmer, { typ: "checkbox" }) + U.feld("bank", "Bank", b.bank) + U.feld("iban", "IBAN", b.iban) + U.feld("bic", "BIC", b.bic) + "</div>" +
         '<h2>Abläufe</h2><div class="raster">' + U.feld("stundensatz", "Stundensatz für Kunden (€ netto)", U.zahlText(b.stundensatz, 2), { typ: "number" }) + U.feld("zahlungsziel_tage", "Zahlungsziel (Tage)", b.zahlungsziel_tage, { typ: "number" }) + U.feld("angebot_gueltig_tage", "Angebote gültig (Tage)", b.angebot_gueltig_tage, { typ: "number" }) + U.feld("nachfass_tage", "Nachfassen nach … Tagen", (b.nachfass_tage || []).join(", "), { hilfe: "z. B. 3, 7, 14" }) +
@@ -241,7 +243,7 @@
           '<label class="btn btn-outline klein">Logo wählen<input type="file" accept="image/png,image/jpeg,image/svg+xml" hidden data-logo></label>' + (b.logo ? '<button type="button" class="btn btn-ghost klein" data-a="logoWeg">Entfernen</button>' : "") + "</div>" +
         '<div class="knoepfe"><button class="btn btn-signal">Speichern</button></div></form>' +
       '<section class="karte"><h2>Darstellung</h2><p>Nur für dieses Gerät.</p>' + U.feld("dunkel", "Dunkles Design verwenden", document.documentElement.getAttribute("data-theme") === "dark", { typ: "checkbox", attr: ' data-a-change="design"' }) + "</section>" +
-      '<section class="karte"><h2>Daten</h2><p>Alle Daten Ihres Betriebs als Datei herunterladen (z. B. für Ihren Steuerberater oder zur Sicherung).</p><button class="btn btn-outline" data-a="export">Daten herunterladen</button> <button class="btn btn-outline" data-a="beispiel">Beispieldaten anlegen</button> <a class="btn btn-ghost" href="#/fehler">Fehlerprotokoll</a></p><h3>Steuerberater</h3><p>Rechnungsausgangsbuch oder DATEV-Buchungsstapel für Ihren Steuerberater.</p><p><button class="btn btn-outline" data-a="steuerExport">Export für den Steuerberater</button> <button class="btn btn-outline" data-a="datevEinst">Konten und Beraternummer</button>' + (DB.modus === "lokal" ? ' <button class="btn btn-ghost gefahr" data-a="testReset">Testdaten löschen</button>' : "") + "</section>" +
+      '<section class="karte"><h2>Daten</h2><p>Alle Daten Ihres Betriebs als Datei herunterladen (z. B. für Ihren Steuerberater oder zur Sicherung).</p><button class="btn btn-outline" data-a="export">Daten herunterladen</button> <button class="btn btn-outline" data-a="beispiel">Beispieldaten anlegen</button> <a class="btn btn-ghost" href="#/fehler">Fehlerprotokoll</a></p>' + (K.ctx.ich && K.ctx.ich.rolle === "gf" ? K.kuendigungKarte() : "") + '<h3>Steuerberater</h3><p>Rechnungsausgangsbuch oder DATEV-Buchungsstapel für Ihren Steuerberater.</p><p><button class="btn btn-outline" data-a="steuerExport">Export für den Steuerberater</button> <button class="btn btn-outline" data-a="datevEinst">Konten und Beraternummer</button>' + (DB.modus === "lokal" ? ' <button class="btn btn-ghost gefahr" data-a="testReset">Testdaten löschen</button>' : "") + "</section>" +
       '<section class="karte"><h2>Intern – Planung</h2><p>Nur für die Geschäftsführung: der Plan für Stufe 1 (Ist-Analyse, Architektur, Arbeitspakete, offene Fragen) und die Liste der Entscheidungen.</p><p><a class="btn btn-outline" href="../intern/" target="_blank" rel="noopener">Plan und Entscheidungen öffnen</a></p><p class="still">Diese Seiten sind nicht für Kunden gedacht, nicht auf der Website verlinkt und werden von Google nicht aufgenommen.</p></section>';
   };
   K.formular.betrieb = async function (d) {
@@ -268,6 +270,20 @@
     var T = ["kunden", "anfragen", "angebote", "auftraege", "termine", "aufgaben", "berichte", "rechnungen", "zahlungen", "material", "aufmasse", "dokumente", "verlauf", "artikel", "vorlagen", "zeiten", "wartungen", "protokolle", "lager", "ausgaben", "kontostaende", "belege", "kasse"], out = { betrieb: K.ctx.betrieb, exportiert: new Date().toISOString() };
     for (var i = 0; i < T.length; i++) out[T[i]] = await K.liste(T[i]).catch(function () { return []; });
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "kundario-export-" + U.isoTag() + ".json"; a.click();
+  };
+  /* Kündigung und Löschung beantragen (Update 012) – nur Geschäftsführung, der Betreiber löscht frühestens nach 30 Tagen */
+  K.kuendigungKarte = function () {
+    var am = K.ctx.betrieb && K.ctx.betrieb.loeschung_beantragt_am;
+    return '<h3>Kündigen und Daten löschen</h3>' + (am
+      ? '<p class="hinweis">Löschung beantragt am ' + U.datum(am) + '. Ihre Daten werden frühestens 30 Tage danach und nach Vertragsende endgültig gelöscht. Bis dahin können Sie alles weiter nutzen und herunterladen.</p><p><button class="btn btn-outline" data-a="loeschungZurueck">Antrag zurücknehmen</button></p>'
+      : '<p class="still">Laden Sie vorher Ihre Daten herunter – Rechnungen müssen Sie selbst aufbewahren (in der Regel 8–10 Jahre). Die Löschung erfolgt frühestens 30 Tage nach dem Antrag und nach Vertragsende.</p><p><button class="btn btn-outline" data-a="loeschungAntrag">Löschung beantragen</button></p>');
+  };
+  K.aktion.loeschungAntrag = async function () {
+    if (!(await U.bestaetigen("Kündigung und Löschung aller Daten Ihres Betriebs beantragen? Haben Sie Ihre Daten heruntergeladen?", "Löschung beantragen", true))) return;
+    try { var t = await DB.rpc("loeschung_beantragen", { p_betrieb: K.bid(), p_an: true }); K.ctx.betrieb.loeschung_beantragt_am = t; U.toast("Löschung beantragt. Sie können den Antrag bis zur Löschung zurücknehmen."); K.neuLaden(); } catch (x) { U.fehler(x); }
+  };
+  K.aktion.loeschungZurueck = async function () {
+    try { await DB.rpc("loeschung_beantragen", { p_betrieb: K.bid(), p_an: false }); K.ctx.betrieb.loeschung_beantragt_am = null; U.toast("Antrag zurückgenommen."); K.neuLaden(); } catch (x) { U.fehler(x); }
   };
   K.aktion.testReset = async function () { if (!(await U.bestaetigen("Alle Testdaten in diesem Browser löschen?", "Löschen", true))) return; DB.testdatenLoeschen(); location.reload(); };
 })();

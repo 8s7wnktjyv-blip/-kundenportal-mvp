@@ -10,10 +10,23 @@
   var NAV = [
     ["Alltag", [["uebersicht", "Übersicht"], ["assistent", "Assistent"], ["anfragen", "Anfragen"], ["nachfassen", "Nachfassen"], ["kunden", "Kunden"], ["kalender", "Kalender"], ["suche", "Suche"]]],
     ["Baustelle", [["auftraege", "Aufträge"], ["plantafel", "Plantafel"], ["berichte", "Regieberichte"], ["zeiten", "Zeiterfassung"], ["protokolle", "Protokolle"], ["aufmass", "Aufmaß"], ["material", "Material"], ["lager", "Lager"], ["dokumente", "Dokumente"]]],
-    ["Büro & Geld", [["angebote", "Angebote"], ["katalog", "Katalog"], ["vorlagen", "Vorlagen"], ["rechnungen", "Rechnungen"], ["belege", "Eingangsrechnungen"], ["finanzen", "Finanzen"], ["kasse", "Kassenbuch"], ["steuer", "Umsatzsteuer"], ["stundensatz", "Stundensatz"], ["wartungen", "Wartungsverträge"], ["ablaeufe", "Abläufe"], ["auswertungen", "Auswertungen"]]],
+    ["Büro & Geld", [["angebote", "Angebote"], ["katalog", "Katalog"], ["bauteilpreise", "Bauteil-Preise"], ["vorlagen", "Vorlagen"], ["rechnungen", "Rechnungen"], ["belege", "Eingangsrechnungen"], ["finanzen", "Finanzen"], ["kasse", "Kassenbuch"], ["steuer", "Umsatzsteuer"], ["stundensatz", "Stundensatz"], ["wartungen", "Wartungsverträge"], ["ablaeufe", "Abläufe"], ["auswertungen", "Auswertungen"]]],
     ["Betrieb", [["team", "Team"], ["einstellungen", "Einstellungen"]]],
     ["Hilfe", [["hilfe", "So geht's"]]]
   ];
+  // „Einfach“: die 9 Bereiche, die ein Betrieb jeden Tag braucht. „Alle“ zeigt das ganze Menü. Wird je Browser gemerkt.
+  var NAV_EINFACH = ["uebersicht", "anfragen", "kalender", "kunden", "angebote", "auftraege", "berichte", "rechnungen", "einstellungen", "hilfe"];
+  var navModus = function (m) { try { if (m) localStorage.setItem("kundario-nav", m); else m = localStorage.getItem("kundario-nav"); } catch (e) {} m = m === "alle" ? "alle" : "einfach"; document.body.classList.toggle("nav-einfach", m === "einfach"); document.querySelectorAll("[data-navmodus]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.navmodus === m)); }); };
+  K.navModus = navModus;
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-navmodus]"); if (b) navModus(b.dataset.navmodus); });
+  // Hausverwaltung (Fristen-Service): eigenes, schlankes Menü
+  var NAV_HV = [
+    ["Verwaltung", [["uebersicht", "Übersicht"], ["objekte", "Objekte"], ["fristen", "Fristen"], ["dokumente", "Dokumente"]]],
+    ["Verwaltung intern", [["team", "Team"], ["einstellungen", "Einstellungen"]]],
+    ["Hilfe", [["hilfe", "So geht's"]]]
+  ];
+  var HV_VIEWS = ["uebersicht", "objekte", "fristen", "dokumente", "team", "einstellungen", "hilfe"];
+  K.istVerwaltung = function () { return !!(K.ctx.betrieb && K.ctx.betrieb.gewerk === "Hausverwaltung"); };
   // Symbole für die untere Leiste (einfache Linien, passen sich der Schriftfarbe an)
   var ICON = {
     heute: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -24,7 +37,8 @@
     kalender: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     stift: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
     uhr: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    mehr: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+    mehr: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    haus: '<path d="M4 21V9l8-5 8 5v12z"/><path d="M9 21v-6h6v6"/>'
   };
   var svg = function (n) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; };
   var UNTEN = {
@@ -39,7 +53,7 @@
     aussen: ["uebersicht", "assistent", "anfragen", "nachfassen", "kunden", "kalender", "suche", "auftraege", "plantafel", "berichte", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "angebote", "katalog", "vorlagen", "wartungen"],
     monteur: ["uebersicht", "assistent", "kalender", "suche", "auftraege", "plantafel", "berichte", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "kunden"]
   };
-  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; var l = RECHTE[r]; if (view === "team" || view === "einstellungen") return r === "gf" || (view === "team" && r === "buero"); return !l || l.indexOf(view) > -1; };
+  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "team" || view === "einstellungen") return r === "gf" || (view === "team" && r === "buero"); return !l || l.indexOf(view) > -1; };
   K.rolleName = { gf: "Geschäftsführung", buero: "Büro", aussen: "Außendienst", monteur: "Montagekraft" };
   K.mitgliedName = function (id) { var m = K.ctx.team.filter(function (x) { return x.user_id === id; })[0]; return m ? m.name : ""; };
 
@@ -58,7 +72,7 @@
   };
   K.leer = function (text, knopf) { return '<div class="leer"><p>' + h(text) + "</p>" + (knopf || "") + "</div>"; };
   K.status = function (s, liste) { var x = liste[s] || [s, ""]; return '<span class="pill ' + x[1] + '">' + h(x[0]) + "</span>"; };
-  K.portalLink = function (art, token) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "portal.html#" + art + "=" + token; };
+  K.portalLink = function (art, token) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "portal.html" + (/[?&]testmodus\b/.test(location.search) ? "?testmodus" : "") + "#" + art + "=" + token; };
 
   /* ---------- Anmeldung ---------- */
   function authSeite(art, meldung) {
@@ -79,12 +93,14 @@
         '<p class="hinweis">Kommt keine E-Mail? Fast immer liegt es an einem dieser drei Punkte: <b>Ohne eigenen E-Mail-Anbieter verschickt Supabase nur zwei Mails pro Stunde.</b> Die Mail liegt im Spam-Ordner. Oder in Supabase fehlt unter <b>Authentication → URL Configuration</b> die Adresse dieser Seite – dann führt der Link ins Leere.</p>' +
         '<p class="auth-links"><a href="#anmelden">Zur Anmeldung</a><a href="?testmodus">Ohne E-Mail: Testmodus</a></p>',
       "passwort-neu": '<h1>Neues Passwort</h1>' + U.feld("pw", "Neues Passwort (mind. 8 Zeichen)", "", { typ: "password", pflicht: true, attr: ' minlength="8" autocomplete="new-password"' }) + '<button class="btn btn-signal breit" type="submit">Speichern</button>',
-      betrieb: '<h1>Ihr Betrieb</h1><p>Noch ein Schritt: Legen Sie Ihren Betrieb an. Wenn Sie zu einem bestehenden Betrieb gehören, nutzen Sie den Einladungslink Ihres Chefs.</p>' +
-        U.feld("name", "Name des Betriebs", "", { pflicht: true }) + U.feld("gewerk", "Gewerk", "", { optionen: [["", "bitte wählen"], "Maler und Lackierer", "SHK", "Elektro", "Dachdecker", "Fenster- und Türenbau", "Tischler und Schreiner", "Metallbau", "Trockenbau", "Zimmerer", "Maurer und Betonbau", "Fliesenleger", "Bodenleger", "Gerüstbau", "Bauunternehmen", "Garten- und Landschaftsbau", "Gebäudereinigung", "Hausmeisterdienst", "Kälte- und Lüftungstechnik", "Solar und Photovoltaik", "Sonstiges Handwerk"], pflicht: true }) +
+      betrieb: '<h1>Ihr Betrieb</h1><p>Noch ein Schritt: Legen Sie Ihren Betrieb oder Ihre Hausverwaltung an. Wenn Sie zu einem bestehenden Betrieb gehören, nutzen Sie den Einladungslink Ihres Chefs.</p>' +
+        U.feld("name", "Name des Betriebs bzw. der Verwaltung", "", { pflicht: true }) + U.feld("gewerk", "Gewerk bzw. Art", "", { optionen: [["", "bitte wählen"], "Maler und Lackierer", "SHK", "Elektro", "Dachdecker", "Fenster- und Türenbau", "Tischler und Schreiner", "Metallbau", "Trockenbau", "Zimmerer", "Maurer und Betonbau", "Fliesenleger", "Bodenleger", "Gerüstbau", "Bauunternehmen", "Garten- und Landschaftsbau", "Gebäudereinigung", "Hausmeisterdienst", "Kälte- und Lüftungstechnik", "Solar und Photovoltaik", "Sonstiges Handwerk", ["Hausverwaltung", "Hausverwaltung (Fristen-Service)"]], pflicht: true }) +
         U.feld("inhaber", "Inhaber", (K.ctx.user && K.ctx.user.user_metadata && K.ctx.user.user_metadata.name) || "", { pflicht: true }) +
+        U.feld("partner_code", "Partner-Code (falls Sie einen bekommen haben)", (new URLSearchParams(location.search).get("p") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12), { max: 12 }) +
         '<button class="btn btn-signal breit" type="submit">Betrieb anlegen</button><p class="auth-links"><a href="#" data-abmelden>Abmelden</a></p>'
     }[art];
-    $("#app").innerHTML = '<main class="auth"><a class="auth-logo" href="../index.html"><span class="logo-k">k.</span> Kundario</a><form class="auth-karte" data-auth="' + art + '" novalidate>' + (meldung ? '<p class="meldung">' + h(meldung) + "</p>" : "") + f + test + "</form></main>";
+    $("#app").innerHTML = '<main class="auth"><aside class="auth-seite" aria-hidden="true"><span class="auth-marke"><span class="logo-k">k.</span> Kundario</span><h2>Von der Anfrage bis zur Zahlung.<br>Ohne Zettel, ohne Vergessen.</h2><ul><li><b>Jeden Morgen</b> sehen, was heute Geld bringt</li><li><b>Kein Angebot</b> geht mehr ohne Nachfassen verloren</li><li><b>Aufmaß, Bericht, Unterschrift</b> direkt auf der Baustelle</li></ul><p>Im Browser, am PC und am Handy · ohne App-Store</p></aside><div class="auth-spalte"><a class="auth-logo" href="../index.html"><span class="logo-k">k.</span> Kundario</a><form class="auth-karte" data-auth="' + art + '" novalidate>' + (meldung ? '<p class="meldung">' + h(meldung) + "</p>" : "") + f + test + "</form></div></main>";
+    if (art === "betrieb" && /[?&]art=hausverwaltung\b/.test(location.search)) { var gw = document.querySelector("select[name=gewerk]"); if (gw) gw.value = "Hausverwaltung"; }
   }
   document.addEventListener("submit", async function (e) {
     var f = e.target.closest("[data-auth]"); if (!f) return; e.preventDefault();
@@ -108,11 +124,12 @@
       else if (art === "bestaetigen") { warten = v("email") || warten; if (!warten) throw new Error("Bitte die E-Mail-Adresse des Kontos eingeben."); await DB.auth.bestaetigungSenden(warten); authSeite("bestaetigen", "Neue E-Mail angefordert. Bitte auch den Spam-Ordner prüfen."); }
       else if (art === "vergessen") { await DB.auth.passwortVergessen(v("email")); authSeite("anmelden", "Wenn die Adresse bei uns registriert ist, kommt gleich eine E-Mail mit einem Link."); }
       else if (art === "passwort-neu") { await DB.auth.passwortSetzen(f.elements.pw.value); location.hash = ""; U.toast("Passwort gespeichert."); await start(); }
-      else if (art === "betrieb") { await DB.rpc("betrieb_anlegen", { p_name: v("name"), p_gewerk: v("gewerk"), p_inhaber: v("inhaber") }); U.toast("Betrieb angelegt. Willkommen!"); await start(); }
+      else if (art === "betrieb") { var neuId = await DB.rpc("betrieb_anlegen", { p_name: v("name"), p_gewerk: v("gewerk"), p_inhaber: v("inhaber") }); if (v("partner_code") && neuId) await DB.rpc("partner_code_setzen", { p_betrieb: neuId, p_code: v("partner_code") }).catch(function () { /* Code optional */ }); U.toast("Betrieb angelegt. Willkommen!"); await start(); }
     } catch (x) { U.fehler(x); } finally { btn.disabled = false; }
   });
   window.addEventListener("hashchange", function () {
     var hs = location.hash.slice(1);
+    if (/^\/(betreiber|partner)/.test(hs) && K.ctx.betrieb) { location.reload(); return; }   // Betreiber-/Partnerbereich hat einen eigenen Rahmen
     if (["anmelden", "registrieren", "vergessen"].indexOf(hs) > -1 && !K.ctx.user) return authSeite(hs);
     if (K.ctx.betrieb) zeigen();
   });
@@ -132,7 +149,9 @@
       K.ctx.user = u;
       var token = new URLSearchParams(location.search).get("einladung");
       if (token) { try { await DB.rpc("einladung_annehmen", { p_token: token }); U.toast("Einladung angenommen."); } catch (x) { U.fehler(x); } history.replaceState(null, "", location.pathname); }
+      if (DB.modus === "lokal" && /[?&]betreiber\b/.test(location.search)) await DB.rpc("testbetreiber_werden").catch(function () {});   // nur Testmodus
       var mg = await DB.liste("mitglieder", { wo: { user_id: u.id, aktiv: true } });
+      if (K.sonderStart && (!mg.length || /^#\/(betreiber|partner)/.test(location.hash)) && (await K.sonderStart(!mg.length))) return;
       if (!mg.length) return authSeite("betrieb");
       K.ctx.ich = mg[0];
       K.ctx.betrieb = await DB.eins("betriebe", mg[0].betrieb_id);
@@ -150,17 +169,19 @@
     $("#app").innerHTML =
       '<header class="leiste"><button class="menue-knopf" data-menue aria-label="Menü">☰</button><a class="logo" href="#/uebersicht"><span class="logo-k">k.</span><span><b>Kundario</b><small>' + h(c.betrieb.name) + "</small></span></a>" +
         (DB.modus === "lokal" ? '<span class="pill warn" title="Daten nur in diesem Browser">Testmodus</span>' : "") +
-        '<form class="leiste-suche" data-f="sucheKopf" role="search"><input type="search" name="q" placeholder="Suchen …" aria-label="Suchen"></form><div class="leiste-rechts"><span class="ich">' + h(c.ich.name) + " · " + h(K.rolleName[c.ich.rolle]) + '</span><button class="btn btn-outline klein" data-abmelden>Abmelden</button></div></header>' +
-      '<nav class="nav" aria-label="Bereiche">' + NAV.map(function (g) {
+        (K.istVerwaltung() ? "" : '<form class="leiste-suche" data-f="sucheKopf" role="search"><input type="search" name="q" placeholder="Suchen …" aria-label="Suchen"></form>') + '<div class="leiste-rechts"><span class="ich">' + h(c.ich.name) + " · " + h(K.rolleName[c.ich.rolle]) + '</span><button class="btn btn-outline klein" data-abmelden>Abmelden</button></div></header>' +
+      '<nav class="nav" aria-label="Bereiche">' + (K.istVerwaltung() ? "" : '<div class="nav-modus" role="group" aria-label="Menü"><button type="button" data-navmodus="einfach">Einfach</button><button type="button" data-navmodus="alle">Alle</button></div>') + (K.istVerwaltung() ? NAV_HV : NAV).map(function (g) {
         var items = g[1].filter(function (x) { return K.darf(x[0]); }); if (!items.length) return "";
-        return '<div class="nav-gruppe"><span>' + h(g[0]) + "</span>" + items.map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + h(x[1]) + "</a>"; }).join("") + "</div>";
-      }).join("") + '<p class="nav-fuss"><a href="#" data-abmelden>Abmelden</a> · <a href="../datenschutz.html" target="_blank">Datenschutz</a> · <a href="../impressum.html" target="_blank">Impressum</a></p></nav>' +
+        var einf = function (v) { return K.istVerwaltung() || NAV_EINFACH.indexOf(v) > -1; }, voll = items.every(function (x) { return !einf(x[0]); });
+        return '<div class="nav-gruppe' + (voll ? " nav-voll" : "") + '"><span>' + h(g[0]) + "</span>" + items.map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '"' + (einf(x[0]) ? "" : ' class="nav-voll"') + ">" + h(x[1]) + "</a>"; }).join("") + "</div>";
+      }).join("") + '<p class="nav-fuss"><span id="nav-sonder"></span><a href="#" data-abmelden>Abmelden</a> · <a href="../datenschutz.html" target="_blank">Datenschutz</a> · <a href="../impressum.html" target="_blank">Impressum</a></p></nav>' +
       '<main id="inhalt" class="inhalt" tabindex="-1"></main>' +
-      '<nav class="unten" aria-label="Schnellzugriff">' + UNTEN[K.ctx.ich.rolle].map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span></a>"; }).join("") + '<button type="button" data-menue>' + svg("mehr") + "<span>Mehr</span></button></nav>";
+      '<nav class="unten" aria-label="Schnellzugriff">' + (K.istVerwaltung() ? [["uebersicht", "Heute", "heute"], ["objekte", "Objekte", "haus"], ["fristen", "Fristen", "kalender"], ["dokumente", "Dokumente", "auftrag"]] : UNTEN[K.ctx.ich.rolle]).map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span></a>"; }).join("") + '<button type="button" data-menue>' + svg("mehr") + "<span>Mehr</span></button></nav>";
   }
 
   var laeuft = 0;
   async function zeigen() {
+    navModus();
     if (!K.ctx.betrieb) return;
     var teile = (location.hash.replace(/^#\/?/, "") || "uebersicht").split("/"), view = teile[0], id = teile[1], extra = teile[2];
     if (!K.views[view]) { view = "uebersicht"; id = null; history.replaceState(null, "", location.pathname + location.search + "#/uebersicht"); }

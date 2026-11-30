@@ -1,0 +1,265 @@
+/* =====================================================================
+   DEMO IM DESIGN DER ECHTEN APP – „Präzision“
+   ---------------------------------------------------------------------
+   Gilt nur für die Demos (demo.html, demo-hausverwaltung.html,
+   demo-makler.html) und wird NACH css/demo.css geladen.
+   Ziel: Die Demo sieht aus wie die echte Software (app/design.css):
+   gleiche Schrift (Inter), gleiche Farben, gleiche Ecken, gleiche
+   dunkle Seitenleiste, gleiche Knöpfe und Felder.
+   Farben hier ändern = Farben in app/design.css mit ändern.
+   ===================================================================== */
+
+/* ---------- 1. Farben (identisch mit app/design.css) ---------- */
+:root:not([data-theme="dark"]),
+:root:not([data-theme="dark"]) body.app-body {
+  --bg: #FFFFFF; --surface: #FFFFFF; --soft: #EEF0F3; --sunken: #E9ECF0; --seite: #F4F5F7;
+  --line: #E3E6EA; --line-strong: #CDD2D8;
+  --text: #111418; --text-2: #3F4750; --muted: #6B737D; --faint: #8A929B;
+  --signal: #C2410C; --signal-dark: #A3360A; --signal-hover: #A3360A; --on-signal: #FFFFFF;
+  --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
+  --kritisch: #C62828; --kritisch-soft: #FDECEC; --heute: #B45309; --heute-soft: #FEF3E2;
+  --laeuft: #1D4ED8; --laeuft-soft: #E8EEFD; --erledigt: #15803D; --erledigt-soft: #E8F5EC;
+  --ok: #15803D; --ok-soft: #E8F5EC; --warn: #B45309; --warn-soft: #FEF3E2; --rot: #C62828; --rot-soft: #FDECEC;
+  --nav: #15181C; --nav-text: #E6E8EB; --nav-muted: #8C949E; --nav-hover: #232830;
+  --header-bg: rgba(255, 255, 255, .92);
+  --schatten-1: 0 1px 2px rgba(17, 20, 24, .05);
+  --schatten-2: 0 1px 2px rgba(17, 20, 24, .04), 0 4px 12px rgba(17, 20, 24, .06);
+  --schatten-3: 0 16px 40px rgba(17, 20, 24, .18), 0 2px 6px rgba(17, 20, 24, .08);
+  --shadow: var(--schatten-3);
+  --fokus: 0 0 0 3px rgba(194, 65, 12, .22);
+  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --radius: 16px; --radius-sm: 8px;
+}
+:root[data-theme="dark"], :root[data-theme="dark"] body.app-body {
+  --bg: #0E1013; --surface: #171A1F; --soft: #1F2329; --sunken: #121418; --seite: #0E1013;
+  --line: #2A2F36; --line-strong: #3A4049;
+  --text: #EDEFF2; --text-2: #C2C8CF; --muted: #98A0AA; --faint: #78808A;
+  --signal: #F0702A; --signal-dark: #FF8A47; --signal-hover: #FF8A47; --on-signal: #1A0C02;
+  --signal-text: #FF9D5C; --signal-soft: rgba(240, 112, 42, .14); --signal-border: rgba(240, 112, 42, .45); --marke: #E8620F;
+  --kritisch: #F87171; --kritisch-soft: rgba(248, 113, 113, .12); --heute: #FBBF24; --heute-soft: rgba(251, 191, 36, .12);
+  --laeuft: #93B4FF; --laeuft-soft: rgba(147, 180, 255, .12); --erledigt: #4ADE80; --erledigt-soft: rgba(74, 222, 128, .12);
+  --ok: #4ADE80; --ok-soft: rgba(74, 222, 128, .12); --warn: #FBBF24; --warn-soft: rgba(251, 191, 36, .12); --rot: #F87171; --rot-soft: rgba(248, 113, 113, .12);
+  --nav: #0B0D10; --nav-text: #E6E8EB; --nav-muted: #8C949E; --nav-hover: #1A1E24;
+  --header-bg: rgba(23, 26, 31, .92);
+  --schatten-1: 0 1px 2px rgba(0, 0, 0, .3); --schatten-2: 0 2px 10px rgba(0, 0, 0, .35); --schatten-3: 0 20px 50px rgba(0, 0, 0, .6);
+  --shadow: var(--schatten-3); --fokus: 0 0 0 3px rgba(240, 112, 42, .3);
+  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --radius: 16px; --radius-sm: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]),
+  :root:not([data-theme="light"]):not([data-theme="dark"]) body.app-body {
+    --bg: #0E1013; --surface: #171A1F; --soft: #1F2329; --sunken: #121418; --seite: #0E1013;
+    --line: #2A2F36; --line-strong: #3A4049;
+    --text: #EDEFF2; --text-2: #C2C8CF; --muted: #98A0AA; --faint: #78808A;
+    --signal: #F0702A; --signal-dark: #FF8A47; --signal-hover: #FF8A47; --on-signal: #1A0C02;
+    --signal-text: #FF9D5C; --signal-soft: rgba(240, 112, 42, .14); --signal-border: rgba(240, 112, 42, .45);
+    --ok: #4ADE80; --ok-soft: rgba(74, 222, 128, .12); --warn: #FBBF24; --warn-soft: rgba(251, 191, 36, .12); --rot: #F87171; --rot-soft: rgba(248, 113, 113, .12);
+    --nav: #0B0D10; --nav-hover: #1A1E24; --header-bg: rgba(23, 26, 31, .92);
+  }
+}
+
+/* ---------- 2. Schrift und Grundfläche ---------- */
+body.app-body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 15px; line-height: 1.5; letter-spacing: 0;
+  font-feature-settings: "cv11", "ss01";
+  background: var(--seite);
+}
+body.app-body h1, body.app-body h2, body.app-body h3 { letter-spacing: -.015em; }
+body.app-body ::selection { background: var(--signal-soft); }
+body.app-body .kpi strong, body.app-body .kp-betrag, body.app-body .bar-row b { font-variant-numeric: tabular-nums; }
+
+/* ---------- 3. Obere Leiste ---------- */
+body.app-body .app-top { background: var(--header-bg); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+body.app-body .app-brand .logo-mark { border-radius: 9px !important; box-shadow: none; }
+body.app-body .app-brand-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+body.app-body .app-top .role-pick { border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--line-strong); }
+body.app-body .app-top .role-pick:hover { box-shadow: 0 0 0 1px var(--text-2); }
+body.app-body .app-top .role-pick:focus-within { box-shadow: 0 0 0 1px var(--signal), var(--fokus); }
+body.app-body .app-top .role-pick select { font-weight: 600; }
+body.app-body .app-top .btn { border-radius: var(--r-sm); font-size: 14px; min-height: 38px; padding: 8px 14px; }
+body.app-body .theme-toggle { border-radius: var(--r-sm); }
+
+/* Handy: Betriebsname darf nicht abgeschnitten werden – Knopf „Durchspielen“ kompakter */
+@media (max-width: 639px) {
+  body.app-body .app-top { gap: 8px 8px; padding: 8px 12px; }
+  body.app-body .app-brand-sub { font-size: .72rem; }
+  body.app-body #reise-start { font-size: 13px; padding: 7px 10px; min-height: 36px; }
+  body.app-body .app-top .theme-toggle { width: 36px; height: 36px; }
+}
+
+/* ---------- 4. Seitenleiste: dunkel, ohne bunte Symbole – wie in der App ---------- */
+@media (min-width: 960px) {
+  body.app-body .app { grid-template-columns: 240px minmax(0, 1fr); }
+  :root body.app-body .app-side, :root[data-theme="dark"] body.app-body .app-side { background: var(--nav) !important; color: var(--nav-text); border-right: 1px solid rgba(255, 255, 255, .04); padding: 14px 12px; }
+  body.app-body .app-side .side-nav { gap: 2px; }
+  body.app-body .app-side .side-nav button { color: var(--nav-text); font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: var(--r-sm); gap: 10px; position: relative; transition: background .12s; }
+  body.app-body .app-side .side-nav button svg { display: none; }
+  body.app-body .app-side .side-nav button:hover { background: var(--nav-hover); color: #fff; }
+  body.app-body .app-side .side-nav button[aria-current="page"],
+  body.app-body .app-side .side-nav .nav-block[class*="g-"] button[aria-current="page"] { background: var(--nav-hover); color: #fff; font-weight: 600; box-shadow: none; }
+  body.app-body .app-side .side-nav button[aria-current="page"]::before { content: ""; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--marke); }
+  body.app-body .app-side .nav-group, body.app-body .app-side .side-nav .nav-kopf,
+  body.app-body .app-side .side-nav .nav-block[class*="g-"] > .nav-group { color: var(--nav-muted) !important; font-size: 10.5px; letter-spacing: .1em; font-weight: 650; text-transform: uppercase; padding: 10px 12px 4px; margin: 6px 0 0; }
+  body.app-body .app-side .menue-modus { background: rgba(255, 255, 255, .06); border-radius: 9px; padding: 3px; }
+  body.app-body .app-side .menue-modus button { color: var(--nav-muted); font-size: 12.5px; font-weight: 600; border-radius: 7px; }
+  body.app-body .app-side .menue-modus button[aria-pressed="true"] { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: none; }
+  body.app-body .app-side .stand-legende, body.app-body .app-side .menue-hinweis, body.app-body .app-side .bg-wahl { color: var(--nav-muted); }
+  body.app-body .app-side .menue-hinweis a, body.app-body .app-side .menue-hinweis .link-btn { color: #E6E8EB; }
+  body.app-body .app-side .gw-chip { background: rgba(255, 255, 255, .05); color: var(--nav-text); border-color: rgba(255, 255, 255, .08); border-radius: var(--r-sm); }
+  body.app-body .app-side .gw-chip small { color: #F3A26B; }
+  body.app-body .app-side .bg-wahl select { background: #1F2329; color: var(--nav-text); border-color: #2E343C; border-radius: var(--r-sm); }
+  body.app-body .app-side .nav-bald, body.app-body .app-side .nav-modul { color: var(--nav-muted); border-color: #2E343C; background: transparent; }
+  body.app-body .app-side .count { background: var(--marke); color: #fff; box-shadow: none; }
+  body.app-body .app-side .side-foot { background: rgba(255, 255, 255, .05); color: var(--nav-muted); border-radius: var(--r-md); }
+  body.app-body .app-side .side-foot b { color: #fff; }
+  body.app-body .app-main { padding: 28px 32px 72px; }
+}
+
+/* ---------- 5. Untere Leiste am Handy – wie in der App ---------- */
+body.app-body .app-tabs { background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: none; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); gap: 2px; }
+body.app-body .app-tabs button { font-size: 11px; font-weight: 600; padding: 6px 2px; gap: 2px; border-radius: 12px; color: var(--muted); }
+body.app-body .app-tabs button[aria-current="page"] { color: var(--signal-text); background: var(--signal-soft); }
+body.app-body .app-tabs button[aria-current="page"] svg { background: none; padding: 0; margin: 0; border-radius: 0; }
+body.app-body .app-tabs svg { width: 22px; height: 22px; stroke-width: 1.8; }
+body.app-body .count { background: var(--marke); color: #fff; font-size: 11px; }
+
+/* ---------- 6. Kopf je Ansicht ---------- */
+body.app-body .view-head h1 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); font-weight: 700; letter-spacing: -.02em; }
+body.app-body .view-head p { color: var(--muted); font-size: 14px; }
+body.app-body .vh-ic { display: none; }
+body.app-body .vh-gruppe { color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+@media (max-width: 639px) { body.app-body .view-head h1 { font-size: 1.45rem; } }
+
+/* ---------- 7. Karten, Kennzahlen, Listen ---------- */
+body.app-body .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--schatten-1); padding: 20px 22px; }
+body.app-body .panel h2 { font-size: 15px; font-weight: 650; letter-spacing: -.005em; }
+body.app-body .app-main .panel > h2:first-child::before { display: none; }
+@media (max-width: 639px) { body.app-body .panel { padding: 16px; border-radius: var(--r-md); } }
+
+body.app-body .kpi, body.app-body .app-main[class*="g-"] .kpi { background: var(--surface); border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--schatten-1); padding: 14px 16px 14px 18px; position: relative; overflow: hidden; }
+body.app-body .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line-strong); }
+body.app-body .kpi span { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+body.app-body .kpi strong { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+@media (max-width: 639px) { body.app-body .kpi strong { font-size: 1.35rem; } }
+body.app-body .app-main[class*="g-"] .bar i, body.app-body .bar i { background: var(--signal); }
+
+body.app-body .todo li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); }
+body.app-body .todo .dot { background: var(--laeuft); } body.app-body .todo .dot.warn { background: var(--heute); }
+body.app-body .feed .ic { border-radius: var(--r-sm); background: var(--soft); color: var(--text-2); }
+body.app-body .row { border-radius: var(--r-sm); }
+
+/* Morgenbericht wie „Heute entscheiden“ */
+body.app-body .briefing { background: var(--surface); border: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--schatten-2); }
+
+/* Gruppenfarben ruhiger: eine Farbe = eine Bedeutung */
+body.app-body [class*="g-"] { --acc: var(--signal); --acc-soft: var(--signal-soft); --acc-text: var(--signal-text); }
+body.app-body .kp-karte { background: var(--surface); border-radius: var(--r-md); box-shadow: var(--schatten-1); }
+body.app-body .kp-auftrag { border-left: 3px solid var(--laeuft); border-radius: var(--r-sm); box-shadow: var(--schatten-1); }
+body.app-body .kp-zahlen > div, body.app-body .kp-ideen li { border-radius: var(--r-sm); }
+
+/* ---------- 8. Status-Kennzeichen ---------- */
+body.app-body .pill { border-radius: 999px; font-weight: 600; font-size: 12px; }
+:root:not([data-theme="dark"]) body.app-body .pill { background: var(--soft); color: var(--text-2); }
+body.app-body .pill.ok { background: var(--erledigt-soft); color: var(--erledigt); }
+body.app-body .pill.warn, body.app-body .pill.check { background: var(--heute-soft); color: var(--heute); }
+body.app-body .pill.rot, body.app-body .pill.no { background: var(--kritisch-soft); color: var(--kritisch); }
+body.app-body .pill.urgent { background: var(--kritisch); color: #fff; }
+body.app-body .pill.info { background: var(--laeuft-soft); color: var(--laeuft); }
+
+/* ---------- 9. Knöpfe ---------- */
+body.app-body .btn { border-radius: var(--r-sm); font-weight: 600; font-size: 14px; min-height: 40px; padding: 9px 16px; transition: background .12s, border-color .12s, box-shadow .12s, transform .06s; }
+body.app-body .btn:active { transform: translateY(1px); }
+body.app-body .btn-signal { background: var(--signal); color: var(--on-signal); border-color: var(--signal); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .12); }
+body.app-body .btn-signal:hover { background: var(--signal-hover); border-color: var(--signal-hover); filter: none; }
+body.app-body .btn-outline { background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); box-shadow: none; }
+body.app-body .btn-outline:hover { border-color: var(--text-2); background: var(--soft); color: var(--text); }
+body.app-body .btn-dark { border-radius: var(--r-sm); }
+body.app-body .view-actions .btn { min-height: 40px; font-size: 14px; }
+body.app-body .btn-mini { border-radius: var(--r-xs); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 600; padding: 6px 11px; }
+body.app-body .btn-mini:hover { border-color: var(--text-2); background: var(--soft); }
+body.app-body .btn-mini.primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+body.app-body .btn-mini.primary:hover { background: var(--signal-hover); border-color: var(--signal-hover); color: var(--on-signal); }
+body.app-body .btn:focus-visible, body.app-body .btn-mini:focus-visible, body.app-body a:focus-visible { outline: 0; box-shadow: var(--fokus); }
+
+/* ---------- 10. Felder, Suche, Filter ---------- */
+body.app-body .search { border-radius: var(--r-sm); border: 1px solid var(--line-strong); padding: 10px 12px; }
+body.app-body .app-main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+body.app-body .app-main select, body.app-body .app-main textarea,
+body.app-body .drawer input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+body.app-body .drawer select, body.app-body .drawer textarea { border-radius: var(--r-sm); border-width: 1px; border-color: var(--line-strong); }
+body.app-body .app-main input:focus, body.app-body .app-main select:focus, body.app-body .app-main textarea:focus,
+body.app-body .drawer input:focus, body.app-body .drawer select:focus, body.app-body .drawer textarea:focus, body.app-body .search:focus { outline: 0; border-color: var(--signal); box-shadow: var(--fokus); }
+body.app-body input[type=checkbox], body.app-body input[type=radio] { accent-color: var(--signal); }
+
+body.app-body .filter { background: var(--sunken); padding: 4px; border-radius: 10px; gap: 2px; display: inline-flex; max-width: 100%; }
+body.app-body .filter button { border: 0; background: transparent; color: var(--text-2); border-radius: var(--r-sm); padding: 7px 12px; font-size: 13.5px; font-weight: 600; }
+body.app-body .filter button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--schatten-1); border: 0; }
+@media (max-width: 639px) { body.app-body .filter { display: flex; margin: 0; padding: 4px; } }
+body.app-body .stage-seg { background: var(--sunken); border: 0; border-radius: 10px; }
+body.app-body .stage-seg button { border-radius: var(--r-sm); }
+body.app-body .stage-seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--schatten-1); }
+body.app-body .stage-seg button[aria-pressed="true"] b { color: var(--signal-text); }
+
+/* ---------- 11. Anfragen-Spalten wie die Pipeline der App ---------- */
+@media (min-width: 960px) {
+  body.app-body .col { background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px; }
+  body.app-body .col-head { border-bottom: 1px solid var(--line); padding: 4px 4px 8px; }
+  body.app-body .col-head h2 { font-size: 13px; font-weight: 700; }
+}
+body.app-body .lead { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: var(--r-sm); box-shadow: var(--schatten-1); transition: box-shadow .12s, transform .12s; }
+body.app-body .lead:hover { box-shadow: var(--schatten-2); transform: translateY(-1px); }
+body.app-body .col-empty { border: 1.5px dashed var(--line-strong); border-radius: var(--r-md); background: var(--surface); }
+
+/* ---------- 12. Tabellen, Seitenfenster, Meldungen ---------- */
+body.app-body table th { font-size: 11.5px; letter-spacing: .06em; color: var(--muted); font-weight: 650; }
+body.app-body table td, body.app-body table th { border-color: var(--line); }
+body.app-body .drawer { background: var(--surface); }
+body.app-body .drawer.sheet { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+body.app-body .sheet-grid button { border-radius: var(--r-md); }
+body.app-body .sheet-grid button[aria-current="page"] { border-color: var(--signal-border); }
+body.app-body .toast { border-radius: 10px; box-shadow: var(--schatten-3); font-size: 14px; font-weight: 500; }
+body.app-body .glocke-panel, body.app-body .tour-card { border-radius: var(--r-lg); box-shadow: var(--schatten-3); border: 1px solid var(--line); }
+body.app-body .welcome { border-radius: var(--r-lg); }
+
+/* ---------- 13. Feinschliff: Orange nur für die eine Hauptaktion ---------- */
+:root:not([data-theme="dark"]) body.app-body { background: var(--seite); }
+:root[data-theme="dark"] body.app-body { background: var(--seite); }
+body.app-body .btn-mini.primary { background: var(--signal-soft); border-color: var(--signal-border); color: var(--signal-text); }
+body.app-body .btn-mini.primary:hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+:root[data-theme="dark"] body.app-body .btn-mini.primary { background: var(--signal-soft); color: var(--signal-text); }
+body.app-body .kp-av, body.app-body .kd-av { background: var(--text-2); }
+:root[data-theme="dark"] body.app-body .kp-av, :root[data-theme="dark"] body.app-body .kd-av { background: #3A4049; }
+
+/* Morgen-Kacheln wie Kennzahlen der App: weiß, feiner Farbbalken links */
+body.app-body .mg-karte { --k: var(--laeuft); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--schatten-1); position: relative; overflow: hidden; padding: 16px 18px 16px 20px; }
+body.app-body .mg-karte::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--k); }
+body.app-body .mg-karte.warn { --k: var(--kritisch); } body.app-body .mg-karte.ok { --k: var(--erledigt); }
+body.app-body .mg-karte:hover { transform: none; box-shadow: var(--schatten-2); border-color: var(--line-strong); }
+body.app-body .mg-zahl { font-size: 2rem; font-weight: 700; color: var(--text); }
+body.app-body .mg-karte.warn .mg-zahl { color: var(--kritisch); }
+body.app-body .mg-los { color: var(--signal-text); }
+body.app-body .mg-kopf h1 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); font-weight: 700; letter-spacing: -.02em; }
+body.app-body .mg-nutzen, body.app-body .rr-zeile { border-radius: var(--r-md); }
+body.app-body .geld-box { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--erledigt); }
+body.app-body .geld-liste li { border-radius: var(--r-sm); }
+body.app-body .geld-ic, body.app-body .kp-idee-ic { border-radius: var(--r-sm); }
+body.app-body .nz-karte, body.app-body .kf-preis { background: var(--surface); border-radius: var(--r-md); box-shadow: var(--schatten-1); }
+
+/* Handy: Kopf-Knöpfe sauber verteilen, Betriebsname ganz lesbar */
+@media (max-width: 639px) {
+  body.app-body .view-head .view-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  body.app-body .view-head .view-actions .btn { width: 100%; padding: 9px 10px; }
+  body.app-body .view-head .view-actions .btn:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  body.app-body .mg-aktion { display: grid; grid-template-columns: 1fr; width: 100%; }
+  body.app-body .app-brand-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+  body.app-body .app-brand-sub .demo-dot { display: none; }
+}
+body.app-body .stand-hinweis { border-radius: var(--r-sm); font-size: 13px; }
+body.app-body .stand-start { background: var(--erledigt-soft); color: var(--erledigt); }
+body.app-body .stand-hinweis .stand-int { background: var(--laeuft-soft); color: var(--laeuft); border-radius: var(--r-xs); }
+
+/* Logo wie in der App: Orange mit weißem „k.“ */
+body.app-body .app-brand .logo-mark { background: var(--marke) !important; }
+body.app-body .app-brand .logo-mark::before { color: #fff; }
+body.app-body .app-brand .logo-mark::after { background: #fff !important; }

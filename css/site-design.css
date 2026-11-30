@@ -1,0 +1,76 @@
+/* =====================================================================
+   WEBSITE IM DESIGN DER ECHTEN APP – „Präzision“
+   ---------------------------------------------------------------------
+   Wird auf allen Website-Seiten NACH css/style.css (und Zusatz-CSS)
+   geladen. Gleiche Schrift (Inter), gleiche Farben und Ecken wie
+   app/design.css und css/demo-design.css. Die Seiten bleiben
+   Marketing-Seiten mit großen Überschriften – nur das Aussehen ist
+   jetzt einheitlich mit Demo und Software.
+   Farben immer zusammen mit app/design.css ändern.
+   ===================================================================== */
+
+:root, :root[data-theme="light"] {
+  --bg: #F4F5F7; --surface: #FFFFFF; --soft: #EEF0F3; --sunken: #E9ECF0;
+  --text: #111418; --text-2: #3F4750; --muted: #6B737D; --line: #E3E6EA; --line-strong: #CDD2D8;
+  --navy: #15181C; --ink-2: #1F2329; --ink-line: #2E343C; --on-dark: #A8B0BA; --footer-bg: #EEF0F3;
+  --header-bg: rgba(255, 255, 255, .92);
+  --signal: #C2410C; --signal-dark: #A3360A; --on-signal: #FFFFFF; --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
+  --ph-stripe: #E9ECF0; --ph-border: #CDD2D8;
+  --shadow: 0 1px 2px rgba(17, 20, 24, .04), 0 4px 12px rgba(17, 20, 24, .06);
+  --fokus: 0 0 0 3px rgba(194, 65, 12, .22);
+  --radius: 16px; --radius-sm: 12px;
+}
+:root[data-theme="dark"] {
+  --bg: #0E1013; --surface: #171A1F; --soft: #1F2329; --sunken: #121418;
+  --text: #EDEFF2; --text-2: #C2C8CF; --muted: #98A0AA; --line: #2A2F36; --line-strong: #3A4049;
+  --navy: #0B0D10; --ink-2: #171A1F; --ink-line: #2A2F36; --on-dark: #98A0AA; --footer-bg: #121418;
+  --header-bg: rgba(23, 26, 31, .92);
+  --signal: #F0702A; --signal-dark: #FF8A47; --on-signal: #1A0C02; --signal-text: #FF9D5C; --signal-soft: rgba(240, 112, 42, .14); --signal-border: rgba(240, 112, 42, .45);
+  --ph-stripe: #171A1F; --ph-border: #2A2F36;
+  --shadow: 0 12px 40px rgba(0, 0, 0, .5);
+  --fokus: 0 0 0 3px rgba(240, 112, 42, .3);
+}
+
+/* Schrift */
+body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-feature-settings: "cv11", "ss01"; letter-spacing: -.005em; }
+h1 { letter-spacing: -.035em; }
+h2 { letter-spacing: -.03em; }
+h3 { letter-spacing: -.015em; }
+::selection { background: var(--signal-soft); }
+
+/* Logo wie in der App: Orange mit weißem Haken/k. */
+.logo-mark, .on-dark .logo-mark, .site-footer .logo-mark { background: var(--marke) !important; }
+.logo-mark::after { background: #fff !important; }
+
+/* Knöpfe: Ecken wie in der App statt Pillenform, ruhiger Schatten */
+.btn { border-radius: 10px; font-weight: 600; letter-spacing: -.005em; }
+.btn:hover { transform: none; }
+.btn:active { transform: translateY(1px); }
+.btn-signal { background: var(--signal); color: var(--on-signal); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.btn-signal:hover { background: var(--signal-dark); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.btn-outline { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); box-shadow: none; }
+.btn-outline:hover { background: var(--soft); color: var(--text); border-color: var(--text-2); box-shadow: none; }
+.el-ergebnis .btn-outline { background: transparent; color: var(--bg); border-color: currentColor; }
+.btn-dark { background: var(--text); color: var(--surface); border: 0; }
+.btn-dark:hover { background: var(--text); color: var(--surface); opacity: .88; }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 0; box-shadow: var(--fokus); }
+
+/* Kleine Auswahl-Knöpfe und Reiter: wie die Reiter der App */
+.wer-chips a, .sprung a, .tw-art label, .fb-wahl label, .rg-steuer .btn-klein { border-radius: 8px; border-width: 1px; }
+.f-tabs { border-radius: 10px; background: var(--sunken); }
+.f-tabs button { border-radius: 8px; font-weight: 600; }
+.f-tabs button[aria-selected="true"], .f-tabs button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 2px rgba(17, 20, 24, .06); }
+
+/* Felder wie in der App */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea { border-radius: 8px; }
+input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--signal); box-shadow: var(--fokus); }
+input[type=checkbox], input[type=radio] { accent-color: var(--signal); }
+
+/* Kopfzeile */
+.site-header { background: var(--header-bg); border-bottom: 1px solid var(--line); }
+
+/* Handy-Leiste unten wie in der App */
+@media (max-width: 959px) {
+  .site-tabbar a[aria-current="page"] { color: var(--signal-text); }
+  .site-tabbar a[aria-current="page"] svg { background: var(--signal-soft); border-radius: 10px; }
+}

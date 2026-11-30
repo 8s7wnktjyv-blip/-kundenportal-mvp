@@ -42,7 +42,10 @@ Die Seiten in `intern/` und `docs/` sind absichtlich aus `sitemap.xml` ausgenomm
 | `css/style.css` | Design: **Farben stehen ganz oben** |
 | `js/main.js` | Menü, Hell/Dunkel-Umschalter, Formular (normalerweise nichts ändern) |
 | `js/rechner.js` | Angebots-Rechner auf der Startseite (Annahme: 10 % mehr Aufträge durch Nachfassen) |
+| `js/pflichtcheck.js` | Pflichten-Check auf der Hausverwaltungs-Seite (Heizungsprüfung § 60b GModG, Stand 11/2026). Regeln und Texte stehen in der Datei. Test: `python3 tools/e2e_pflichtcheck.py [basis-url]` |
 | `js/demo.js`, `css/demo.css` | Logik und Design der Demo. **Beispielkunden stehen ganz oben in `js/demo.js`** |
+| `css/demo-design.css` | Demo im Design der echten App („Präzision“: Inter, gleiche Farben, dunkle Seitenleiste). Farben immer zusammen mit `app/design.css` ändern |
+| `css/site-design.css` | Website im Design der echten App (Inter, gleiche Farben und Knöpfe). Wird auf allen Website-Seiten nach style.css geladen |
 | `fonts/` | Schrift „Inter“, lokal gespeichert (DSGVO: keine Google-Server) |
 | `img/` | Bilder und Website-Symbol (Favicon) |
 | `sitemap.xml`, `robots.txt` | Für Google |

@@ -2744,7 +2744,7 @@
       todo.push({ id: l.id, dot: "warn", text: "Erinnerung fällig: " + l.erinnerung.art + " – " + l.name, sub: l.erinnerung.notiz || l.betreff, btn: "Öffnen" });
     });
     state.leads.filter(function (l) { return l.stage === "erledigt" && l.bewertung === "offen"; }).forEach(function (l) {
-      todo.push({ id: l.id, text: "Um Bewertung bitten: " + l.name, sub: l.betreff + " abgeschlossen", btn: "Bewerten", act: "bewertung" });
+      todo.push({ id: l.id, text: "Um Bewertung bitten: " + l.name, sub: l.betreff + " abgeschlossen", btn: "Bitten", act: "bewertung" });
     });
 
     // Letzte Aktivitäten

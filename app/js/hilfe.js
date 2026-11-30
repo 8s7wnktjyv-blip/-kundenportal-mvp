@@ -13,20 +13,46 @@
       tipp: "Rollen: Geschäftsführung sieht alles. Büro alles außer Einstellungen. Außendienst ohne Rechnungen. Montagekraft nur Baustelle (Aufträge, Kalender, Berichte, Material)." },
     { id: "anfragen", view: "anfragen", titel: "Anfrage aufnehmen", kurz: "Jede Anfrage an einem Ort – egal über welchen Weg sie kam.", schritte: [
       "Menü → <b>Anfragen</b> → „Neue Anfrage“.",
+      "Anfragen von Ihrer Website kommen automatisch: <b>Einstellungen → Ihr Anfrage-Link</b> kopieren und auf der Website, in der E-Mail-Signatur oder als QR-Code verwenden. Diese Anfragen stehen mit Kanal „Formular“ hier.",
       "Wählen, woher die Anfrage kam (Telefon, E-Mail, WhatsApp …).",
       "Bestehenden Kunden wählen – oder „Neuen Kunden anlegen“ aufklappen und Name, Telefon, E-Mail, Anschrift eintragen.",
       "Kurz beschreiben, worum es geht, und speichern.",
-      "In der Anfrage: „Besichtigung planen“ legt einen Termin im Kalender an, „Aufmaß“ startet die Vermessung, „Angebot erstellen“ macht direkt das Angebot."],
+      "In der Anfrage: „Besichtigung planen“ legt einen Termin im Kalender an, „Aufmaß“ startet die Vermessung, „✦ Angebot vorschlagen“ stellt aus Aufmaß, Ihrem Katalog und ähnlichen früheren Angeboten einen Entwurf mit Ihren Preisen zusammen (Sie wählen aus, nichts geht ungeprüft raus). „Leeres Angebot“ startet ohne Vorschlag."],
       tipp: "Geht ein Auftrag verloren, auf „Verloren“ tippen und den Grund wählen. Unter Auswertungen sehen Sie später, woran es meistens liegt." },
+    { id: "bauteilpreise", view: "bauteilpreise", titel: "Bauteil-Preise", kurz: "Fenster, Rollläden, Markisen: Preis automatisch aus Breite × Höhe.", schritte: [
+      "Menü → <b>Bauteil-Preise</b> → bei einer Art auf „Bearbeiten“.",
+      "„Preis je m²“: Preis, Mindestfläche je Stück und ggf. Zuschlag je Stück (z. B. Antrieb) eintragen.",
+      "„Preistabelle“: die Tabelle aus der Herstellerpreisliste einfügen oder als CSV einlesen – oben Breiten, links Höhen in mm. Kundario rundet auf die nächste Stufe auf.",
+      "Optional „Montage je Stück“: wird als eigene Position ins Angebot übernommen.",
+      "Im Aufmaß sehen Sie sofort den Richtpreis; „Ins Angebot übernehmen“ setzt die Preise ein. Sie können jeden Preis im Angebot noch ändern."] },
+    { id: "objekte", view: "objekte", titel: "Objekte (Hausverwaltung)", kurz: "Gebäude mit Anlagen erfassen – Kundario rechnet die Fristen.", schritte: [
+      "Menü → <b>Objekte</b> → „Neues Objekt“: Bezeichnung, Adresse und Anzahl der Wohnungen oder Einheiten eintragen.",
+      "Im Objekt auf „+ Anlage“: Art der Heizung (z. B. Heizkessel), Einbaujahr und – wenn bekannt – Einbaumonat. Das steht auf dem Typenschild oder im Schornsteinfeger-Protokoll.",
+      "Kundario prüft sofort, ob die Heizungsprüfung nach § 60b nötig ist, und trägt die Frist ein. Fehlt der Einbaumonat, rechnet Kundario vorsichtig mit dem frühesten Termin.",
+      "Ändern Sie später Einheiten oder Einbaujahr, wird die Frist automatisch angepasst.",
+      "Viele Objekte auf einmal: „Aus Excel/CSV importieren“. In Excel „Speichern unter → CSV (Trennzeichen-getrennt)“. Spalten z. B. Objekt;Straße;PLZ;Ort;Einheiten;Eigentümer;Heizung;Einbaujahr;Einbaumonat. Vor dem Anlegen sehen Sie eine Vorschau mit Hinweisen."] },
+    { id: "fristen", view: "fristen", titel: "Fristen (Hausverwaltung)", kurz: "Was fällig ist, wer beauftragt ist, was erledigt ist.", schritte: [
+      "Die <b>Übersicht</b> zeigt überfällige und in 90 Tagen fällige Fristen.",
+      "„Fachbetrieb anfragen“: Anfrage-Link des Betriebs einfügen (bekommen Sie vom Betrieb) – Kundario schickt Adresse, Einheiten, Anlage und Frist mit. Bekannte Betriebe stehen danach zur Auswahl.",
+      "„Beauftragt“: eintragen, welcher Fachbetrieb die Prüfung macht.",
+      "„Erledigt“: Datum und Prüfbericht als Nachweis hochladen. Wiederkehrende Fristen legt Kundario danach neu an.",
+      "„+ Eigene Frist“ im Objekt: z. B. Wartung oder Begehung mit eigenem Abstand. Dafür behauptet Kundario keine Rechtslage.",
+      "„Fristenliste drucken“ unter <b>Fristen</b>: alle offenen Fristen nach Objekt – zum Abheften oder für die Eigentümerversammlung, auch als PDF.",
+      "§ 60b: Heizkessel in Gebäuden ab 6 Wohnungen oder Einheiten; eingebaut vor dem 01.10.2009 Prüfung bis 30.09.2027, sonst innerhalb eines Jahres, nachdem die Heizung 15 Jahre alt ist. Keine Rechtsberatung."] },
     { id: "aufmass", view: "aufmass", titel: "Aufmaß", kurz: "Räume vermessen, Flächen werden sofort berechnet.", schritte: [
       "In der Anfrage auf „Aufmaß“ tippen oder Menü → <b>Aufmaß</b> → „Neues Aufmaß“.",
       "Je Raum Länge, Breite und Höhe in Metern eintragen, Fenster und Türen als Abzug in m².",
       "„Speichern und rechnen“: Boden- und Wandfläche stehen in der Tabelle.",
+      "Fenster, Türen, Rollläden, Raffstores, Markisen, Insektenschutz und Terrassendächer unter „Fenster, Türen, Sonnenschutz, Überdachung“: Art wählen, Lage, Breite × Höhe in Millimetern und Anzahl eintragen. Fläche und Fugenlänge rechnet Kundario, rot markierte Maße bitte prüfen (oft Meter statt Millimeter).",
+      "Schneller per Sprache: „Bauteil sprechen“ antippen und z. B. „Fenster Küche 1230 mal 1480 zwei Stück Dreh-Kipp“ sagen. Maße ohne Einheit sind Millimeter, „1,23 mal 1,48 Meter“ geht auch. Danach kurz prüfen und speichern.",
+      "Mit dem Kamera-Knopf neben einem Bauteil machen Sie ein Foto, das direkt an diesem Bauteil gespeichert wird. Unter „Skizzen“ zeichnen Sie Grundriss oder Ansicht mit dem Finger.",
+      "„Checkliste vor Ort“: Gewerk und Art wählen (Vorschlag passend zu Ihrem Betrieb) und die Punkte beim Termin ausfüllen, z. B. Fußbodenaufbau und Fallrohr im Bad, Zählerschrank bei Elektro, Untergrund beim Maler. Unübliche Werte werden zum Prüfen markiert.",
+      "Der Knopf ✓ neben jedem Bauteil öffnet die Checkliste vor Ort: Laibung, Brüstung, Rollladenkasten, Wandaufbau, Strom, bei Terrassendächern Schneelastzone und Fundamente. Die Zahl zeigt, wie viele Punkte schon erledigt sind.",
       "Alles, was kein Raum ist, unter „Weitere Maße mit Formel“: Position, Beschreibung und Rechnung wie 2*(3,5+4)*2,5 eintragen. Abzüge mit Minus, z. B. -1,2*1,4 für ein Fenster.",
       "Zeilen mit gleicher Position werden zusammengezählt. Mit dem Mikrofon-Knopf können Sie die Maße auch sprechen: „zwei Komma fünf mal drei“.",
       "„Ins Angebot übernehmen“: auswählen, welche Flächen und Formel-Positionen ins Angebot sollen. Danach nur noch die Preise eintragen."] },
     { id: "angebote", view: "angebote", titel: "Angebot schreiben und senden", kurz: "Positionen eintragen, Summe rechnet mit, Kunde nimmt online an.", schritte: [
-      "In der Anfrage „Angebot erstellen“ – oder Menü → <b>Angebote</b> → „Neues Angebot“.",
+      "In der Anfrage „✦ Angebot vorschlagen“ oder „Leeres Angebot“ – oder Menü → <b>Angebote</b> → „Neues Angebot“.",
       "Je Zeile Leistung, Menge, Einheit und Einzelpreis eintragen. „+ Arbeitsstunden“ fügt eine Zeile mit Ihrem Stundensatz ein, „+ Überschrift“ gliedert das Angebot.",
       "Optionale Positionen anhaken – sie stehen im Angebot, zählen aber nicht zur Summe.",
       "„Speichern“, dann „Drucken / PDF“ zum Prüfen (am iPhone: Teilen → „In Dateien sichern“ für ein PDF).",
@@ -90,6 +116,7 @@
       "Menü → <b>Abläufe</b> zeigt, was heute fällig ist (Nachfassen, überfällige Rechnungen) und ein Protokoll aller Erinnerungen.",
       "Nichts geht ohne Ihre Freigabe raus."] },
     { id: "katalog", view: "katalog", titel: "Katalog und Vorlagen", kurz: "Einmal anlegen, in jedem Angebot mit einem Tipp einfügen.", schritte: [
+      "Schnellster Start: Menü → <b>Katalog</b> → „Startpaket“ – typische Leistungen und Textbausteine Ihres Gewerks auf einmal. Die Preise tragen Sie selbst ein (Kundario erfindet keine Preise).",
       "Menü → <b>Katalog</b> → „Neuer Eintrag“: Bezeichnung, Einheit und Preis. Mit Einkaufspreis und Zuschlag rechnet Kundario den Verkaufspreis aus.",
       "Art „Textbaustein“ für wiederkehrende Hinweise, z. B. Zahlungsbedingungen.",
       "Preisliste vom Großhändler oder aus Excel: „CSV importieren“. Erste Zeile mit Überschriften wie Bezeichnung;Einheit;Preis.",
@@ -215,7 +242,7 @@
       "Menü → <b>Einstellungen</b> → „Daten herunterladen“ speichert alles als Datei, z. B. für den Steuerberater.",
       "Mitarbeiter, die gehen: Menü → <b>Team</b> → Haken bei „Aktiv“ entfernen. Der Zugang ist sofort gesperrt."] }
   ];
-  var ZU = { uebersicht: "start", anfragen: "anfragen", nachfassen: "nachfassen", kunden: "anfragen", kalender: "kalender", auftraege: "auftraege", berichte: "berichte", aufmass: "aufmass", material: "material", dokumente: "dokumente", angebote: "angebote", rechnungen: "rechnungen", ablaeufe: "ablaeufe", auswertungen: "auswertungen", assistent: "assistent", team: "start", einstellungen: "start", katalog: "katalog", vorlagen: "katalog", zeiten: "zeiten", plantafel: "plantafel", wartungen: "wartungen", protokolle: "protokolle", suche: "start", lager: "lager", finanzen: "finanzen", belege: "belege", kasse: "kasse", steuer: "umsatzsteuer", stundensatz: "stundensatz" };
+  var ZU = { uebersicht: "start", anfragen: "anfragen", nachfassen: "nachfassen", kunden: "anfragen", kalender: "kalender", auftraege: "auftraege", berichte: "berichte", aufmass: "aufmass", material: "material", dokumente: "dokumente", angebote: "angebote", rechnungen: "rechnungen", ablaeufe: "ablaeufe", auswertungen: "auswertungen", assistent: "assistent", team: "start", einstellungen: "start", katalog: "katalog", vorlagen: "katalog", zeiten: "zeiten", plantafel: "plantafel", wartungen: "wartungen", protokolle: "protokolle", suche: "start", lager: "lager", finanzen: "finanzen", belege: "belege", kasse: "kasse", steuer: "umsatzsteuer", stundensatz: "stundensatz", objekte: "objekte", fristen: "fristen", bauteilpreise: "bauteilpreise" };
   function sichtbar(t) { return K.darf(t.view) || t.view === "einstellungen" && (t.id === "daten" || K.ctx.ich.rolle !== "monteur"); }
 
   V.hilfe = function (id) {
@@ -246,9 +273,10 @@
   K.startCheckliste = async function () {
     if (K.ctx.ich.rolle !== "gf") return "";
     try { if (localStorage.getItem("kundario-checkliste-zu-" + K.bid())) return ""; } catch (e) { /* weiter */ }
-    var b = K.ctx.betrieb, r = await Promise.all([K.liste("anfragen", { limit: 1 }), K.liste("angebote", { wo: { status: ["gesendet", "angenommen", "abgelehnt"] }, limit: 1 }), K.liste("auftraege", { limit: 1 }), K.liste("berichte", { limit: 1 }), K.liste("rechnungen", { wo: { status: ["gestellt", "teilbezahlt", "bezahlt"] }, limit: 1 })]);
+    var b = K.ctx.betrieb, r = await Promise.all([K.liste("anfragen", { limit: 1 }), K.liste("angebote", { wo: { status: ["gesendet", "angenommen", "abgelehnt"] }, limit: 1 }), K.liste("auftraege", { limit: 1 }), K.liste("berichte", { limit: 1 }), K.liste("rechnungen", { wo: { status: ["gestellt", "teilbezahlt", "bezahlt"] }, limit: 1 }), K.liste("artikel", { limit: 3 }).catch(function () { return []; })]);
     var p = [
       [!!(b.strasse && b.ort && b.iban && (b.steuernummer || b.ust_id)), "Betriebsdaten eintragen", "#/einstellungen"],
+      [r[5].length >= 3, "Katalog füllen (Startpaket)", "#/katalog"],
       [K.ctx.team.length > 1, "Mitarbeiter einladen", "#/team"],
       [r[0].length > 0, "Erste Anfrage aufnehmen", "#/anfragen/neu"],
       [r[1].length > 0, "Erstes Angebot senden", "#/angebote"],
