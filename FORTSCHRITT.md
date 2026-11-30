@@ -59,7 +59,7 @@ Testergebnis. Es gilt: was hier nicht mit einer CI-Nummer belegt ist, ist nicht 
 | **Absender im Verlauf** kommt aus der Anmeldung, nicht aus dem Browser | Trigger `verlauf_absender` |
 | **Neuer Betrieb** bekommt die Art automatisch aus dem Gewerk | `betrieb_anlegen()` neu gefasst |
 | Einfügedatei für Dominik, im CI auf Gleichheit mit der Migration geprüft | `supabase/Kundario_Update_013.sql` |
-| 33 neue Prüfungen (Rechte, Grenzen, Protokoll, Zahlungen, Nummernkreis) | `supabase/tests/13_grundlagen_test.sql` |
+| 42 neue Prüfungen (Rechte, Grenzen, Protokoll, Zahlungen, Nummernkreis) | `supabase/tests/13_grundlagen_test.sql` |
 
 ### Getestet
 - CI-Lauf zu `3d434fb` (Migration 013 + Prüfungen): **3 von 3 grün** – Datenbank 29 s,
@@ -67,8 +67,8 @@ Testergebnis. Es gilt: was hier nicht mit einer CI-Nummer belegt ist, ist nicht 
   ausgeführt, danach 13 Prüfdateien.
 - CI-Lauf zu `e3bd0e3` (Migration 014, Oberfläche, Prüfungen): **3 von 3 grün** –
   Datenbank 28 s, JavaScript 11 s, Geheimnisse 5 s.
-  Zusammen **40 neue Einzelprüfungen** in `13_grundlagen_test.sql` und
-  `14_funktionen_test.sql`, alle bestanden.
+  Zusammen **55 neue Einzelprüfungen** (42 in `13_grundlagen_test.sql`,
+  13 in `14_funktionen_test.sql`), alle bestanden.
 - **Nicht** getestet: die Oberfläche (Playwright-Tests laufen noch nicht im CI).
   Die Änderung an `app.js` ist nur auf Syntax geprüft, nicht durchgeklickt.
 
