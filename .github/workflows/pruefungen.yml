@@ -1,0 +1,75 @@
+# Kundario – automatische Prüfungen bei jedem Push.
+# Kosten: öffentliches Repository = kostenlos; privates Repository im Gratis-Tarif
+# 2.000 Minuten/Monat. Kein Bezahlkonto nötig, ohne Zahlungsmethode wird nach
+# Verbrauch nur blockiert (keine Rechnung).
+name: Prüfungen
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  datenbank:
+    name: Datenbank – Migrationen, Rechte, Rechnungen
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: kundario_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: kundario_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verbindung prüfen
+        run: psql -X -q -c 'select version()'
+      - name: Alle Migrationen und Prüfungen
+        run: sh supabase/tests/lauf.sh
+
+  javascript:
+    name: JavaScript – Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Jede JavaScript-Datei auf Syntaxfehler prüfen
+        run: |
+          fehler=0
+          anzahl=0
+          for f in $(find . -name '*.js' -not -path './node_modules/*' -not -path './.git/*' | sort); do
+            anzahl=$((anzahl + 1))
+            if ! node --check "$f"; then
+              echo "SYNTAXFEHLER: $f"
+              fehler=$((fehler + 1))
+            fi
+          done
+          echo "$anzahl Dateien geprüft, $fehler mit Fehler."
+          test "$fehler" -eq 0
+
+  geheimnisse:
+    name: Keine Geheimnisse im Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (auch über die Historie)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

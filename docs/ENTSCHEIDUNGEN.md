@@ -44,3 +44,37 @@ Stand: 29. November 2026 · Einträge mit „umgesetzt“ sind erledigt, alle an
 - **O4** Edition Start (39 €, Funktionsgrenzen).
 - **O11** Hausverwaltung: eigenes Paket oder Pro + Module.
 - Ohne Freigabe wird **nichts** umgesetzt, umgezogen, veröffentlicht oder gebucht.
+
+
+---
+
+## Neue Entscheidungen vom 30.11.2026 (Auftrag „ersetzt HERO, plancraft und Lexware Office“)
+
+Diese Einträge **ersetzen alle früheren Beschränkungen des Funktionsumfangs**. Preise bleiben aus dem Businessplan (E-018/E-021 bleiben gültig).
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-031 | **Ein Programm statt drei:** Kundario deckt Handwerk, Hausverwaltung **und** Buchhaltung/Steuer ab | HERO und plancraft haben keine Buchhaltung, Lexware Office keinen Handwerksbetrieb; die Lücke „alles in einem“ ist die Positionierung | weiter „nur Cockpit + Anbindung“ | **Vorschlag**, wartet auf O1 |
+| E-032 | **Reihenfolge I → A → B → F → C → D → E → H → G** | Grundlagen zuerst, dann der Weg Anfrage→Rechnung, dann Ausführung, dann Alleinstellung, dann Finanzen | mit Buchhaltung beginnen (abgelehnt: Haftung ohne Handwerkskern) | Vorschlag |
+| E-033 | **Launch-Umfang:** Stufe 1–3 vollständig, Stufe 4 teilweise; Buchhaltung Q3/Q4 2027, Lohn frühestens 2028 | 74–94 Arbeitstage sind bis April 2027 nicht seriös für Buchhaltung **und** Lohn | alles zum Launch versprechen (abgelehnt) | Vorschlag (O1) |
+| E-034 | **Bankzugriff nur über zugelassenen PSD2-Anbieter** (finAPI bevorzugt), kein eigenes BaFin-Verfahren | KID ist registrierungspflichtig (§§ 10, 11, 34 ZAG); Anbieter-Lizenz ist belegte Praxis; finAPI-Preise öffentlich (60 € + 200–300 €/Monat) | eigenes BaFin-Verfahren (zu teuer, zu lang) | Vorschlag (O4) |
+| E-035 | **ELSTER über ERiC**, Herstellerregistrierung durch Dominik, **keine Übermittlung vorher** | Registrierung + Hersteller-ID sind Voraussetzung; ERiC kostenlos, aber „kein Anspruch“ | Umsatzsteuer nur als Auswertung (Status heute) | Vorschlag (O3) |
+| E-036 | **Lohn erst nach ITSG-Systemprüfung**; bis dahin Export an Steuerberater/Lohnbüro | Ohne Zertifikat dürfen keine Entgeltmeldungen gesendet werden (§ 22 DEÜV); Prüfung kostenfrei, aber lang (Pilotprüfung 9 Monate, Jahresprüfung) | Lohn selbst bauen ohne Zertifikat (unzulässig) | Vorschlag (O2) |
+| E-037 | **ZUGFeRD zuerst, XRechnung zusätzlich**, Prüfung mit KoSIT im CI | Kunden lesen ZUGFeRD als PDF; Behörden brauchen XRechnung | nur XRechnung (abgelehnt, Dominik) | **freigegeben** (E-009) |
+| E-038 | **Vollständiger Kontenrahmen SKR03/SKR04 mit Kostenstellen** | Lexware Office hat laut Hilfe-Center **keinen vollständigen Kontenrahmen und keine Kostenstellen** – echte Abgrenzung | schmaler Rahmen wie Lexware | Vorschlag |
+| E-039 | **KI-Aktionen im ganzen Programm** („Schreib das Angebot für Müller nach dem Aufmaß“): Vorschlag → Vorschau → Freigabe → Protokoll | HERO Command und plancraft KI sind eng; Kundario kann programmweit handeln | nur KI-Vorprüfung der Anfragen | Vorschlag |
+| E-040 | **Keine „GoBD-zertifiziert“-Behauptung**; stattdessen Verfahrensdokumentation und unveränderbares Protokoll | BMF erteilt keine Testate; „Zertifikate Dritter entfalten keine Bindungswirkung“ (Rz 179–181) | mit „GoBD-konform“ werben (zulässig, wenn belegt) | **freigegeben** (Folge aus S2) |
+| E-041 | **Datenübernahme als eigenes Modul** („Umzug in einem Tag“): Kunden, Artikel, offene Posten aus HERO/plancraft/Lexware | Keiner der drei bietet einen Import aus den anderen; Wechselangst ist der häufigste Einwand | nur CSV-Import | Vorschlag |
+| E-042 | **Preise bleiben unverändert** (Businessplan); der größere Umfang rechtfertigt keinen automatischen Aufschlag | Preishoheit liegt bei Dominik | Preis anheben | **offen** (O5) |
+
+---
+
+## Entscheidungen vom 30.11.2026 (Freigabe „bis 31.03.2027 bauen“)
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-043 | **Umfang wird gebaut, so weit es technisch geht**; Reihenfolge bleibt I → A → B → F → C → D → E → H → G. Was nicht fertig wird, bleibt als „geplant“ gekennzeichnet. | Dominiks Auftrag: „Mach alles, was technisch geht“ – ohne Zusage, die ich nicht halten kann | alles bis April versprechen (abgelehnt) | **freigegeben** |
+| E-044 | **Tests laufen bei jedem Push in GitHub Actions**: Postgres-Dienst + `supabase/tests/lauf.sh`, `node --check` für jede JavaScript-Datei, gitleaks über die Historie | Ohne CI bleibt „getestet“ eine Behauptung; ich kann auf dem Gerät nichts ausführen | Tests nur von Hand | **umgesetzt** |
+| E-045 | **Migrationen werden bei jedem Testlauf zweimal ausgeführt** | Beweist die geforderte Mehrfach-Ausführbarkeit bei jedem Push, nicht nur einmalig | nur einmal, hoffen | **umgesetzt** |
+| E-046 | **Supabase Storage wird im Test nachgebildet** (`storage.buckets`, `storage.objects`, `storage.foldername`) | `002_dateiablage.sql` war bisher nicht prüfbar; die Zugriffsregeln auf Dokumente sind sicherheitsrelevant | Migration 002 überspringen | **umgesetzt** |
+| E-047 | **gitleaks-Ausnahmen nur für den öffentlichen Publishable-Key und die Projektkennung** | Der Browser-Schlüssel ist bauartbedingt öffentlich; ohne Ausnahme meldet der Scanner bei jedem Lauf falschen Alarm | Scanner ohne Ausnahmen (dauerhaft rot) | **umgesetzt** |

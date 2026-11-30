@@ -1,0 +1,18 @@
+# gitleaks – Ausnahmen für Kundario.
+# Der Supabase-Publishable-Key ist absichtlich öffentlich (er steht im Browser-Code)
+# und die Projekt-Kennung ist keine Zugangsinformation. Alles andere gilt als Fehler.
+title = "Kundario"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Bekannt öffentliche Werte und erfundene Testdaten"
+paths = [
+  '''tools/testdaten/.*''',
+  '''supabase/tests/.*''',
+]
+regexes = [
+  '''sb_publishable_[A-Za-z0-9_-]+''',
+  '''yalcxqfsihyxftuiajwy''',
+]
