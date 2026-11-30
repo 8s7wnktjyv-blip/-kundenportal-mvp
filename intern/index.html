@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Intern – Plan und Entscheidungen | Kundario</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+
+  <!-- Gleiche Design-Wahl wie die App (hell/dunkel), kein Tracking. -->
+  <script>(function(){var t;try{t=localStorage.getItem("kundario-design")}catch(e){}document.documentElement.setAttribute("data-theme",t==="dunkel"?"dark":"light")})();</script>
+
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css?v=20261128-01">
+  <link rel="stylesheet" href="intern.css?v=20261128-01">
+</head>
+<body class="intern-body">
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="intern-kopf">
+    <div class="container intern-kopf-in">
+      <span class="intern-marke"><span class="logo-mark" data-l="k" aria-hidden="true"></span>Kundario</span>
+      <span class="intern-tag">Intern</span>
+      <span class="spacer"></span>
+      <a class="btn btn-outline" href="../app/">Zur App</a>
+      <button class="btn btn-outline" type="button" id="intern-druck">Drucken</button>
+    </div>
+  </header>
+
+  <main id="inhalt" class="container intern">
+    <p class="intern-hinweis"><b>Nur für Sie.</b> Diese Seite zeigt den Plan für Stufe 1 und die Entscheidungen dazu. Sie ist bei Google ausgeschlossen, auf der Website nicht verlinkt und nicht für Kunden gedacht.</p>
+
+    <nav class="intern-nav" aria-label="Dokumente">
+      <a href="#plan">Plan für Stufe 1</a>
+      <a href="#entscheidungen">Entscheidungen</a>
+    </nav>
+
+    <section id="plan" class="intern-abschnitt" aria-labelledby="plan-titel">
+      <div class="intern-abschnitt-kopf">
+        <h1 id="plan-titel">Plan für Stufe 1</h1>
+        <a class="intern-roh" href="../docs/PLAN-GESAMT.md" target="_blank" rel="noopener">Rohdatei</a>
+      </div>
+      <div class="md" id="md-plan"><p class="md-laedt">Wird geladen …</p></div>
+    </section>
+
+    <section id="entscheidungen" class="intern-abschnitt" aria-labelledby="ent-titel">
+      <div class="intern-abschnitt-kopf">
+        <h1 id="ent-titel">Entscheidungen</h1>
+        <a class="intern-roh" href="../docs/ENTSCHEIDUNGEN.md" target="_blank" rel="noopener">Rohdatei</a>
+      </div>
+      <div class="md" id="md-entscheidungen"><p class="md-laedt">Wird geladen …</p></div>
+    </section>
+
+    <p class="intern-fuss">Beide Texte liegen als Markdown in <code>docs/</code>. Änderungen dort erscheinen hier nach dem Neuladen. Zum Bearbeiten am iPhone: Datei in der Files-App bzw. auf GitHub öffnen.</p>
+  </main>
+
+  <script src="intern.js?v=20261128-01"></script>
+</body>
+</html>

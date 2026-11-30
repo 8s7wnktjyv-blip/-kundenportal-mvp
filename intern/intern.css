@@ -1,0 +1,79 @@
+/* =====================================================================
+   INTERN (intern/index.html): Lesbarkeit für Plan und Entscheidungen.
+   Nutzt Farben und Grundschrift aus css/style.css, aber kleinere
+   Überschriften als die Marketingseiten.
+   ===================================================================== */
+
+.intern-body { background: var(--soft); }
+
+.intern-kopf { position: sticky; top: 0; z-index: 20; background: var(--header-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.intern-kopf-in { display: flex; align-items: center; gap: 10px; min-height: 60px; }
+.intern-marke { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -.02em; }
+.intern-kopf .spacer { flex: 1; }
+.intern-kopf .btn { min-height: 40px; padding: 8px 14px; font-size: .88rem; }
+
+.intern-tag { padding: 3px 9px; border-radius: 999px; background: var(--signal); color: var(--on-signal); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
+.intern { max-width: 900px; padding-top: 22px; padding-bottom: 60px; }
+
+.intern-hinweis { padding: 14px 18px; border-radius: 16px; background: var(--signal-soft); color: var(--text); font-size: .93rem; line-height: 1.55; }
+
+.intern-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.intern-nav a { padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: .9rem; font-weight: 600; }
+.intern-nav a:hover { border-color: var(--signal); color: var(--signal-text); }
+
+.intern-abschnitt { margin: 34px 0 0; scroll-margin-top: 76px; }
+.intern-abschnitt-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+.intern-abschnitt-kopf h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.02em; }
+.intern-roh { font-size: .85rem; color: var(--signal-text); font-weight: 600; text-decoration: none; }
+.intern-roh:hover { text-decoration: underline; }
+
+.intern-fuss { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+.intern-fuss code { font-size: .85rem; }
+
+/* ---------- Die gelesenen Dokumente ---------- */
+.md { font-size: .98rem; line-height: 1.65; }
+.md h1, .md h2, .md h3, .md h4 { letter-spacing: -.02em; line-height: 1.25; }
+.md h1 { margin: 28px 0 8px; font-size: 1.45rem; }
+.md h2 { margin: 30px 0 8px; font-size: 1.22rem; }
+.md h3 { margin: 22px 0 6px; font-size: 1.06rem; }
+.md h4 { margin: 18px 0 4px; font-size: 1rem; }
+.md p { margin: 0 0 10px; }
+.md ul, .md ol { margin: 0 0 12px; padding-left: 22px; }
+.md li { margin: 0 0 6px; }
+.md li > b:first-child { color: var(--text); }
+.md hr { margin: 26px 0; border: 0; border-top: 1px solid var(--line); }
+.md a { color: var(--signal-text); }
+.md code { padding: 1px 5px; border-radius: 6px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); font-size: .88em; }
+.md blockquote { margin: 0 0 14px; padding: 10px 16px; border-left: 3px solid var(--signal); background: var(--surface); border-radius: 0 12px 12px 0; color: var(--muted); }
+
+.md-pre { margin: 0 0 10px; padding: 12px 14px; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); overflow-x: auto; font-size: .84rem; line-height: 1.5; }
+.md-pre code { padding: 0; background: none; box-shadow: none; white-space: pre; }
+.md-hinweis { margin: -4px 0 14px; color: var(--muted); font-size: .82rem; }
+
+.md-tabelle { margin: 0 0 16px; overflow-x: auto; border-radius: 14px; background: var(--surface); }
+.md-tabelle table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .88rem; }
+.md-tabelle th, .md-tabelle td { padding: 9px 11px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.md-tabelle thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.md-tabelle tr:last-child td { border-bottom: 0; }
+
+.md-laedt, .md-fehler { color: var(--muted); font-size: .92rem; }
+.md-fehler { padding: 14px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+
+@media (max-width: 559px) {
+  .intern-kopf .btn { min-height: 38px; padding: 7px 11px; font-size: .82rem; }
+  .intern-marke { font-size: .95rem; }
+  .intern { padding-top: 16px; }
+  .intern-abschnitt-kopf h1 { font-size: 1.35rem; }
+  .md { font-size: .95rem; }
+}
+
+@media print {
+  .intern-kopf, .intern-nav, .intern-roh, .skip-link { display: none !important; }
+  .intern-body { background: #fff; }
+  .intern { max-width: none; padding: 0; }
+  .md-tabelle { overflow: visible; background: none; }
+  .md-tabelle table { min-width: 0; }
+  .md h2, .md h3 { break-after: avoid; }
+  .md-tabelle tr, .md-pre { break-inside: avoid; }
+}
