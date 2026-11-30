@@ -192,6 +192,7 @@
       if (tabelle === "betriebe" || tabelle === "einladungen") return aktion === "lesen" || m.rolle === "gf";
       if (tabelle === "mitglieder") return aktion === "lesen" || m.rolle === "gf";
       if (tabelle === "kolonnen" || tabelle === "kolonnen_mitglieder") return aktion === "lesen" || m.rolle === "gf" || m.rolle === "buero";
+      if (tabelle === "mieter_meldungen") return aktion === "lesen" || (aktion === "aendern" && (m.rolle === "gf" || m.rolle === "buero"));
       if (aktion === "loeschen") return m.rolle === "gf" || m.rolle === "buero";
       return true;
     }
@@ -201,7 +202,7 @@
       angebote: { status: "entwurf", positionen: [], mwst: 19, netto: 0, brutto: 0, erinnert: 0, steuerfall: "normal", portal_aktiv: true }, auftraege: { status: "geplant", wert_netto: 0, kalk: {}, portal_aktiv: true },
       termine: { art: "ausfuehrung", mitarbeiter: [], kunde_sichtbar: true }, aufgaben: { erledigt: false }, berichte: { art: "regie", status: "entwurf", stunden: 0, arbeitsstunden: 0, anwesende: [], material: [], material_euro: 0, zusatzleistung: false, fotos: [] }, maengel: { status: "offen", fotos: [] }, kolonnen: { aktiv: true }, kolonnen_mitglieder: {}, 
       rechnungen: { status: "entwurf", art: "rechnung", positionen: [], mwst: 19, netto: 0, brutto: 0, mahnstufe: 0, steuerfall: "normal", lohn_netto: 0, portal_aktiv: true }, material: { status: "warenkorb", einheit: "Stk.", menge: 1 },
-      nachrichten: { status: "freigabe", kanal: "email" }, ablauf_laeufe: { status: "freigabe", versuche: 1, protokoll: [] }, dokumente: { kunde_sichtbar: false }, aufmasse: { daten: {} }, partner: { art: "vertrieb", aktiv: true }, partner_meldungen: { quelle: "meldung", status: "offen" }, vertraege: { tarif: "Grundpreis", einrichtung: 750, monatsbeitrag: 249, bezahlt: [] }, objekte: { einheiten: 1 }, anlagen: {}, fristen: { status: "offen", grundlage: "eigen" },
+      nachrichten: { status: "freigabe", kanal: "email" }, ablauf_laeufe: { status: "freigabe", versuche: 1, protokoll: [] }, dokumente: { kunde_sichtbar: false }, aufmasse: { daten: {} }, partner: { art: "vertrieb", aktiv: true }, partner_meldungen: { quelle: "meldung", status: "offen" }, vertraege: { tarif: "Grundpreis", einrichtung: 750, monatsbeitrag: 249, bezahlt: [] }, objekte: { einheiten: 1 }, anlagen: {}, fristen: { status: "offen", grundlage: "eigen" }, mieter_meldungen: { status: "neu" }, 
       artikel: { typ: "leistung", einheit: "Stk.", preis: 0, aktiv: true }, vorlagen: { positionen: [] }, zeiten: { art: "arbeit", pause_min: 0 }, wartungen: { intervall_monate: 12, aktiv: true }, protokolle: { werte: {} }, lager: { einheit: "Stk.", bestand: 0, ort: "Lager" }, ausgaben: { wiederholung: "einmalig" }, kontostaende: {}, belege: { status: "offen", netto: 0, ust: 0, brutto: 0, steuer13b: false }, kasse: { ust_satz: 0 }
     };
     function kasseNeu(r) {   // wie der Datenbank-Trigger: fortlaufend, nie negativ, Storno übernimmt Werte
@@ -281,6 +282,7 @@
         var r = Object.assign({ id: uuid(), created_at: new Date().toISOString() }, JSON.parse(JSON.stringify(STANDARD[tabelle] || {})), obj);
         if (MIT_TOKEN.indexOf(tabelle) > -1 && !r.portal_token) r.portal_token = token();
         if (tabelle === "einladungen" && !r.token) r.token = token();
+        if (tabelle === "objekte" && !r.mieter_melde_token) r.mieter_melde_token = token();
         if (!darf(tabelle, r, "neu")) throw Fehler("Keine Berechtigung.");
         if (tabelle === "kasse") kasseNeu(r);
         if (tabelle === "lager") lagerBestandBewegen(r, true);
@@ -309,6 +311,27 @@
           if (T("mitglieder").some(function (m) { return m.user_id === u.id; })) throw Fehler("Sie gehören bereits zu einem Betrieb");
           var b = Object.assign({ id: uuid(), name: a.p_name, gewerk: a.p_gewerk, inhaber: a.p_inhaber, email: u.email, anfrage_token: token(), created_at: new Date().toISOString() }, JSON.parse(JSON.stringify(STANDARD.betriebe)));
           T("betriebe").push(b); T("mitglieder").push({ betrieb_id: b.id, user_id: u.id, rolle: "gf", name: a.p_inhaber || u.email, email: u.email, aktiv: true, wochenstunden_soll: 40 }); speichere(); return b.id;
+        }
+        if (fn === "portal_mieter_objekt") {
+          var mo = T("objekte").filter(function (x) { return x.mieter_melde_token && x.mieter_melde_token === a.p_token && String(a.p_token || "").length >= 24; })[0];
+          if (!mo) return null;
+          var mb = T("betriebe").filter(function (x) { return x.id === mo.betrieb_id; })[0] || {};
+          return { objekt: { name: mo.name }, betrieb: { name: mb.name } };
+        }
+        if (fn === "portal_mieter_meldung_einreichen") {
+          var mt = String(a.p_token || ""), mobj = T("objekte").filter(function (x) { return x.mieter_melde_token === mt && mt.length >= 24; })[0];
+          if (!mobj) throw Fehler("Melde-Link ungültig");
+          var trim = function (v) { return String(v == null ? "" : v).trim(); }, titel = trim(a.p_titel), ort = trim(a.p_ort), beschreibung = trim(a.p_beschreibung);
+          if (titel.length < 3 || titel.length > 160 || ort.length > 120 || beschreibung.length < 3 || beschreibung.length > 3000) throw Fehler("Bitte Betreff und eine kurze Beschreibung angeben; die Angaben sind zu lang oder zu kurz.");
+          var grenze = Date.now() - 10 * 60 * 1000;
+          if (T("mieter_meldungen").filter(function (x) { return x.objekt_id === mobj.id && new Date(x.created_at).getTime() > grenze; }).length >= 10) throw Fehler("Für dieses Objekt sind gerade viele Meldungen eingegangen. Bitte später erneut versuchen oder die Hausverwaltung anrufen.");
+          var mm = { id: uuid(), created_at: new Date().toISOString(), betrieb_id: mobj.betrieb_id, objekt_id: mobj.id, titel: titel, ort: ort || null, beschreibung: beschreibung, status: "neu", bearbeitet_at: null };
+          T("mieter_meldungen").push(mm); speichere(); return mm.id;
+        }
+        if (fn === "mieter_melde_token_erneuern") {
+          var mo2 = T("objekte").filter(function (x) { return x.id === a.p_objekt; })[0], mit2 = mo2 && mitglied(mo2.betrieb_id);
+          if (!mo2 || !mit2 || ["gf", "buero"].indexOf(mit2.rolle) < 0) throw Fehler("Nur Geschäftsführung oder Büro dürfen den QR-Link erneuern");
+          mo2.mieter_melde_token = token(); speichere(); return mo2.mieter_melde_token;
         }
         if (fn === "portal_betrieb" || fn === "anfrage_einreichen") {   // wie in der Datenbank (Update 009)
           var bb = T("betriebe").filter(function (y) { return y.anfrage_token && y.anfrage_token === a.p_token && String(a.p_token).length >= 24 && y.gewerk !== "Hausverwaltung"; })[0];

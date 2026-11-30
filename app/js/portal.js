@@ -69,10 +69,27 @@
       catch (x) { btn.disabled = false; U.fehler(x); }
     };
   }
-  function fehlt() { el.innerHTML = '<section class="karte"><h1>Link ungültig</h1><p>Dieser Link ist nicht (mehr) gültig. Bitte wenden Sie sich an den Betrieb, der Ihnen den Link geschickt hat.</p></section>'; }
+  async function mieter() {
+    var d = await DB.rpc("portal_mieter_objekt", { p_token: token }); if (!d) return fehlt();
+    var b = d.betrieb || {}, o = d.objekt || {};
+    document.title = "Meldung an " + (b.name || "Hausverwaltung");
+    el.innerHTML = '<header class="p-kopf"><span class="p-betrieb">' + h(b.name) + " · " + h(o.name) + "</span><h1>Schaden oder Anliegen melden</h1><p>Beschreiben Sie kurz, was passiert ist und wo. Die Hausverwaltung erhält Ihre Meldung.</p></header>" +
+      '<section class="karte"><form id="mieter-meldung" novalidate>' + U.feld("titel", "Betreff", "", { pflicht: true, max: 160, hilfe: "Mindestens 3 Zeichen." }) + U.feld("ort", "Ort / Raum (freiwillig)", "", { max: 120, ph: "z. B. Treppenhaus, 2. Stock" }) +
+      U.feld("beschreibung", "Was ist passiert?", "", { typ: "textarea", zeilen: 6, max: 3000, pflicht: true }) + '<p class="still klein-text">Das Formular fragt keine Kontaktdaten ab. Bitte schreiben Sie keine Namen oder Kontaktdaten in die Beschreibung.</p><p class="meldung" id="mieter-fehler" role="alert" hidden></p><div class="knoepfe"><button class="btn btn-signal" type="submit">Meldung senden</button></div></form></section>' + fuss(b);
+    var f = document.getElementById("mieter-meldung");
+    f.onsubmit = async function (e) {
+      e.preventDefault(); if (!f.checkValidity()) return f.reportValidity();
+      var btn = f.querySelector('button[type="submit"]'), err = document.getElementById("mieter-fehler"); btn.disabled = true; err.hidden = true;
+      try {
+        await DB.rpc("portal_mieter_meldung_einreichen", { p_token: token, p_titel: f.elements.titel.value.trim(), p_ort: f.elements.ort.value.trim(), p_beschreibung: f.elements.beschreibung.value.trim() });
+        el.innerHTML = '<section class="karte ok-box"><h1>Danke, Ihre Meldung ist angekommen.</h1><p>Die Hausverwaltung kann sie jetzt bearbeiten.</p></section>' + fuss(b);
+      } catch (x) { err.textContent = x.message || "Die Meldung konnte nicht gesendet werden."; err.hidden = false; btn.disabled = false; }
+    };
+  }
+  function fehlt() { el.innerHTML = '<section class="karte"><h1>Link ungültig</h1><p>Dieser Link ist nicht (mehr) gültig. Bitte wenden Sie sich an die Hausverwaltung.</p></section>'; }
   async function los() {
     try { art = location.hash.replace(/^#/, "").split("=")[0]; token = (location.hash.split("=")[1] || "").split("&")[0]; if (!token || token.length < 24) return fehlt();
-      if (art === "angebot") await angebot(); else if (art === "auftrag") await auftrag(); else if (art === "rechnung") await rechnung(); else if (art === "anfrage") await anfrage(); else fehlt(); }
+      if (art === "angebot") await angebot(); else if (art === "auftrag") await auftrag(); else if (art === "rechnung") await rechnung(); else if (art === "anfrage") await anfrage(); else if (art === "mieter") await mieter(); else fehlt(); }
     catch (x) { el.innerHTML = '<section class="karte"><h1>Das hat nicht geklappt</h1><p>' + h(x.message) + "</p></section>"; }
   }
   window.addEventListener("hashchange", los); los();

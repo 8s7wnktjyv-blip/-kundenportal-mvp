@@ -348,7 +348,8 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - Supabase-Migration 020 und Update-Datei sind vorgesehen; die Bautagesbericht- und Mängelansichten prüfen das Schema vor dem Öffnen und zeigen einen Hinweis, bis das Update eingespielt ist. Der E2E-Test prüft auch den Fall eines fehlenden Updates.
 
 ### Offen / Risiko
-- CI für Punkt 6 steht aus; echte Supabase-Nutzung setzt Update 020 voraus.
+- Die CI für `074fdf9` hat Datenbank, JavaScript und Geheimnisprüfung bestanden; der Browser-Ende-zu-Ende-Schritt schlug fehl. Im verfügbaren Log ist die konkrete Assertion nicht sichtbar.
+- Echte Supabase-Nutzung setzt Update 020 voraus.
 - Das Wochenkonto ist eine Orientierung: Urlaub, Krankheit, Feiertage und Ausgleich oder Auszahlung werden nicht verrechnet. Die Abrechnungsregeln muss Dominik noch festlegen.
 - Ein echter Kameratest für Mängelfotos steht aus.
 
@@ -356,7 +357,7 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - In Supabase der Reihe nach ausführen: `supabase/Kundario_Update_019.sql` (falls noch nicht geschehen), danach `supabase/Kundario_Update_020.sql`.
 
 ### Testergebnis
-- CI für Punkt 6 läuft nach Push von `074fdf9`; noch kein Ergebnis.
+- `074fdf9`: 3 CI-Prüfungen bestanden; Browser-Ende-zu-Ende fehlgeschlagen. Der Fehler ist noch nicht eindeutig ermittelt.
 - Nächster Punkt: 7 – GAEB-Export.
 
 ---
@@ -369,12 +370,35 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - Der E2E-Test prüft Datei-XML, Preise, Summen, Ordnungszahlen und den Schutz vor still ausgelassenen Positionen.
 
 ### Offen / Risiko
-- CI für diesen Stand läuft; ein externer GAEB-Prüfer und der Import in ein Vergabeportal wurden nicht ausgeführt.
+- `4cb46ba` ist auf `app-entwicklung` gepusht; die drei schnellen CI-Prüfungen sind grün, der Browser-Ende-zu-Ende-Test läuft noch. Ein externer GAEB-Prüfer und der Import in ein Vergabeportal wurden nicht ausgeführt.
 - Ob und wie Zusatzpositionen außerhalb des importierten LV automatisch nummeriert werden sollen, ist in E-082 offen.
 
 ### Was Dominik tun muss
 - Keine Supabase-Datei für diesen Punkt.
 
 ### Testergebnis
-- CI läuft für den Stand mit Punkt 6/7; noch kein Ergebnis.
+- CI für `4cb46ba` läuft; Punkt 7 ist bis zum grünen Browser-Test noch nicht bestätigt.
 - Nächster Punkt: 8 – Mieter-Meldung per QR am Objekt.
+
+
+
+---
+
+## Arbeitspaket – Punkt 8: Mieter-Meldung per QR am Objekt (04.12.2026)
+
+### Umgesetzt, aber noch nicht als fertig bestätigt
+- Objektseiten zeigen einen individuellen QR-Code und öffentlichen Link. Geschäftsführung oder Büro können den Link erneuern; alte Ausdrucke werden danach ungültig.
+- Das anonyme Formular speichert Betreff, optionalen Ort und Beschreibung. Namen, Telefonnummern und IP-Adressen werden nicht abgefragt oder gespeichert.
+- Hausverwaltungen sehen eingegangene Meldungen im eigenen Menü und können ihren Status bearbeiten. Pro Objekt sind höchstens zehn Meldungen in zehn Minuten zulässig.
+- Supabase-Migration 021, passende Einfügedatei und synthetische Datenbank- und Browserprüfungen sind ergänzt. Bis das Update eingespielt ist, zeigt die App einen Hinweis statt zu scheitern.
+
+### Offen / Risiko
+- CI für Punkt 8 steht aus; der Code wurde in dieser Sitzung noch nicht durch CI bestätigt.
+- Aufbewahrungsdauer, Benachrichtigungen und freiwillige Kontaktdaten bleiben offen (E-083). Es gibt keinen Foto-Upload.
+
+### Was Dominik tun muss
+- In Supabase `supabase/Kundario_Update_021.sql` nach Update 020 ausführen. Wenn Update 019 noch nicht eingespielt ist, erst 019, dann 020, dann 021. Die Dateien werden nicht automatisch angewendet.
+
+### Testergebnis
+- Noch kein CI-Ergebnis für Punkt 8. Keine Supabase-Änderung wurde eingespielt.
+- Nächster Punkt: 9 – Baustellen-Chat.

@@ -103,7 +103,7 @@
       }).join("") + "</tbody></table></div>" : "<p>Noch keine Anlage. Erfassen Sie die Heizung, dann rechnet Kundario die Frist.</p>") +
       '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="anlageNeu" data-id="' + id + '">+ Anlage</button></div></section>' +
       '<section class="karte"><h2>Fristen</h2>' + (fr.length ? fristTabelle(fr, om, false) : "<p>Noch keine Fristen.</p>") +
-      '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="fristNeu" data-id="' + id + '">+ Eigene Frist</button></div><p class="still klein-text">Eigene Fristen (z. B. Wartung, Begehung) legen Sie mit eigenem Abstand an. Kundario behauptet dafür keine Rechtslage.</p></section>' + HINWEIS;
+      '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="fristNeu" data-id="' + id + '">+ Eigene Frist</button></div><p class="still klein-text">Eigene Fristen (z. B. Wartung, Begehung) legen Sie mit eigenem Abstand an. Kundario behauptet dafür keine Rechtslage.</p></section>' + HINWEIS + await mieterQrKarte(o);
   }
   async function objektDialog(o) {
     o = o || { einheiten: "" };
@@ -203,6 +203,58 @@
     var u = n.length ? await DB.datei.link(n[0].pfad) : (f.nachweis && await DB.datei.link(f.nachweis));
     if (!u) throw new Error("Nachweis nicht gefunden.");
     var w = window.open(); if (w) { w.opener = null; w.location = u; } else location.href = u;
+  };
+
+  /* ---------- Mieter-Meldung per QR ---------- */
+  function schemaFehlt(e) { return /schema cache|does not exist|not found|42703|42P01/i.test(String(e && e.message || e)); }
+  function meldungUpdateHinweis() { return '<section class="karte hinweis-box"><h2>Mieter-Meldung per QR</h2><p>Bitte zuerst Supabase-Update 021 einspielen. Bis dahin bleibt diese Funktion ausgeschaltet.</p><a href="../supabase/Kundario_Update_021.sql" target="_blank" rel="noopener">SQL-Update 021 öffnen</a></section>'; }
+  function qrSvg(link) {
+    if (!window.qrcode) return "";
+    for (var v = 1; v <= 10; v++) { try { var q = window.qrcode(v, "M"); q.addData(link, "Byte"); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true, alt: "QR-Code für Mieter-Meldung", title: "Mieter-Meldung" }); } catch (e) { /* nächste QR-Version */ } }
+    return "";
+  }
+  async function mieterQrKarte(o) {
+    try { await K.liste("objekte", { select: "id,mieter_melde_token", limit: 1 }); }
+    catch (e) { if (schemaFehlt(e)) return meldungUpdateHinweis(); throw e; }
+    var token = String(o.mieter_melde_token || ""); if (!token) return meldungUpdateHinweis();
+    var link = K.portalLink("mieter", token), svg = qrSvg(link);
+    return '<section class="karte"><h2>Mieter-Meldung per QR</h2><p>Der QR-Code öffnet ein Formular für dieses Objekt. Der Link ist öffentlich; wer ihn hat, kann eine Meldung senden.</p>' +
+      (svg ? '<div class="mieter-qr">' + svg + "</div>" : '<p class="still">QR-Code konnte nicht erzeugt werden. Nutzen Sie den Link.</p>') +
+      '<label class="fld"><span>Öffentlicher Melde-Link</span><input id="mieter-link" readonly value="' + h(link) + '"></label><div class="knoepfe links"><button class="btn btn-outline klein" data-a="mieterLinkKopieren">Link kopieren</button><button class="btn btn-outline klein" data-a="mieterTokenErneuern" data-id="' + h(o.id) + '">QR-Link erneuern</button></div><p class="still klein-text">Erneuern macht alle bisher gedruckten QR-Codes ungültig.</p></section>';
+  }
+  K.aktion.mieterLinkKopieren = async function () {
+    var feld = document.getElementById("mieter-link"); if (!feld) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(feld.value);
+      else { feld.focus(); feld.select(); if (!document.execCommand("copy")) throw new Error("Kopieren nicht verfügbar."); }
+      U.toast("Melde-Link kopiert.");
+    } catch (e) { window.prompt("Melde-Link kopieren:", feld.value); }
+  };
+  K.aktion.mieterTokenErneuern = async function (el) {
+    if (!(await U.bestaetigen("Neuen QR-Link erstellen? Der bisherige Link und alle damit gedruckten QR-Codes werden ungültig.", "QR-Link erneuern"))) return;
+    await DB.rpc("mieter_melde_token_erneuern", { p_objekt: el.dataset.id }); U.toast("QR-Link erneuert."); K.neuLaden();
+  };
+  var MELDUNGSSTATUS = { neu: ["Neu", "warn"], in_arbeit: ["In Arbeit", "info"], erledigt: ["Erledigt", "ok"] };
+  V.meldungen = async function (id) {
+    try { await K.liste("mieter_meldungen", { select: "id", limit: 1 }); }
+    catch (e) { if (schemaFehlt(e)) return K.kopf("Mieter-Meldungen") + meldungUpdateHinweis(); throw e; }
+    if (id) {
+      var m = await DB.eins("mieter_meldungen", id); if (!m) return K.leer("Meldung nicht gefunden.");
+      var o = await DB.eins("objekte", m.objekt_id);
+      return K.kopf(m.titel, [o && o.name, m.ort, U.datumZeit(m.created_at)].filter(Boolean).join(" · "), '<a class="btn btn-outline" href="#/meldungen">Zurück</a>') +
+        '<section class="karte"><p>' + h(m.beschreibung).replace(/\n/g, "<br>") + '</p><p>Status: ' + K.status(m.status, MELDUNGSSTATUS) + '</p><label class="fld"><span>Status ändern</span><select data-a-change="mieterMeldungStatus" data-id="' + h(m.id) + '">' + Object.keys(MELDUNGSSTATUS).map(function (s) { return '<option value="' + s + '"' + (s === m.status ? " selected" : "") + '>' + MELDUNGSSTATUS[s][0] + "</option>"; }).join("") + "</select></label><p class=\"still klein-text\">Es werden keine Mieternamen oder Kontaktdaten mit der Meldung gespeichert.</p></section>";
+    }
+    var l = await K.liste("mieter_meldungen", { sortiere: "created_at.desc", limit: 500 }), obj = {};
+    (await K.liste("objekte", { select: "id,name" })).forEach(function (x) { obj[x.id] = x.name; });
+    return K.kopf("Mieter-Meldungen", "Meldungen aus den öffentlichen QR-Formularen.") +
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Eingegangen</th><th>Objekt</th><th>Meldung</th><th>Status</th><th></th></tr></thead><tbody>' + l.map(function (m) {
+        return '<tr><td>' + U.datumZeit(m.created_at) + '</td><td>' + h(obj[m.objekt_id] || "Objekt") + '</td><td><a href="#/meldungen/' + h(m.id) + '"><b>' + h(m.titel) + '</b></a>' + (m.ort ? '<br><small>' + h(m.ort) + '</small>' : "") + '</td><td>' + K.status(m.status, MELDUNGSSTATUS) + '</td><td><a class="btn btn-outline klein" href="#/meldungen/' + h(m.id) + '">Öffnen</a></td></tr>';
+      }).join("") + "</tbody></table></div>" : K.leer("Noch keine Mieter-Meldungen."));
+  };
+  K.aktion.mieterMeldungStatus = async function (el) {
+    if (!Object.prototype.hasOwnProperty.call(MELDUNGSSTATUS, el.value)) throw new Error("Unbekannter Meldungsstatus.");
+    await DB.aendern("mieter_meldungen", el.dataset.id, { status: el.value, bearbeitet_at: el.value === "neu" ? null : new Date().toISOString() });
+    U.toast("Meldungsstatus gespeichert."); K.neuLaden();
   };
 })();
 

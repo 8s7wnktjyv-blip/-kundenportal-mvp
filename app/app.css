@@ -447,3 +447,9 @@ tr.nk-drueber td:nth-child(4) { color: var(--rot); font-weight: 700; }
 .bautag-team { margin: 12px 0; }
 .maengel-foto { display: block; max-width: 100%; max-height: 50vh; object-fit: contain; border-radius: 8px; }
 
+
+
+
+/* Mieter-Meldung per QR */
+.mieter-qr { display: grid; place-items: center; width: min(240px, 100%); padding: 12px; margin: 12px 0; background: #fff; border-radius: 12px; }
+.mieter-qr svg { display: block; width: 100%; height: auto; }

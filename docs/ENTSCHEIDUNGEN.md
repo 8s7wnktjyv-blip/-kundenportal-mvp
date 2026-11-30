@@ -161,3 +161,11 @@ Die Vorschau zeigt den Unterschied je Anbieter. Teilbezahlte Rechnungen werden a
 | Nr. | Entscheidung | Warum | Alternativen | Status |
 |---|---|---|---|---|
 | E-082 | Ein GAEB-Angebot darf nicht exportiert werden, wenn eine Position keine Ordnungszahl aus dem importierten LV hat. | Ein stilles Weglassen könnte dazu führen, dass das abgegebene Angebot unvollständig ist. | Zusatzpositionen automatisch als neue OZ anlegen oder manuell nummerierbar machen | **teilweise umgesetzt**; Regeln für Zusatzpositionen außerhalb des LV offen |
+
+
+
+## Entscheidungen aus Punkt 8 (04.12.2026)
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-083 | Das QR-Formular speichert nur Betreff, optionalen Ort, Beschreibung, Status und Zeitstempel. Es fragt keine Mieternamen oder Kontaktdaten ab und speichert keine IP-Adresse. | Datenminimierung; für die Hausverwaltung ist die geschilderte Meldung zunächst ausreichend. | Kontaktdaten und Rückfragen direkt im Formular; IP-basierte Sperre | **teilweise umgesetzt**; Aufbewahrungsdauer, Benachrichtigungen und freiwillige Kontaktdaten bleiben offen |
