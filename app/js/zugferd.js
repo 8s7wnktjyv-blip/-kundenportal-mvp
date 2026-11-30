@@ -1,6 +1,7 @@
 /* Kundario – Factur-X / ZUGFeRD EN 16931, PDF/A-3b lokal im Browser */
 (function () {
   "use strict";
+  var DB = window.KDB;
   var NS = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&apos;" }[c]; }); };
   var cents = function (n) { return (Math.round((+n || 0) * 100) / 100).toFixed(2); };
