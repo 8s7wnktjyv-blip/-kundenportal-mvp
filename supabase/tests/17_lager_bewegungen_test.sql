@@ -89,11 +89,11 @@ select pg_temp.pruef(
   'Bestand entspricht der Summe der Bewegungen');
 
 -- ---------- 8. Aufräumen ----------
-select pg_temp.als('11111111-1111-1111-1111-111111111111');
-delete from lager_bewegungen where lager_id = current_setting('test.l')::uuid;
-delete from lager where id = current_setting('test.l')::uuid;
-delete from auftraege where nr = 'AU-2026-8001';
+-- Bewegungen sind für Nutzer unveränderlich; aufgeräumt wird als Dienst.
 reset role;
+delete from public.lager_bewegungen where lager_id = current_setting('test.l')::uuid;
+delete from public.lager where id = current_setting('test.l')::uuid;
+delete from public.auftraege where nr = 'AU-2026-8001';
 delete from public.lager where id = current_setting('test.fl')::uuid;
 
 reset role;
