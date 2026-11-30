@@ -1,0 +1,7 @@
+# Geheimnisse und lokale Dateien gehören nie ins Repository.
+.env
+.env.*
+!.env.example
+*.local
+node_modules/
+.DS_Store
