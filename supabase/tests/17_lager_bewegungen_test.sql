@@ -58,10 +58,13 @@ end $$;
 select pg_temp.pruef((select count(*) from lager_bewegungen) = 0, 'Fremder Betrieb sieht keine Bewegungen');
 
 select pg_temp.als('11111111-1111-1111-1111-111111111111');
-insert into lager(betrieb_id, text, bestand) values (current_setting('test.b')::uuid, 'Fremder Artikel Prüfung', 5);
-do $$ declare ok boolean := false; f uuid; begin
-  select id into f from public.lager where text = 'Fremder Artikel Prüfung';
-  begin perform public.lager_buchen(current_setting('test.l')::uuid, 'abgang', 1, 'fremder Auftrag', f); exception when others then ok := true; end;
+-- Fremdauftrag von Betrieb B: nur als Dienst anlegen (RLS würde es sonst zu Recht verbieten)
+reset role;
+insert into public.lager(betrieb_id, text, bestand) values (current_setting('test.b')::uuid, 'Fremder Artikel Prüfung', 5);
+select set_config('test.fl', (select id::text from public.lager where text = 'Fremder Artikel Prüfung'), false);
+select pg_temp.als('11111111-1111-1111-1111-111111111111');
+do $$ declare ok boolean := false; begin
+  begin perform public.lager_buchen(current_setting('test.l')::uuid, 'abgang', 1, 'fremder Auftrag', current_setting('test.fl')::uuid); exception when others then ok := true; end;
   perform pg_temp.pruef(ok, 'Auftrag eines anderen Betriebs wird abgelehnt');
 end $$;
 
@@ -89,8 +92,8 @@ select pg_temp.als('11111111-1111-1111-1111-111111111111');
 delete from lager_bewegungen where lager_id = current_setting('test.l')::uuid;
 delete from lager where id = current_setting('test.l')::uuid;
 delete from auftraege where nr = 'AU-2026-8001';
-select pg_temp.als('33333333-3333-3333-3333-333333333333');
-delete from lager where text = 'Fremder Artikel Prüfung';
+reset role;
+delete from public.lager where id = current_setting('test.fl')::uuid;
 
 reset role;
 select 'LAGER BESTANDEN' as ergebnis;

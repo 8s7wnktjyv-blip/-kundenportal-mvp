@@ -467,6 +467,27 @@
                 einheiten: o.einheiten || null, fachbetrieb: x.fachbetrieb || null, ueberfaellig: x.faellig < heute() };
             });
         }
+        if (fn === "lager_buchen") {               // wie Migration 017, nur im Browser
+          var lx = T("lager").filter(function (x) { return x.id === a.p_lager; })[0];
+          if (!lx) throw Fehler("Lagerartikel nicht gefunden");
+          if (!mitglied(lx.betrieb_id)) throw Fehler("Kein Zugriff auf diesen Lagerartikel");
+          if (["zugang", "abgang", "korrektur"].indexOf(a.p_art) < 0) throw Fehler("Unbekannte Bewegungsart");
+          var mw = +a.p_menge;
+          if (!mw) throw Fehler("Bitte eine Menge angeben");
+          if (mw < 0) throw Fehler("Die Menge muss positiv sein – die Art bestimmt die Richtung");
+          if (a.p_art === "abgang" && a.p_auftrag) {
+            var au0 = T("auftraege").filter(function (x) { return x.id === a.p_auftrag && x.betrieb_id === lx.betrieb_id; })[0];
+            if (!au0) throw Fehler("Der Auftrag gehört nicht zu diesem Betrieb");
+          }
+          var alt = T("lager_bewegungen").filter(function (x) { return x.lager_id === lx.id; })
+            .reduce(function (s, x) { return s + (x.art === "abgang" ? -x.menge : +x.menge); }, 0);
+          var neu0 = alt + (a.p_art === "abgang" ? -mw : mw);
+          if (neu0 < 0) throw Fehler("Der Bestand darf nicht negativ werden (" + String(alt).replace(".", ",") + " " + (lx.einheit || "") + " vorhanden).");
+          T("lager_bewegungen").push({ id: uuid(), created_at: new Date().toISOString(), betrieb_id: lx.betrieb_id, lager_id: lx.id,
+            art: a.p_art, menge: mw, grund: String(a.p_grund || "").trim() || null,
+            auftrag_id: a.p_auftrag || null, beleg: a.p_beleg || null, erstellt_von: ich() && ich().id });
+          lx.bestand = neu0; speichere(); return { lager: lx.id, bestand: neu0 };
+        }
         throw Fehler("Unbekannte Funktion " + fn);
       },
       datei: {

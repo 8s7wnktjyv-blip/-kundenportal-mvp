@@ -40,8 +40,9 @@
     var r = await U.dialog((ab ? "Entnahme: " : "Zugang: ") + x.text, U.feld("menge", "Menge (" + x.einheit + ")", "1", { typ: "number", pflicht: true }) +
       (ab && au.length ? U.feld("auftrag_id", "Für Auftrag (optional)", "", { optionen: [["", "–"]].concat(au.map(function (a) { return [a.id, a.nr + " · " + a.titel]; })), hilfe: "Wird dann als Material am Auftrag erfasst und fließt in die Rentabilität." }) : ""));
     if (!r) return; var m = U.zahl(r.daten.menge); if (!(m > 0)) throw new Error("Bitte eine Menge eingeben.");
-    var neu = rund(+x.bestand + (ab ? -m : m)); if (neu < 0) throw new Error("So viel ist nicht da (Bestand " + U.zahlText(x.bestand) + ").");
-    await DB.aendern("lager", x.id, { bestand: neu });
+    // Die Datenbank bucht die Bewegung und rechnet den Bestand (Migration 017).
+    var z = await DB.rpc("lager_buchen", { p_lager: x.id, p_art: ab ? "abgang" : "zugang", p_menge: m, p_grund: ab ? "Entnahme" : "Wareneingang", p_auftrag: ab && r.daten.auftrag_id ? r.daten.auftrag_id : null });
+    var neu = +z.bestand;
     if (ab && r.daten.auftrag_id) { await K.neu("material", { artikel: x.text, menge: m, einheit: x.einheit, auftrag_id: r.daten.auftrag_id, preis: x.preis, lieferant: x.lieferant, status: "geliefert", lager_id: x.id }); await K.verlauf("auftrag", r.daten.auftrag_id, "Aus dem Lager: " + U.zahlText(m) + " " + x.einheit + " " + x.text); }
     U.toast("Bestand jetzt " + U.zahlText(neu) + " " + x.einheit + "."); K.neuLaden();
   };
@@ -77,7 +78,7 @@
     var l = await K.liste("lager"), x = m.lager_id ? l.filter(function (y) { return y.id === m.lager_id; })[0] : l.filter(function (y) { return y.text.toLowerCase() === String(m.artikel).toLowerCase(); })[0];
     var ok = await U.bestaetigen("Geliefert. " + U.zahlText(m.menge) + " " + m.einheit + " " + m.artikel + (x ? " im Lager „" + x.ort + "“ zubuchen?" : " als neuen Lagerartikel anlegen?"), "Ins Lager");
     await DB.aendern("material", m.id, { status: "geliefert" });
-    if (ok) { if (x) await DB.aendern("lager", x.id, { bestand: rund(+x.bestand + +m.menge) }); else await K.neu("lager", { text: m.artikel, einheit: m.einheit, bestand: m.menge, lieferant: m.lieferant, preis: m.preis }); U.toast("Im Lager gebucht."); }
+    if (ok) { if (x) await DB.rpc("lager_buchen", { p_lager: x.id, p_art: "zugang", p_menge: +m.menge, p_grund: "Wareneingang " + (m.lieferant || "") }); else await K.neu("lager", { text: m.artikel, einheit: m.einheit, bestand: m.menge, lieferant: m.lieferant, preis: m.preis }); U.toast("Im Lager gebucht."); }
     K.neuLaden();
   };
 
