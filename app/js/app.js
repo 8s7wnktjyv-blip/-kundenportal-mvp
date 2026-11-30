@@ -3,6 +3,8 @@
   "use strict";
   var DB = window.KDB, h = U.h;
   var K = window.K = { views: {}, ctx: { user: null, betrieb: null, ich: null, team: [] } };
+  /* E-Mail-Adresse, für die eine Bestätigungs-Mail unterwegs ist (für „erneut senden“) */
+  var warten = "";
   var $ = function (s) { return document.querySelector(s); };
 
   var NAV = [
@@ -64,11 +66,18 @@
     var test = DB.modus === "lokal" ? '<p class="hinweis">Testmodus: ohne Server, alle Daten bleiben nur in diesem Browser.</p>' : "";
     var f = {
       anmelden: '<h1>Anmelden</h1>' + U.feld("email", "E-Mail", "", { typ: "email", pflicht: true, attr: ' autocomplete="email"' }) + U.feld("pw", "Passwort", "", { typ: "password", pflicht: true, attr: ' autocomplete="current-password"' }) +
-        '<button class="btn btn-signal breit" type="submit">Anmelden</button><p class="auth-links"><a href="#registrieren">Neu hier? Konto anlegen</a><a href="#vergessen">Passwort vergessen?</a></p>',
+        '<button class="btn btn-signal breit" type="submit">Anmelden</button><p class="auth-links"><a href="#registrieren">Neu hier? Konto anlegen</a><a href="#vergessen">Passwort vergessen?</a></p>' +
+        '<p class="hinweis">Noch keine Bestätigungs-Mail bekommen? <a href="#bestaetigen">E-Mail erneut senden</a>. Ohne Server ausprobieren: <a href="?testmodus">Testmodus</a> – dort klappt die Anmeldung sofort, ohne E-Mail.</p>',
       registrieren: '<h1>Konto anlegen</h1>' + U.feld("name", "Ihr Name", "", { pflicht: true, attr: ' autocomplete="name"' }) + U.feld("email", "E-Mail", "", { typ: "email", pflicht: true, attr: ' autocomplete="email"' }) + U.feld("pw", "Passwort (mind. 8 Zeichen)", "", { typ: "password", pflicht: true, attr: ' minlength="8" autocomplete="new-password"' }) +
         U.feld("agb", "Ich akzeptiere die Nutzungsbedingungen und habe die Datenschutzerklärung gelesen.", false, { typ: "checkbox", attr: " required" }) +
         '<button class="btn btn-signal breit" type="submit">Konto anlegen</button><p class="auth-links"><a href="#anmelden">Schon ein Konto? Anmelden</a><a href="../nutzungsbedingungen.html" target="_blank">Nutzungsbedingungen</a><a href="../datenschutz.html" target="_blank">Datenschutz</a></p>',
       vergessen: '<h1>Passwort vergessen</h1><p>Sie bekommen eine E-Mail mit einem Link zum Zurücksetzen.</p>' + U.feld("email", "E-Mail", "", { typ: "email", pflicht: true }) + '<button class="btn btn-signal breit" type="submit">Link senden</button><p class="auth-links"><a href="#anmelden">Zurück zur Anmeldung</a></p>',
+      bestaetigen: '<h1>E-Mail bestätigen</h1>' +
+        '<p>Wir haben eine E-Mail an <b>' + h(warten || "Ihre Adresse") + '</b> geschickt. Bitte den Link darin antippen – danach klappt die Anmeldung.</p>' +
+        U.feld("email", "E-Mail-Adresse des Kontos", warten, { typ: "email", pflicht: true, attr: ' autocomplete="email"' }) +
+        '<button class="btn btn-signal breit" type="submit">E-Mail erneut senden</button>' +
+        '<p class="hinweis">Kommt keine E-Mail? Fast immer liegt es an einem dieser drei Punkte: <b>Ohne eigenen E-Mail-Anbieter verschickt Supabase nur zwei Mails pro Stunde.</b> Die Mail liegt im Spam-Ordner. Oder in Supabase fehlt unter <b>Authentication → URL Configuration</b> die Adresse dieser Seite – dann führt der Link ins Leere.</p>' +
+        '<p class="auth-links"><a href="#anmelden">Zur Anmeldung</a><a href="?testmodus">Ohne E-Mail: Testmodus</a></p>',
       "passwort-neu": '<h1>Neues Passwort</h1>' + U.feld("pw", "Neues Passwort (mind. 8 Zeichen)", "", { typ: "password", pflicht: true, attr: ' minlength="8" autocomplete="new-password"' }) + '<button class="btn btn-signal breit" type="submit">Speichern</button>',
       betrieb: '<h1>Ihr Betrieb</h1><p>Noch ein Schritt: Legen Sie Ihren Betrieb an. Wenn Sie zu einem bestehenden Betrieb gehören, nutzen Sie den Einladungslink Ihres Chefs.</p>' +
         U.feld("name", "Name des Betriebs", "", { pflicht: true }) + U.feld("gewerk", "Gewerk", "", { optionen: [["", "bitte wählen"], "Maler und Lackierer", "SHK", "Elektro", "Dachdecker", "Fenster- und Türenbau", "Tischler und Schreiner", "Metallbau", "Trockenbau", "Zimmerer", "Maurer und Betonbau", "Fliesenleger", "Bodenleger", "Gerüstbau", "Bauunternehmen", "Garten- und Landschaftsbau", "Gebäudereinigung", "Hausmeisterdienst", "Kälte- und Lüftungstechnik", "Solar und Photovoltaik", "Sonstiges Handwerk"], pflicht: true }) +
@@ -83,8 +92,20 @@
     var art = f.getAttribute("data-auth"), v = function (n) { return f.elements[n] ? f.elements[n].value.trim() : ""; }, btn = f.querySelector("button[type=submit]");
     btn.disabled = true;
     try {
-      if (art === "anmelden") { await DB.auth.anmelden(v("email"), f.elements.pw.value); location.hash = ""; await start(); }
-      else if (art === "registrieren") { var r = await DB.auth.registrieren(v("email"), f.elements.pw.value, v("name")); if (r.bestaetigen) authSeite("anmelden", "Fast geschafft: Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie Ihre Adresse über den Link und melden Sie sich dann an."); else await start(); }
+      if (art === "anmelden") {
+        try { await DB.auth.anmelden(v("email"), f.elements.pw.value); location.hash = ""; await start(); }
+        catch (x) {
+          if (x && (x.code === "email_not_confirmed" || /not confirmed/i.test(x.message || ""))) {
+            warten = v("email");
+            authSeite("bestaetigen", "Die Adresse ist noch nicht bestätigt. Wir haben gerade eine neue E-Mail angefordert – bitte prüfen Sie auch den Spam-Ordner.");
+            await DB.auth.bestaetigungSenden(warten).catch(function () { /* Meldung steht schon oben */ });
+            return;
+          }
+          throw x;
+        }
+      }
+      else if (art === "registrieren") { var r = await DB.auth.registrieren(v("email"), f.elements.pw.value, v("name")); if (r.bestaetigen) { warten = v("email"); authSeite("bestaetigen"); } else await start(); }
+      else if (art === "bestaetigen") { warten = v("email") || warten; if (!warten) throw new Error("Bitte die E-Mail-Adresse des Kontos eingeben."); await DB.auth.bestaetigungSenden(warten); authSeite("bestaetigen", "Neue E-Mail angefordert. Bitte auch den Spam-Ordner prüfen."); }
       else if (art === "vergessen") { await DB.auth.passwortVergessen(v("email")); authSeite("anmelden", "Wenn die Adresse bei uns registriert ist, kommt gleich eine E-Mail mit einem Link."); }
       else if (art === "passwort-neu") { await DB.auth.passwortSetzen(f.elements.pw.value); location.hash = ""; U.toast("Passwort gespeichert."); await start(); }
       else if (art === "betrieb") { await DB.rpc("betrieb_anlegen", { p_name: v("name"), p_gewerk: v("gewerk"), p_inhaber: v("inhaber") }); U.toast("Betrieb angelegt. Willkommen!"); await start(); }
@@ -119,7 +140,7 @@
       rahmen(); zeigen();
     } catch (x) {
       if (x && x.code === "abgemeldet") return authSeite("anmelden", x.message);
-      $("#app").innerHTML = '<main class="auth"><div class="auth-karte"><h1>Verbindung fehlgeschlagen</h1><p>' + h(x.message) + '</p><p>Ist die Datenbank eingerichtet (supabase/migrations)? Ist das Internet erreichbar?</p><button class="btn btn-signal" onclick="location.reload()">Erneut versuchen</button></div></main>';
+      $("#app").innerHTML = '<main class="auth"><div class="auth-karte"><h1>Verbindung fehlgeschlagen</h1><p>' + h(x.message) + '</p><p>Ist die Datenbank eingerichtet (supabase/migrations)? Ist das Internet erreichbar?</p><p><button class="btn btn-signal" onclick="location.reload()">Erneut versuchen</button></p><p class="auth-links"><a href="?testmodus">Ohne Server: Testmodus öffnen</a></p></div></main>';
     }
   }
 

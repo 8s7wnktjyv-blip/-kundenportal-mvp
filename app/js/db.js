@@ -110,6 +110,11 @@
         passwortVergessen: async function (email) {
           await antwort(await fetch(url + "/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ email: email }) }));
         },
+        /* Bestätigungs-E-Mail erneut anfordern (z. B. wenn keine ankam oder der Link abgelaufen ist) */
+        bestaetigungSenden: async function (email) {
+          if (!/@/.test(String(email || ""))) throw Fehler("Bitte die E-Mail-Adresse eingeben, mit der das Konto angelegt wurde.", "email");
+          await antwort(await fetch(url + "/auth/v1/resend?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ type: "signup", email: email }) }));
+        },
         passwortSetzen: async function (pw) { await frisch(); await antwort(await fetch(url + "/auth/v1/user", { method: "PUT", headers: kopf(true), body: JSON.stringify({ password: pw }) })); },
         beiAenderung: function (f) { horcher.push(f); }
       },
@@ -345,13 +350,19 @@
   function uebersetze(m) {
     var T = {
       "Invalid login credentials": "E-Mail oder Passwort ist falsch.",
-      "Email not confirmed": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse (Link in der E-Mail).",
-      "User already registered": "Diese E-Mail ist schon registriert. Bitte melden Sie sich an.",
+      "Email not confirmed": "Die E-Mail-Adresse ist noch nicht bestätigt. Wir haben Ihnen gerade eine neue E-Mail geschickt.",
+      "User already registered": "Diese E-Mail ist schon registriert. Bitte melden Sie sich an – oder fordern Sie die Bestätigungs-Mail neu an.",
       "Password should be at least 6 characters.": "Das Passwort muss mindestens 8 Zeichen haben.",
-      "Failed to fetch": "Keine Verbindung zum Server. Bitte Internet prüfen."
+      "Failed to fetch": "Keine Verbindung zum Server. Bitte Internet prüfen.",
+      "Email rate limit exceeded": "Es wurden zu viele E-Mails angefordert. Ohne eigenen E-Mail-Anbieter erlaubt Supabase nur 2 pro Stunde. Bitte warten – oder den Testmodus nutzen.",
+      "Signups not allowed for this instance": "Neue Konten sind in diesem Projekt abgeschaltet. In Supabase unter Authentication → Sign In / Providers → Email prüfen.",
+      "Email address not authorized": "Diese E-Mail-Adresse ist für den Versand nicht zugelassen. In Supabase den E-Mail-Anbieter (SMTP) prüfen.",
+      "Token has expired or is invalid": "Der Link ist abgelaufen. Bitte fordern Sie eine neue E-Mail an.",
+      "New password should be different from the old password.": "Das neue Passwort muss sich vom alten unterscheiden."
     };
     if (T[m]) return T[m];
-    if (/rate limit/i.test(m)) return "Zu viele Versuche. Bitte warten Sie ein paar Minuten.";
+    if (/rate limit/i.test(m)) return "Zu viele Versuche in kurzer Zeit. Bitte warten Sie ein paar Minuten.";
+    if (/over_email_send_rate_limit|email.*rate limit/i.test(String(m))) return "Es wurden zu viele E-Mails angefordert (Supabase: 2 pro Stunde ohne eigenen Anbieter). Bitte warten – oder den Testmodus nutzen.";
     if (/JWT expired/i.test(m)) return "Bitte melden Sie sich erneut an.";
     if (/violates row-level security|permission denied/i.test(m)) return "Dafür fehlt Ihnen die Berechtigung.";
     if (/duplicate key/i.test(m)) return "Dieser Eintrag existiert schon.";

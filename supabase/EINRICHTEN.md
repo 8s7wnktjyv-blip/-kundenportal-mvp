@@ -35,3 +35,40 @@ Diese Punkte brauchen ein Konto oder einen Vertrag. Kundario hat dafür noch nic
 - **KI-Antworten im Assistenten:** vorbereitet in `supabase/functions/ki-assistent`. Braucht ein Konto bei einem KI-Anbieter mit Auftragsverarbeitungsvertrag. Secrets `KI_SCHLUESSEL` (optional `KI_MODELL`), Funktion bereitstellen, in `config.js` `kiAssistent: true`. Es wird nur die Frage gesendet, keine Kundendaten.
 - **Bank, Großhändler, Google/Outlook-Kalender, DATEV Unternehmen online:** brauchen jeweils einen Vertrag oder Zugang beim Anbieter. Bis dahin: Kontoauszug als CSV einlesen, Bestellung per E-Mail oder Datei, Termine als Kalenderdatei, Export als Datei.
 - **Supabase Pro:** Für den Echtbetrieb mit zahlenden Kunden (tägliche Sicherungen, kein Pausieren bei Inaktivität). Kostenpflichtig, Preis bitte auf supabase.com/pricing prüfen.
+
+
+---
+
+## Keine Bestätigungs-Mail / „ich kann mich nicht anmelden“
+
+Die Anmeldung braucht eine Bestätigung per E-Mail. Ohne eigenen E-Mail-Anbieter ist der eingebaute Versand von Supabase **stark begrenzt (2 E-Mails pro Stunde)** – und Mails landen oft im Spam. Prüfen in dieser Reihenfolge:
+
+1. **Spam-Ordner** und „Alle Mails" prüfen.
+2. **Zwei Mails pro Stunde:** Mehr geht ohne eigenen Anbieter nicht. In der App auf **„E-Mail erneut senden"** tippen (Anmeldeseite → *E-Mail erneut senden*), dann warten.
+3. **URL Configuration:** Authentication → URL Configuration
+   - Site URL: `https://8s7wnktjyv-blip.github.io/-kundenportal-mvp/app/`
+   - Redirect URLs: `https://8s7wnktjyv-blip.github.io/-kundenportal-mvp/app/**`
+   Fehlt das, führt der Link in der E-Mail ins Leere.
+4. **Für Tests ohne E-Mail:** Authentication → Sign In / Providers → Email → **„Confirm email" ausschalten**. Dann klappt die Anmeldung sofort nach dem Anlegen. **Für echte Kunden muss es wieder eingeschaltet sein** – dann mit eigenem SMTP (Schritt 4 oben).
+5. **Ohne Server testen:** `…/app/?testmodus` – die App läuft dann nur in diesem Browser, ohne Konto und ohne E-Mail. Gut zum Ausprobieren, nicht für echte Daten.
+6. **Kommt „Neue Konten sind abgeschaltet":** Authentication → Sign In / Providers → Email → „Allow new users to sign up" einschalten.
+7. **Nach der Anmeldung „Betrieb anlegen" schlägt fehl:** Die Tabellen fehlen. Dann die SQL-Dateien aus `supabase/` einspielen (Schritt 1 oben).
+
+
+## Bestehenden Benutzer bestätigen (wenn die Mail nicht ankam)
+
+Das Konto ist dann schon angelegt, aber „unbestätigt" – Supabase lässt es nicht hinein.
+
+1. Supabase → **Authentication → Users**.
+2. In die Suche die E-Mail-Adresse eingeben.
+3. Rechts in der Zeile auf das Menü **⋮** tippen → **„Confirm email"** (je nach Ansicht „Confirm user").
+4. Danach in der App mit E-Mail und Passwort anmelden.
+
+**Wenn das Passwort nicht mehr bekannt ist** („Passwort vergessen" braucht E-Mail):
+
+1. **Authentication → Sign In / Providers → Email → „Confirm email" ausschalten** (nur für Tests).
+2. **Authentication → Users** → beim Benutzer **⋮ → „Delete user"**.
+3. In der App **„Konto anlegen"** mit derselben Adresse und neuem Passwort – jetzt ohne Bestätigung.
+4. Vor echten Kunden „Confirm email" wieder einschalten und einen eigenen Mail-Anbieter (SMTP) hinterlegen, sonst kommen wieder keine Mails an (2 pro Stunde).
+
+**Ohne Konto und ohne Server testen:** `…/app/?testmodus` – alles nur in diesem Browser.
