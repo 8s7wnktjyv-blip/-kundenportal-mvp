@@ -3,3 +3,10 @@
 # ":project" setzt Cloudflare automatisch ein – hier nichts ändern.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
+
+# Interne Seiten: Plan und Entscheidungen (nicht für Kunden, nicht für Google)
+/intern/*
+  X-Robots-Tag: noindex, nofollow
+
+/docs/*
+  X-Robots-Tag: noindex, nofollow

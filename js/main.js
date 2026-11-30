@@ -34,21 +34,54 @@
     if (key === "email" && site.email) el.setAttribute("href", "mailto:" + site.email);
   });
 
-  /* 2. Handy-Menü ------------------------------------------------------ */
+  /* 1b. Aktuelle Seite im Menü markieren --------------------------------
+     So sieht jeder sofort, wo er ist – auf jeder Seite, ohne HTML-Pflege. */
+  (function () {
+    var datei = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    document.querySelectorAll("#main-nav a[href]").forEach(function (a) {
+      var ziel = (a.getAttribute("href") || "").split("#")[0].toLowerCase();
+      if (!ziel || /^(https?:|mailto:|tel:)/.test(ziel)) return;
+      if (ziel === datei) {
+        a.setAttribute("aria-current", "page");
+        var d = a.closest("details");
+        var s = d && d.querySelector("summary");
+        if (s) s.classList.add("current");
+      }
+    });
+  })();
+
+  /* 2. Handy-Menü ------------------------------------------------------
+     Öffnen und schließen, Schleier dahinter, Scrollen gesperrt,
+     schließt beim Antippen eines Links und mit der Escape-Taste.        */
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("main-nav");
   if (toggle && nav) {
-    toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
+    var scrim = document.createElement("div");
+    scrim.className = "nav-scrim";
+    scrim.hidden = true;
+    document.body.appendChild(scrim);
+
+    function setzeOffen(open, fokusZurueck) {
+      nav.classList.toggle("open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
+      document.body.classList.toggle("nav-offen", open);
+      scrim.hidden = !open;
+      if (open) {
+        var erst = nav.querySelector("a, summary");
+        if (erst) erst.focus();
+      } else if (fokusZurueck) toggle.focus();
+    }
+
+    toggle.addEventListener("click", function () { setzeOffen(!nav.classList.contains("open")); });
+    scrim.addEventListener("click", function () { setzeOffen(false, true); });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a")) setzeOffen(false); });
     // Mit der Escape-Taste schließen
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("open")) {
-        nav.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.focus();
-      }
+      if (e.key === "Escape" && nav.classList.contains("open")) setzeOffen(false, true);
+    });
+    // Beim Wechsel auf den großen Bildschirm zumachen, sonst bliebe die Sperre stehen
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 1120 && nav.classList.contains("open")) setzeOffen(false);
     });
   }
 

@@ -5,6 +5,18 @@ Sie können alle Texte mit einem normalen Texteditor ändern. Empfehlung: **Visu
 
 ---
 
+## Dokumentation (intern, nicht für Kunden)
+
+| Datei | Inhalt |
+|---|---|
+| `docs/PLAN-GESAMT.md` | Plan für Stufe 1: Ist-Analyse (was funktioniert, was nur Demo ist, was fehlt), Architektur für alle Stufen, Backend-Vergleich mit Quellen, Datenmodell, Rollen und Rechte, Arbeitspakete, offene Fragen |
+| `docs/ENTSCHEIDUNGEN.md` | jede wesentliche Entscheidung mit Begründung und Alternativen |
+| `intern/index.html` | dieselben Texte im Browser lesbar (iPhone-tauglich, druckbar). Erreichbar in der App unter **Einstellungen → Intern – Planung** oder unter `/intern/`. Nicht bei Google, nicht auf der Website verlinkt. |
+
+Die Seiten in `intern/` und `docs/` sind absichtlich aus `sitemap.xml` ausgenommen und in `robots.txt` gesperrt.
+
+---
+
 ## 1. Was liegt wo?
 
 | Datei / Ordner | Inhalt |
@@ -145,7 +157,7 @@ Ganz oben in `css/style.css` stehen alle Farben, mit Erklärung:
 - erster Block: helles Design
 - zweiter und dritter Block: dunkles Design (beide gleich halten)
 
-Die Akzentfarbe (aktuell Smaragdgrün) heißt `--signal`. Wenn Sie sie ändern, färben sich Buttons, Häkchen und Logo automatisch mit.
+Die Akzentfarbe (aktuell Orange) heißt `--signal`. Wenn Sie sie ändern, färben sich Buttons, Häkchen und Logo automatisch mit.
 
 ---
 

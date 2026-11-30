@@ -1264,3 +1264,37 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .gw-d dd { margin: 2px 0 0; }
 .gw-mehr { display: inline-block; margin: 6px 16px 14px; font-weight: 650; color: var(--signal-text); }
 @media (max-width: 560px) { .gwk-liste { grid-template-columns: 1fr; } }
+
+
+/* =====================================================================
+   VERBESSERUNGEN – Menü auf dem Handy, Lesbarkeit, Bedienbarkeit
+   1. Schleier hinter dem Menü: der Inhalt scheint nicht mehr durch
+   2. Menü scrollt, wenn es länger als der Bildschirm ist (kleine Handys)
+   3. Seite scrollt nicht mit, solange das Menü offen ist
+   4. Antipp-Ziele bleiben groß genug
+   ===================================================================== */
+.nav-scrim {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(20, 18, 16, .38);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.nav-scrim[hidden] { display: none; }
+body.nav-offen { overflow: hidden; }
+
+@media (max-width: 1119px) {
+  .main-nav.open {
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, .18);
+  }
+  .main-nav .sub { padding-left: 20px !important; }
+  .main-nav li a[aria-current="page"] { font-weight: 700; }
+}
+
+/* Menüzeile oben: aktueller Bereich bleibt auch bei Tastaturbedienung sichtbar */
+.main-nav .has-sub summary.current { color: var(--signal-text); }
+
+/* Nach dem Sprung aus dem „Zum Inhalt springen“-Link nicht unter die Kopfzeile rutschen */
+:target { scroll-margin-top: 80px; }

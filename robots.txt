@@ -1,7 +1,16 @@
-# Erlaubt allen Suchmaschinen, die Website zu lesen.
-# [Domain] durch Ihre Domain ersetzen, z. B. auftragsassistent.de
+# Suchmaschinen dürfen die Website lesen.
+#
+# TESTVERSION: In config.js steht testMode: true. Dadurch setzt jede Seite
+# selbst ein "noindex" – Google nimmt die Seiten also noch nicht auf.
+# Für den echten Start:
+#   1. in config.js  testMode: false  setzen (dann entfällt auch der Hinweis oben)
+#   2. hier und in sitemap.xml die endgültige Adresse eintragen
+#      (solange es keine eigene Domain gibt, gilt die Adresse unten).
 User-agent: *
 Allow: /
 Disallow: /danke.html
+# Intern: Plan und Entscheidungen (nicht für Kunden, nicht für Google)
+Disallow: /intern/
+Disallow: /docs/
 
-Sitemap: https://[Domain]/sitemap.xml
+Sitemap: https://8s7wnktjyv-blip.github.io/-kundenportal-mvp/sitemap.xml

@@ -125,3 +125,50 @@
 .sc-kontakt { margin-top: 14px; }
 .start-cockpit .start-check { margin-top: 14px; }
 @media (max-width: 559px) { .sc-sec { margin-top: 34px; } .sc-demo { padding: 18px; } }
+
+
+/* =====================================================================
+   STARTSEITE: Sprungmarken, Vergleich und die drei Schritte bis zum Start
+   ===================================================================== */
+
+/* Sprungmarken im Kopf – die Seite ist lang, niemand muss scrollen */
+.sc-sprung { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 20px auto 0; max-width: 620px; }
+.sc-sprung a { padding: 8px 14px; border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .88rem; font-weight: 600; border: 1px solid var(--line); }
+.sc-sprung a:hover, .sc-sprung a:focus-visible { border-color: var(--signal); color: var(--signal-text); }
+@media (max-width: 559px) {
+  /* Auf dem Handy eine Zeile, die sich seitlich schieben lässt */
+  .sc-sprung { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; margin: 16px -14px 0; padding: 0 14px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .sc-sprung a { flex: none; }
+}
+
+/* Vergleich: drei Wege, ehrlich gegenübergestellt */
+.sc-vgl { display: grid; gap: 12px; }
+@media (min-width: 860px) { .sc-vgl { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+.sc-vgl-karte { background: var(--surface); border: 1px solid transparent; border-radius: 20px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
+.sc-vgl-karte b { font-size: 1.02rem; line-height: 1.3; }
+.sc-vgl-tag { justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: .78rem; font-weight: 700; }
+.sc-vgl-karte ul { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 6px; }
+.sc-vgl-karte li { position: relative; padding-left: 16px; color: var(--muted); font-size: .93rem; line-height: 1.4; }
+.sc-vgl-karte li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.sc-vgl-karte.ist { background: var(--signal-soft); border-color: var(--signal-border, var(--line)); box-shadow: var(--shadow); }
+.sc-vgl-karte.ist .sc-vgl-tag { background: var(--bg); color: var(--signal-text); }
+.sc-vgl-karte.ist li { color: var(--text); }
+.sc-vgl-karte.ist li::before { background: var(--signal); }
+.sc-vgl-karte .sc-link { margin-top: 4px; }
+.sc-ehrlich { margin: 14px 0 0; padding: 14px 18px; border-radius: 16px; background: var(--bg); border: 1px dashed var(--line); color: var(--muted); font-size: .93rem; line-height: 1.55; max-width: 82ch; }
+.sc-ehrlich b { color: var(--text); }
+
+/* Drei Schritte bis zum Start */
+.sc-schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: ss; }
+@media (min-width: 860px) { .sc-schritte { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
+.sc-schritte li { background: var(--surface); border-radius: 20px; padding: 18px 20px; display: grid; gap: 6px; align-content: start; }
+.sc-schritte li > span { width: 30px; height: 30px; border-radius: 50%; background: var(--signal-soft); color: var(--signal-text); display: grid; place-items: center; font-weight: 700; font-size: .92rem; }
+.sc-schritte b { font-size: 1.02rem; line-height: 1.3; }
+.sc-schritte p { margin: 0; color: var(--muted); font-size: .93rem; line-height: 1.45; }
+.sc-schritte .sc-link { margin-top: 2px; }
+
+
+/* Nach oben – die Seite ist lang */
+.sc-nachoben { margin: 18px 0 0; }
+.sc-nachoben a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 600; }
+.sc-nachoben a:hover, .sc-nachoben a:focus-visible { color: var(--signal-text); border-color: var(--signal); }
