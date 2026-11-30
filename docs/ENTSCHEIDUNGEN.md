@@ -78,3 +78,18 @@ Diese Einträge **ersetzen alle früheren Beschränkungen des Funktionsumfangs**
 | E-045 | **Migrationen werden bei jedem Testlauf zweimal ausgeführt** | Beweist die geforderte Mehrfach-Ausführbarkeit bei jedem Push, nicht nur einmalig | nur einmal, hoffen | **umgesetzt** |
 | E-046 | **Supabase Storage wird im Test nachgebildet** (`storage.buckets`, `storage.objects`, `storage.foldername`) | `002_dateiablage.sql` war bisher nicht prüfbar; die Zugriffsregeln auf Dokumente sind sicherheitsrelevant | Migration 002 überspringen | **umgesetzt** |
 | E-047 | **gitleaks-Ausnahmen nur für den öffentlichen Publishable-Key und die Projektkennung** | Der Browser-Schlüssel ist bauartbedingt öffentlich; ohne Ausnahme meldet der Scanner bei jedem Lauf falschen Alarm | Scanner ohne Ausnahmen (dauerhaft rot) | **umgesetzt** |
+
+---
+
+## Entscheidungen aus Modul I (Grundlagen), 30.11.2026
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-048 | **Funktions-Flags liegen in der Datenbank** (Tabelle `funktionen` + `hat_funktion(betrieb, funktion)`), nicht im Browser | Rechte dürfen nie im Browser vergeben werden; eine Liste gilt für App, Datenbank und Prüfung | Liste nur in `app/js/editionen.js` | **umgesetzt** (Migration 013) |
+| E-049 | **Edition und Zusatzmodule ändert nur der Betreiber** (`edition_setzen`, Trigger `betrieb_edition_schutz`) | Vorher hätte jede Geschäftsführung sich selbst Pro freischalten können (Update-Recht auf `betriebe`) | Spaltenrechte (nicht verfügbar in Supabase) | **umgesetzt** |
+| E-050 | **Änderungsprotokoll speichert nur die geänderten Felder**, ohne Unterschriften und Logos, **ohne Fremdschlüssel** auf `betriebe` | Datensparsamkeit und Größe; das Protokoll muss auch nach einer Löschung lesbar bleiben (GoBD Rz 151–155) | vollständige Kopien jeder Zeile | **umgesetzt** |
+| E-051 | **Zahlung wird geprüft**: nie mehr als der Rechnungsbetrag, nie auf eine Rechnung eines anderen Betriebs | Offene Posten dürfen nicht negativ werden; Mandantentrennung auch beim Schreiben | Prüfung nur in der Oberfläche | **umgesetzt** |
+| E-052 | **Nummernkreis je Art**: `AN`, `AU`, `RE` nur für Geschäftsführung/Büro/Außendienst, `RB` für alle Mitglieder | Montagekräfte brauchen Regiebericht-Nummern, dürfen aber keine Rechnungen nummerieren (GoBD) | Nummern ganz sperren (bricht Regieberichte) | **umgesetzt** |
+| E-053 | **Kunden legt nur der Vertrieb an** (gf/buero/aussen); Lesen bleibt für alle Mitglieder, Ändern bleibt vorerst offen | Anlegen durch Montagekräfte war nicht vorgesehen. **Offener Punkt:** Ändern durch Montagekräfte ist weiter möglich – dafür fehlt eine fachliche Festlegung | auch Ändern sperren (Risiko: Montagekraft korrigiert Adresse vor Ort) | **umgesetzt**, Ändern offen |
+| E-054 | **Keine neue Riesensammeldatei**: `Kundario_Update_013.sql` ist eine exakte Kopie der Migration, im CI auf Byte-Gleichheit geprüft | Zwei handgepflegte Fassungen driften zwangsläufig auseinander; die Prüfung schlägt sofort Alarm | Sammeldatei 004–013 (682 + 373 Zeilen doppelt pflegen) | **umgesetzt** |
+| E-055 | **Verfahrensdokumentation als versionierter Entwurf** in der Datenbank, mit sichtbarer Markierung `[PRÜFEN: …]` | GoBD verlangt eine Verfahrensdokumentation; ich liefere den Entwurf, die fachliche Prüfung bleibt beim Steuerberater | Dokument nur als Datei im Repo | **umgesetzt**, Prüfung offen |

@@ -39,6 +39,17 @@ jobs:
         run: psql -X -q -c 'select version()'
       - name: Alle Migrationen und Prüfungen
         run: sh supabase/tests/lauf.sh
+      - name: Update-Dateien sind mit den Migrationen identisch
+        run: |
+          fehler=0
+          for nr in 013; do
+            kopie="supabase/Kundario_Update_${nr}.sql"
+            mig=$(ls supabase/migrations/${nr}_*.sql 2>/dev/null | head -1)
+            if [ ! -f "$kopie" ]; then echo "FEHLT: $kopie"; fehler=1; continue; fi
+            if [ -z "$mig" ]; then echo "FEHLT: Migration zu $nr"; fehler=1; continue; fi
+            if ! cmp -s "$kopie" "$mig"; then echo "ABWEICHUNG: $kopie und $mig sind nicht identisch"; fehler=1; fi
+          done
+          test "$fehler" -eq 0 && echo "Update-Dateien stimmen überein."
 
   javascript:
     name: JavaScript – Syntax
