@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- SEO: Titel (erscheint in Google & im Browser-Tab) und Kurzbeschreibung -->
-  <title>Anmelden | Kundario</title>
-  <meta name="description" content="Anmelden für Kundschaft und Fachbetriebe – ohne Passwort, mit Code per E-Mail.">
+  <title>Demo-Anmeldung | Kundario</title>
+  <meta name="description" content="Demo-Anmeldung: Der Code wird im Browser erzeugt, es wird keine E-Mail verschickt. Das echte Konto für Betriebe liegt in der App.">
   <link rel="canonical" href="https://[Domain]/anmelden.html">
   <meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -49,8 +49,9 @@
   <main id="inhalt" class="portal">
     <div class="container portal-wrap anm">
       <section class="portal-card anm-karte" id="anm">
-        <h1>Anmelden</h1>
-        <p class="anm-sub">Ohne Passwort: Sie bekommen einen Code per E-Mail.</p>
+        <h1>Demo-Anmeldung</h1>
+        <p class="anm-sub">Nur zum Ansehen: Der Code wird hier im Browser erzeugt. Es wird keine E-Mail verschickt und kein Konto angelegt.</p>
+        <p class="portal-small" style="padding:12px 14px;border-radius:12px;background:rgba(232,98,15,.08);margin:0 0 16px"><strong>Sie suchen Ihr echtes Konto?</strong> Das liegt in der App: <a href="app/">Kundario öffnen</a> und dort „Anmelden" oder „Konto anlegen". Dort kommt eine Bestätigungs-Mail.</p>
         <div class="p-modus" role="group" aria-label="Ich bin"><button type="button" data-rolle="kunde" aria-pressed="true">Ich bin Kunde</button><button type="button" data-rolle="betrieb" aria-pressed="false">Ich bin Fachbetrieb</button></div>
         <form id="anm-form" novalidate>
           <div class="field" data-nur="betrieb" hidden><label for="anm-firma">Name des Betriebs</label><input id="anm-firma" autocomplete="organization" placeholder="z. B. Sonnenschutz Wolf"></div>
@@ -62,7 +63,7 @@
         </form>
         <ul class="anm-vorteile" data-nur="kunde"><li>Vorhaben, Angebote und Rechnungen an einem Ort</li><li>Sonderangebote reservieren</li><li>Nachrichten an Ihren Betrieb</li></ul>
         <ul class="anm-vorteile" data-nur="betrieb" hidden><li>Ihr Cockpit: Anfragen, Angebote, Aufträge</li><li>Sonderangebote und Restposten einstellen</li><li>Börse unter Betrieben: Restmaterial abgeben und finden</li><li>Vermittelte Anfragen aus dem Portal</li></ul>
-        <p class="portal-small">Beispielversion: Es wird keine E-Mail verschickt, der Code wird hier angezeigt. Die Anmeldung gilt nur in diesem Browser. In der echten Version melden Sie sich mit E-Mail und Code an; Betriebe werden vor der Freischaltung geprüft (Gewerbe, Handwerksrolle, Haftpflicht).</p>
+        <p class="portal-small">Beispielversion: Es wird keine E-Mail verschickt, der Code wird hier angezeigt. Die Anmeldung gilt nur in diesem Browser. Das echte Konto für Betriebe läuft über die App (E-Mail und Passwort); Betriebe werden vor der Freischaltung geprüft (Gewerbe, Handwerksrolle, Haftpflicht).</p>
       </section>
       <section class="portal-card anm-karte" id="anm-drin" hidden>
         <h1 id="anm-hallo">Angemeldet</h1>
