@@ -156,8 +156,9 @@
       "Positionen mit Haken „Lohn“ werden als Arbeitskosten nach § 35a ausgewiesen. Privatkunden können sie von der Steuer absetzen."],
       tipp: "Die Datei wurde im Test gegen die Regeln der EN 16931 und der XRechnung geprüft, aber nicht mit dem vollständigen offiziellen Prüfprogramm (KoSIT-Validator). Vor dem ersten Einsatz bei einer Behörde einmal über deren Portal prüfen lassen." },
     { id: "lager", view: "lager", titel: "Lager und Einkauf", kurz: "Bestände, Mindestmengen, Bestellung beim Lieferanten.", schritte: [
-      "Menü → <b>Lager</b> → „Neuer Artikel“: Artikel, Bestand, Mindestbestand und Ort, zum Beispiel Lager oder Transporter 1.",
+      "Menü → <b>Lager</b> → „Neuer Artikel“: Artikel, Bestand, Mindestbestand und Ort, zum Beispiel Lager oder Transporter 1. Der Bestand beim Anlegen wird als Anfangsbestand gebucht.",
       "Entnahme mit Auftrag: Das Material steht dann am Auftrag und zählt in der Rentabilität.",
+      "Zählen Sie nach und ändern Sie den Bestand im Artikel: Kundario bucht die Differenz als Korrektur – so bleibt nachvollziehbar, wie die Zahl entstanden ist.",
       "Unter dem Mindestbestand erscheint der Artikel auf der Übersicht. „Nachbestellen“ legt ihn zur Freigabe ins Material.",
       "Menü → <b>Material</b> → „Bestellung“: je Lieferant per E-Mail oder als Datei für den Webshop.",
       "Ist die Ware da: „Geliefert“ tippen. Lagerware wird dabei zugebucht."],

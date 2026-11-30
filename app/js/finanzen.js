@@ -25,11 +25,15 @@
   };
   async function lagerDialog(x) {
     x = x || { einheit: "Stk.", ort: "Lager", bestand: 0 };
-    var r = await U.dialog(x.id ? "Lagerartikel" : "Neuer Lagerartikel", '<div class="raster">' + U.feld("text", "Artikel", x.text, { pflicht: true, breit: true }) + U.feld("einheit", "Einheit", x.einheit) + U.feld("bestand", "Bestand", U.zahlText(x.bestand), { typ: "number" }) +
+    var r = await U.dialog(x.id ? "Lagerartikel" : "Neuer Lagerartikel", '<div class="raster">' + U.feld("text", "Artikel", x.text, { pflicht: true, breit: true }) + U.feld("einheit", "Einheit", x.einheit) + U.feld("bestand", "Bestand", U.zahlText(x.bestand), { typ: "number", hilfe: x.id ? "Eine Änderung wird als Korrektur gebucht." : "Wird als Anfangsbestand gebucht." }) +
       U.feld("mindest", "Mindestbestand (optional)", x.mindest != null ? U.zahlText(x.mindest) : "", { typ: "number" }) + U.feld("ort", "Ort", x.ort, { hilfe: "z. B. Lager, Transporter 1" }) + U.feld("lieferant", "Lieferant", x.lieferant) + U.feld("preis", "Einkaufspreis € (optional)", x.preis != null ? U.zahlText(x.preis, 2) : "", { typ: "number" }) + "</div>",
       [{ wert: "", text: "Abbrechen" }].concat(x.id && K.darf("rechnungen") ? [{ wert: "weg", text: "Löschen", gefahr: true }] : []).concat([{ wert: "ok", text: "Speichern", primaer: true }]));
     if (!r) return; if (r.wert === "weg") { await DB.loeschen("lager", x.id); return K.neuLaden(); }
-    var d = r.daten, o = { text: d.text.trim(), einheit: d.einheit || "Stk.", bestand: U.zahl(d.bestand) || 0, mindest: d.mindest !== "" ? U.zahl(d.mindest) : null, ort: (d.ort || "Lager").trim(), lieferant: d.lieferant || null, preis: d.preis ? U.zahl(d.preis) : null };
+    var d = r.daten, bestand = U.zahl(d.bestand) || 0;
+    var o = { text: d.text.trim(), einheit: d.einheit || "Stk.", mindest: d.mindest !== "" ? U.zahl(d.mindest) : null, ort: (d.ort || "Lager").trim(), lieferant: d.lieferant || null, preis: d.preis ? U.zahl(d.preis) : null };
+    // Der Bestand wird nicht still überschrieben: die Datenbank bucht die Differenz
+    // als Anfangsbestand (neuer Artikel) bzw. als Korrektur (Migration 018).
+    if (!x.id || bestand !== (+x.bestand || 0)) o.bestand = bestand;
     if (x.id) await DB.aendern("lager", x.id, o); else await K.neu("lager", o); K.neuLaden();
   }
   K.aktion.lagerNeu = function () { return lagerDialog(); };

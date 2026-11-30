@@ -224,3 +224,41 @@ sind die SQL-Tests da; beides zusammen deckt die Kette ab.
 
 ### Was Dominik tun muss
 - In Supabase **einmal** `supabase/Kundario_Update_017.sql` ausführen.
+
+
+---
+
+## Paket 6 – Modul E Teil 2: Anfangsbestand und Korrektur (01.12.2026)
+
+**Branch:** `app-entwicklung` · **Migration:** `018_lager_anfangsbestand.sql`
+
+### Der Fehler
+Ein **neuer Lagerartikel mit Bestand** hatte keine Bewegung: der Bestand stand in
+`lager`, die Summe der Bewegungen war 0. Die **erste Entnahme** scheiterte deshalb mit
+„Der Bestand darf nicht negativ werden“. Dasselbe passierte beim **Bearbeiten** des
+Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
+
+### Fertig
+| Was | Wo |
+|---|---|
+| **Ein gesetzter Bestand wird zur Bewegung**: beim Anlegen „Anfangsbestand“ (Zugang), beim Ändern „Korrektur“ (nach unten als Abgang mit Grund „Korrektur“) | Trigger `lager_bestand_bewegen` |
+| **Kein stilles Überschreiben mehr** – auch nicht über den Artikel-Dialog | Migration 018 + `app/js/finanzen.js` |
+| **Nachholen** für Artikel, die zwischen 017 und 018 ohne Bewegung entstanden sind, und für Abweichungen aus der Zeit davor (mehrfach ausführbar) | Schritte 2 und 3 der Migration |
+| Negative Bestände aus alter Zeit werden auf 0 gesetzt | Schritt 1 der Migration |
+| **Der Dialog schickt den Bestand nur, wenn er sich ändert** (kein Zurücksetzen auf einen alten Wert) | `app/js/finanzen.js` |
+| **Testmodus spiegelt das** (Anfangsbestand, Korrektur, Verbot negativer Bestände) | `app/js/db.js` |
+| Einfügedatei für Dominik | `supabase/Kundario_Update_018.sql` |
+| 15 Prüfungen (Anfangsbestand, erste Entnahme, Korrektur hoch/runter, gleicher Wert, negativer Wert, Summe) | `supabase/tests/18_lager_anfangsbestand_test.sql` |
+
+### Getestet
+- Ergebnis des CI-Laufs (Datenbank, JavaScript, Oberfläche mit `tools/alle_tests.sh`,
+  Geheimnisse) steht nach dem Push in der nächsten Zeile.
+
+### Offen
+- **Bestellungen mit Teillieferung**, **Barcode-Scan** und **Fahrzeuglager als eigener
+  Ort** fehlen weiterhin.
+- Eine **Bewegungsliste** je Artikel („wo ist die Ware geblieben“) zeigt die App noch
+  nicht an; die Daten liegen bereit.
+
+### Was Dominik tun muss
+- In Supabase **einmal** `supabase/Kundario_Update_018.sql` ausführen (nach 017).

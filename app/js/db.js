@@ -213,6 +213,20 @@
       if (Math.round((bestand + w(r)) * 100) < 0) throw Fehler("Der Kassenbestand darf nicht negativ werden (Bestand " + bestand.toFixed(2).replace(".", ",") + " €).");
       r.nr = alle.reduce(function (m, x) { return Math.max(m, x.nr); }, 0) + 1; r.datum = r.datum || lok; r.erstellt_von = ich().id;
     }
+    // Wie Migration 018: ein gesetzter Bestand wird zur Bewegung – beim Anlegen
+    // „Anfangsbestand“, beim Ändern „Korrektur“. So bleibt der Bestand immer die
+    // Summe der Bewegungen, und die erste Entnahme scheitert nicht mehr.
+    function lagerBestandBewegen(r, anlegen) {
+      var stand = T("lager_bewegungen").filter(function (x) { return x.lager_id === r.id; })
+        .reduce(function (s, x) { return s + (x.art === "abgang" ? -x.menge : +x.menge); }, 0);
+      var soll = +r.bestand || 0, unterschied = Math.round((soll - stand) * 100) / 100;
+      if (!unterschied) { r.bestand = Math.round(stand * 100) / 100; return; }
+      if (soll < 0) throw Fehler("Der Bestand darf nicht negativ werden.");
+      T("lager_bewegungen").push({ id: uuid(), created_at: new Date().toISOString(), betrieb_id: r.betrieb_id, lager_id: r.id,
+        art: unterschied > 0 ? (anlegen ? "zugang" : "korrektur") : "abgang", menge: Math.abs(unterschied),
+        grund: anlegen ? "Anfangsbestand" : "Korrektur", auftrag_id: null, beleg: null, erstellt_von: ich() && ich().id });
+      r.bestand = Math.round((stand + unterschied) * 100) / 100;
+    }
     var MIT_TOKEN = ["angebote", "auftraege", "rechnungen"];
     function passt(z, wo) { return Object.keys(wo || {}).every(function (k) { var v = wo[k]; if (v === null) return z[k] == null; if (Array.isArray(v)) return v.indexOf(z[k]) > -1; return String(z[k]) === String(v); }); }
     var heute = function () { return new Date().toISOString().slice(0, 10); };
@@ -268,6 +282,7 @@
         if (tabelle === "einladungen" && !r.token) r.token = token();
         if (!darf(tabelle, r, "neu")) throw Fehler("Keine Berechtigung.");
         if (tabelle === "kasse") kasseNeu(r);
+        if (tabelle === "lager") lagerBestandBewegen(r, true);
         T(tabelle).push(r); speichere(); return JSON.parse(JSON.stringify(r));
       },
       aendern: async function (tabelle, id, patch) {
@@ -275,7 +290,9 @@
         if (tabelle === "kasse") throw Fehler("Kassenbuchungen können nicht geändert werden. Bitte stornieren.");
         var r = T(tabelle).filter(function (x) { return x.id === id; })[0];
         if (!r || !darf(tabelle, r, "aendern")) throw Fehler("Keine Berechtigung oder Eintrag nicht gefunden.");
-        Object.assign(r, JSON.parse(JSON.stringify(patch))); speichere(); return JSON.parse(JSON.stringify(r));
+        Object.assign(r, JSON.parse(JSON.stringify(patch)));
+        if (tabelle === "lager" && Object.prototype.hasOwnProperty.call(patch || {}, "bestand")) lagerBestandBewegen(r, false);
+        speichere(); return JSON.parse(JSON.stringify(r));
       },
       loeschen: async function (tabelle, id) {
         await warte();

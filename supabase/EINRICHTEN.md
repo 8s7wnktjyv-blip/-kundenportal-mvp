@@ -23,9 +23,10 @@ Das ersetzt die einzelnen Updates 004 bis 012 unten. Es ist egal, welche davon s
 | `Kundario_Update_015.sql` | Rechnungsnummer vergibt die Datenbank; Storno und Korrekturrechnung |
 | `Kundario_Update_016.sql` | Fristen-Service: Nachweise je Frist, Erledigen mit Wiedervorlage, Liste der fälligen Fristen |
 | `Kundario_Update_017.sql` | Lager mit Bewegungen: Bestand ist die Summe aller Zu- und Abgänge |
+| `Kundario_Update_018.sql` | Anfangsbestand und Bestandskorrektur werden als Bewegung gebucht – **nötig nach 017**, sonst scheitert die erste Entnahme an einem neuen Artikel |
 
 Die Dateien sind **exakte Kopien** der Migrationen in `supabase/migrations/`; die Prüfung im
-CI vergleicht sie Byte für Byte. Wer es einfacher will: die vier Dateien in **einer** Sitzung
+CI vergleicht sie Byte für Byte. Wer es einfacher will: alle Dateien in **einer** Sitzung
 nacheinander einfügen und ausführen.
 
 Danach einmal (eigene E-Mail-Adresse einsetzen): `insert into public.betreiber(user_id) select id from auth.users where email = 'ihre@adresse.de' on conflict do nothing;` – erst dann sehen Sie den Partnerbereich.
