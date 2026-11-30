@@ -73,6 +73,21 @@ jobs:
           echo "$anzahl Dateien geprüft, $fehler mit Fehler."
           test "$fehler" -eq 0
 
+  oberflaeche:
+    name: Oberfläche – Ende-zu-Ende im Browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Browser bereitstellen
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Alle Oberflächen-Tests
+        run: sh tools/alle_tests.sh
+
   geheimnisse:
     name: Keine Geheimnisse im Code
     runs-on: ubuntu-latest

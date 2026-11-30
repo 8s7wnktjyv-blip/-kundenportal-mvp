@@ -1,0 +1,11 @@
+{
+  "name": "kundario",
+  "private": true,
+  "description": "Kundario – Auftragsmanagement für Handwerksbetriebe. Dieses Paket enthält nur Werkzeuge für die Entwicklung; die Website und die App sind statische Dateien und brauchen keinen Bau-Schritt.",
+  "scripts": {
+    "test": "sh tools/alle_tests.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.46.1"
+  }
+}
