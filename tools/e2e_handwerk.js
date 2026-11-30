@@ -96,7 +96,8 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', TD = path.join(
   ok(await p.inputValue('dialog[open] [name=erl19]') === '4400' && await p.inputValue('dialog[open] [name=k_material]') === '5200', 'DATEV: Konten für SKR 04 vorgeschlagen'); await dlgOk('');
 
   // Datenübernahme aus Lexware
-  await geh('kunden'); await p.click('[data-a=kundenImport]'); await warte(); await p.setInputFiles('dialog[open] input[type=file]', path.join(TD, 'lexware-kontakte.csv')); await dlgOk(); await warte(800);
+  await geh('kunden'); await p.click('[data-a=kundenImport]'); await warte(); await p.selectOption('dialog[open] [name=quelle]', 'lexware'); await p.setInputFiles('dialog[open] input[type=file]', path.join(TD, 'lexware-kontakte.csv')); await dlgOk(); await warte(300);
+  ok(await p.evaluate(() => /2 Kunden importierbar/.test(document.querySelector('dialog[open]').innerText) && /Lexware-Export/.test(document.querySelector('dialog[open]').innerText)), 'Lexware-Kontakte: Vorschau zeigt Quelle und beide Kunden'); await dlgOk(); await warte(800);
   ok(await p.evaluate(async () => { const l = await K.liste('kunden'); const w = l.find(k => k.name === 'Bauträger Weiß GmbH'), j = l.find(k => k.name === 'Jonas Bergmann'); return w && w.art === 'firma' && w.ust_id === 'DE123123123' && /Ansprechpartner: Petra Weiß/.test(w.notiz) && /Kundennr. alt: 10001/.test(w.notiz) && j && j.art === 'privat' && j.ort === 'Uttenreuth'; }), 'Lexware-Kontakte: Firma, Person, USt-IdNr., alte Kundennummer');
 
   // Ansichten und Handy

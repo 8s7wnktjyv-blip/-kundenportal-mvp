@@ -172,7 +172,7 @@
     var q = (sessionStorage.getItem("kunden-suche") || "").toLowerCase();
     var ks = await K.liste("kunden", { sortiere: "name.asc" });
     var l = ks.filter(function (k) { return !q || [k.name, k.ort, k.email, k.telefon].join(" ").toLowerCase().indexOf(q) > -1; });
-    return K.kopf("Kunden", ks.length + " Kunden in Ihrer Kartei.", K.darf("anfragen") ? '<button class="btn btn-outline" data-a="kundenImport">CSV importieren</button><a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
+    return K.kopf("Kunden", ks.length + " Kunden in Ihrer Kartei.", K.darf("anfragen") ? '<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button><a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
       '<input class="suche" type="search" placeholder="Suchen nach Name, Ort, Telefon …" value="' + h(q) + '" data-suche="kunden-suche">' +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage."));
   };
@@ -228,7 +228,7 @@
     var alle = await K.liste("angebote", { sortiere: "created_at.desc" }), km = await K.kundenMap();
     var g = { offen: ["entwurf", "gesendet"], angenommen: ["angenommen"], abgelehnt: ["abgelehnt", "abgelaufen"] };
     var l = alle.filter(function (a) { return g[filt].indexOf(a.status) > -1; });
-    return K.kopf("Angebote", "Erstellen, versenden, nachfassen.", '<button class="btn btn-outline" data-a="gaebImport">Ausschreibung (GAEB) einlesen</button><a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>') +
+    return K.kopf("Angebote", "Erstellen, versenden, nachfassen.", '<button class="btn btn-outline" data-a="gaebImport">Ausschreibung (GAEB) einlesen</button><button class="btn btn-outline" data-a="angeboteImport">Offene Angebote importieren</button><a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>') +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="ang-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { offen: "Offen", angenommen: "Angenommen", abgelehnt: "Abgelehnt" }[x] + " " + alle.filter(function (a) { return g[x].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Nr.</th><th>Titel</th><th>Kunde</th><th>Status</th><th>Gültig bis</th><th class="r">Netto</th></tr></thead><tbody>' + l.map(function (a) {
         return '<tr data-link="#/angebote/' + a.id + '"><td><a href="#/angebote/' + a.id + '">' + h(a.nr) + "</a></td><td>" + h(a.titel) + "</td><td>" + h(km[a.kunde_id] ? km[a.kunde_id].name : "–") + "</td><td>" + K.status(a.status, K.ST.angebot) + "</td><td>" + U.datum(a.gueltig_bis) + '</td><td class="r">' + U.eur(a.netto) + "</td></tr>";

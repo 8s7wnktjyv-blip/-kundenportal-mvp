@@ -34,6 +34,8 @@ const BILD = process.argv[2] || '';
   ok(await p.evaluate(async () => (await K.liste('artikel'))[0].preis === 30), 'Katalog: Preis aus EK 20 € + 50 % = 30 €');
   await p.click('[data-a=katImport]'); await warte();
   await p.setInputFiles('dialog[open] input[type=file]', datei('preise.csv', 'Artikelnr;Bezeichnung;Einheit;Preis;Art\nNYM-3;"Kabel NYM-J 3x1,5";m;"1,80";Material\nA1;Elektriker-Stunde;Std.;68;Lohn\n'));
+  await dlgOk(); await warte(300);
+  ok(await p.evaluate(() => /2 Artikel importierbar/.test(document.querySelector('dialog[open]').innerText) && /Keine Fehler/.test(document.querySelector('dialog[open]').innerText)), 'Katalog-Import: Vorschau ohne Fehler');
   await dlgOk(); await warte(600);
   ok(await p.evaluate(async () => { const l = await K.liste('artikel'); const k = l.find(a => a.nr === 'NYM-3'); return l.length === 3 && k && k.text === 'Kabel NYM-J 3x1,5' && k.preis === 1.8 && k.typ === 'material'; }), 'Katalog: CSV-Import mit Artikelnr., Komma im Text und Dezimalkomma');
   await shot('katalog');
@@ -41,6 +43,8 @@ const BILD = process.argv[2] || '';
   // Kunden-Import mit Dublette
   await geh('kunden'); await p.click('[data-a=kundenImport]'); await warte();
   await p.setInputFiles('dialog[open] input[type=file]', datei('kunden.csv', 'Vorname;Name;Straße;PLZ;Ort;E-Mail;Telefon\nMax;Muster;Weg 1;91054;Erlangen;max@example.org;0911 1\nEva;Beispiel;Gasse 2;90402;Nürnberg;eva@example.org;0911 2\nMax;Muster;Weg 1;91054;Erlangen;max@example.org;0911 1\n'));
+  await dlgOk(); await warte(300);
+  ok(await p.evaluate(() => /2 Kunden importierbar/.test(document.querySelector('dialog[open]').innerText) && /Dublette/.test(document.querySelector('dialog[open]').innerText)), 'Kunden-Import: Vorschau zeigt Dublette und gültige Zeilen');
   await dlgOk(); await warte(800);
   ok(await p.evaluate(async () => (await K.liste('kunden')).length === 2), 'Kunden-Import: 2 angelegt, Dublette übersprungen');
   ok(await p.evaluate(async () => !!(await K.liste('kunden')).find(k => k.name === 'Max Muster')), 'Kunden-Import: Vor- und Nachname zusammengeführt');
@@ -48,6 +52,25 @@ const BILD = process.argv[2] || '';
   // Kunde mit USt-IdNr. für § 13b
   const max = await p.evaluate(async () => (await K.liste('kunden')).find(k => k.name === 'Max Muster').id);
   await p.evaluate(async (id) => KDB.aendern('kunden', id, { ust_id: 'DE123456789' }), max);
+
+  // Offene Angebote und Rechnungen mit Vorschau übernehmen
+  await geh('angebote'); await p.click('[data-a=angeboteImport]'); await warte();
+  await p.setInputFiles('dialog[open] input[type=file]', datei('angebote.csv', 'Angebotsnummer;Kundenname;E-Mail;Titel;Datum;Gültig bis;Netto;MwSt %;Status\nANG-ALT-01;Max Muster;max@example.org;Badrenovierung;01.12.2026;31.12.2026;100;19;Gesendet\n'));
+  await dlgOk(); await warte(300); ok(await p.evaluate(() => /1 Angebote importierbar/.test(document.querySelector('dialog[open]').innerText)), 'Angebotsimport: Vorschau und Kundenabgleich'); await dlgOk(); await warte(500);
+  ok(await p.evaluate(async () => { const a = (await K.liste('angebote')).find(x => x.nr === 'ANG-ALT-01'); return a && a.status === 'gesendet' && a.kunde_id && a.netto === 100 && a.brutto === 119; }), 'Angebotsimport: offene Position mit Ursprungsnummer übernommen');
+  await p.click('[data-a=angeboteImport]'); await warte();
+  await p.setInputFiles('dialog[open] input[type=file]', datei('angebote-status.csv', 'Angebotsnummer;Kundenname;E-Mail;Titel;Datum;Netto;MwSt %;Status\nANG-ALT-02;Max Muster;max@example.org;Offenes Angebot;01.12.2026;100;19;Gesendet\nANG-ALT-03;Max Muster;max@example.org;Angenommen;01.12.2026;100;19;Angenommen\nANG-ALT-04;Max Muster;max@example.org;Unklar;01.12.2026;100;19;Hängt in Klärung\nANG-ALT-01;Max Muster;max@example.org;Doppelte Nummer;01.12.2026;100;19;Gesendet\n'));
+  await dlgOk(); await warte(300);
+  ok(await p.evaluate(() => /1 Angebote importierbar/.test(document.querySelector('dialog[open]').innerText) && /abgeschlossen/.test(document.querySelector('dialog[open]').innerText) && /unbekannt/.test(document.querySelector('dialog[open]').innerText) && /steht doppelt/.test(document.querySelector('dialog[open]').innerText)), 'Angebotsimport: abgeschlossene, unbekannte und doppelte Zeilen stehen in der Fehlerliste'); await dlgOk(); await warte(600);
+  ok(await p.evaluate(async () => { const l = await K.liste('angebote'); return l.some(x => x.nr === 'ANG-ALT-02') && !l.some(x => x.nr === 'ANG-ALT-03' || x.nr === 'ANG-ALT-04'); }), 'Angebotsimport: nur offene Zeilen übernommen');
+  await geh('rechnungen'); await p.click('[data-a=rechnungenImport]'); await warte();
+  await p.setInputFiles('dialog[open] input[type=file]', datei('rechnungen.csv', 'Rechnungsnummer;Kundenname;E-Mail;Rechnungsdatum;Fällig am;Netto;Brutto;MwSt %;Status;Leistungszeitraum\nRE-ALT-01;Max Muster;max@example.org;01.12.2026;15.12.2026;200;238;19;Offen;November 2026\n'));
+  await dlgOk(); await warte(300); ok(await p.evaluate(() => /1 Rechnungen importierbar/.test(document.querySelector('dialog[open]').innerText)), 'Rechnungsimport: Vorschau zeigt offene Rechnung'); await dlgOk(); await warte(500);
+  ok(await p.evaluate(async () => { const r = (await K.liste('rechnungen')).find(x => x.nr === 'RE-ALT-01'); return r && r.status === 'gestellt' && r.netto === 200 && r.brutto === 238 && r.faellig === '2026-12-15'; }), 'Rechnungsimport: Ursprungsnummer, Beträge und Fälligkeit übernommen');
+  await p.click('[data-a=rechnungenImport]'); await warte();
+  await p.setInputFiles('dialog[open] input[type=file]', datei('rechnungen-status.csv', 'Rechnungsnummer;Kundenname;E-Mail;Rechnungsdatum;Netto;MwSt %;Status\nRE-ALT-02;Max Muster;max@example.org;01.12.2026;100;19;Teilbezahlt\nRE-ALT-03;Max Muster;max@example.org;01.12.2026;100;19;Bezahlt\nRE-ALT-04;Max Muster;max@example.org;01.12.2026;100;19;Hängt in Klärung\nRE-ALT-01;Max Muster;max@example.org;01.12.2026;100;19;Offen\n'));
+  await dlgOk(); await warte(300);
+  ok(await p.evaluate(() => { const t = document.querySelector('dialog[open]').innerText; return /0 Rechnungen importierbar/.test(t) && /Teilzahlungen werden hier nicht übernommen/.test(t) && /abgeschlossen/.test(t) && /unbekannt/.test(t) && /existiert bereits/.test(t); }), 'Rechnungsimport: Teilzahlungen, bezahlte, unbekannte und doppelte Zeilen werden erklärt'); await dlgOk('');
 
   // Angebot mit Katalog und Vorlage
   await geh('angebote'); await p.click('[data-a=angebotNeu], a[href="#/angebote/neu"]').catch(() => {}); await warte(800);
