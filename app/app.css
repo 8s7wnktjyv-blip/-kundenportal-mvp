@@ -442,3 +442,8 @@ tr.nk-drueber td:nth-child(4) { color: var(--rot); font-weight: 700; }
 /* Lager: Barcode-Scan */
 .lager-scan-video { display: block; width: 100%; max-height: 42vh; min-height: 150px; object-fit: cover; border-radius: 12px; background: #171717; }
 .lager-scan-status { color: var(--muted); min-height: 1.5em; }
+
+/* Baustellentagebuch und Kolonnen */
+.bautag-team { margin: 12px 0; }
+.maengel-foto { display: block; max-width: 100%; max-height: 50vh; object-fit: contain; border-radius: 8px; }
+

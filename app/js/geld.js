@@ -28,10 +28,12 @@
   async function terminForm(t) {
     t = t || {}; var b = t.beginn ? new Date(t.beginn) : null, e = t.ende ? new Date(t.ende) : null;
     var au = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "pausiert"] }, sortiere: "nr.desc" });
+    var kolonnen = await K.liste("kolonnen", { wo: { aktiv: true }, sortiere: "name.asc" }).catch(function () { return []; });
     if (t.auftrag_id && !au.some(function (a) { return a.id === t.auftrag_id; })) { var x = await DB.eins("auftraege", t.auftrag_id); if (x) au.push(x); }
     return '<div class="raster">' + U.feld("titel", "Titel", t.titel || "", { pflicht: true }) + U.feld("art", "Art", t.art || "ausfuehrung", { optionen: Object.keys(ART).map(function (k) { return [k, ART[k]]; }) }) +
       U.feld("tag", "Datum", b ? U.isoTag(b) : U.plusTage(null, 1), { typ: "date", pflicht: true }) + U.feld("von", "Von", b ? ("0" + b.getHours()).slice(-2) + ":" + ("0" + b.getMinutes()).slice(-2) : "08:00", { typ: "time", pflicht: true }) + U.feld("bis", "Bis", e ? ("0" + e.getHours()).slice(-2) + ":" + ("0" + e.getMinutes()).slice(-2) : "16:00", { typ: "time" }) +
-      U.feld("auftrag_id", "Auftrag", t.auftrag_id || "", { optionen: [["", "– ohne –"]].concat(au.map(function (a) { return [a.id, a.nr + " · " + a.titel]; })) }) + U.feld("ort", "Ort", t.ort || "") + "</div>" +
+      U.feld("auftrag_id", "Auftrag", t.auftrag_id || "", { optionen: [["", "– ohne –"]].concat(au.map(function (a) { return [a.id, a.nr + " · " + a.titel]; })) }) + U.feld("ort", "Ort", t.ort || "") +
+      (kolonnen.length ? U.feld("kolonne_id", "Kolonne", t.kolonne_id || "", { optionen: [["", "– keine –"]].concat(kolonnen.map(function (x) { return [x.id, x.name]; })), attr: ' data-a-change="kolonneWahl"' }) : "") + "</div>" +
       '<fieldset class="mitarbeiter"><legend>Wer ist dabei?</legend>' + K.ctx.team.filter(function (m) { return m.aktiv; }).map(function (m) { return '<label class="chk"><input type="checkbox" name="m_' + m.user_id + '"' + ((t.mitarbeiter || [K.ctx.user.id]).indexOf(m.user_id) > -1 ? " checked" : "") + "> " + h(m.name) + "</label>"; }).join("") + "</fieldset>" +
       U.feld("notiz", "Notiz", t.notiz || "", { typ: "textarea", breit: true }) + U.feld("kunde_sichtbar", "Kunde sieht diesen Termin im Portal", t.id ? t.kunde_sichtbar : true, { typ: "checkbox" });
   }
@@ -39,7 +41,9 @@
     var beginn = new Date(d.tag + "T" + d.von), ende = d.bis ? new Date(d.tag + "T" + d.bis) : null;
     if (ende && ende <= beginn) throw new Error("„Bis“ muss nach „Von“ liegen.");
     var m = Object.keys(d).filter(function (k) { return k.indexOf("m_") === 0 && d[k]; }).map(function (k) { return k.slice(2); });
-    return { titel: d.titel.trim(), art: d.art, beginn: beginn.toISOString(), ende: ende ? ende.toISOString() : null, auftrag_id: d.auftrag_id || null, ort: d.ort || null, mitarbeiter: m, notiz: d.notiz || null, kunde_sichtbar: !!d.kunde_sichtbar };
+    var t = { titel: d.titel.trim(), art: d.art, beginn: beginn.toISOString(), ende: ende ? ende.toISOString() : null, auftrag_id: d.auftrag_id || null, ort: d.ort || null, mitarbeiter: m, notiz: d.notiz || null, kunde_sichtbar: !!d.kunde_sichtbar };
+    if (d.kolonne_id) t.kolonne_id = d.kolonne_id;
+    return t;
   }
   function ueberschneidung(neu, alle, ohneId) {
     var b = new Date(neu.beginn), e = neu.ende ? new Date(neu.ende) : new Date(b.getTime() + 36e5);

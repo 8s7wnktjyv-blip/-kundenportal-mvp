@@ -166,6 +166,25 @@ const BILD = process.argv[2] || '';
   await p.evaluate(() => sessionStorage.removeItem('zeit-woche'));
   await shot('zeiten');
 
+  // Bautagesbericht, Mängel, Kolonnen und Wochenkonto
+  await geh('bautagebuch');
+  const ohneUpdate = await p.evaluate(async () => { const alt = K.liste; K.liste = async (t, o) => { if (t === 'berichte' && o && o.wo && o.wo.art === 'bautag') throw new Error('column art does not exist'); return alt(t, o); }; try { const html = await K.views.bautagebuch('neu'); return /Supabase-Update 020/.test(html) && !/data-f="bautag"/.test(html); } finally { K.liste = alt; } });
+  ok(ohneUpdate, 'Bautagesbericht: Formular bleibt gesperrt, solange Update 020 fehlt');
+  await p.click('a[href="#/bautagebuch/neu"]'); await warte(500);
+  await p.fill('form[data-f=bautag] [name=arbeit]', 'Synthetische Arbeiten im Innenraum'); await p.fill('form[data-f=bautag] [name=arbeitsstunden]', '7.5'); await p.fill('form[data-f=bautag] [name=behinderungen]', 'Keine'); await p.click('form[data-f=bautag] button.btn-signal'); await warte(700);
+  ok(await p.evaluate(async () => (await K.liste('berichte')).some(x => x.art === 'bautag' && x.taetigkeit.includes('Synthetische Arbeiten') && x.arbeitsstunden === 7.5)), 'Bautagesbericht: Wetter-, Team- und Arbeitsdaten gespeichert');
+  await geh('maengel'); await p.click('a[href="#/maengel/neu"]'); await warte(500); await p.fill('form[data-f=mangelNeu] [name=titel]', 'Synthetischer Oberflächenmangel'); await p.fill('form[data-f=mangelNeu] [name=ort]', 'Raum A'); await p.fill('form[data-f=mangelNeu] [name=beschreibung]', 'Nur Testdaten.'); await p.click('form[data-f=mangelNeu] button.btn-signal'); await warte(700);
+  ok(await p.evaluate(async () => (await K.liste('maengel')).some(x => x.titel === 'Synthetischer Oberflächenmangel' && x.status === 'offen')), 'Mängel: Vorgang mit Fristfeld und Status angelegt');
+  await geh('kolonnen'); await p.fill('form[data-f=kolonneNeu] [name=name]', 'Testkolonne'); await p.check('form[data-f=kolonneNeu] input[type=checkbox]'); await p.click('form[data-f=kolonneNeu] button.btn-signal'); await warte(700);
+  ok(await p.evaluate(async () => (await K.liste('kolonnen')).some(x => x.name === 'Testkolonne') && (await K.liste('kolonnen_mitglieder')).length === 1), 'Kolonnen: Teammitglied zugeordnet');
+  await geh('team');
+  ok(await p.locator('input[data-a-change=wochenSoll][value="40"]').count() === 1, 'Team: Geschäftsführung sieht das Wochenziel der eigenen Mitgliedschaft');
+  await p.evaluate(async () => { const ende = new Date(Date.now() - 60 * 60 * 1000), beginn = new Date(ende.getTime() - 60 * 60 * 1000); await K.neu('zeiten', { user_id: K.ctx.user.id, beginn: beginn.toISOString(), ende: ende.toISOString(), art: 'fahrt' }); });
+  await geh('zeiten');
+  const zeitText = await text();
+  ok(/Wochenkonto/.test(zeitText), 'Zeiterfassung: Wochenkonto mit Sollziel sichtbar');
+  ok(/Fahrt/.test(zeitText), 'Zeiterfassung: Fahrtzeit wird separat angezeigt');
+
   // Wartungsvertrag
   await geh('wartungen'); await p.click('[data-a=wartungNeu]'); await warte();
   await p.fill('dialog[open] [data-kunde-suche]', 'Eva Beispiel, Nürnberg'); await p.dispatchEvent('dialog[open] [data-kunde-suche]', 'input'); await warte(100);
@@ -287,11 +306,11 @@ const BILD = process.argv[2] || '';
   // Beispieldaten und alle neuen Ansichten
   await geh('einstellungen'); await p.click('[data-a=beispiel]'); await warte(); await dlgOk(); await warte(1200);
   ok(await p.evaluate(async () => (await K.liste('kunden')).some(k => /^Beispiel/.test(k.name))), 'Beispieldaten angelegt');
-  for (const v of ['katalog', 'vorlagen', 'zeiten', 'plantafel', 'wartungen', 'protokolle', 'suche', 'fehler', 'hilfe/katalog', 'hilfe/erechnung', 'lager', 'finanzen', 'hilfe/lager', 'hilfe/finanzen']) { await geh(v); ok(!/Fehler|undefined|NaN/.test(await text()) || v === 'fehler', 'Ansicht ' + v + ' ohne Fehler'); }
+  for (const v of ['katalog', 'vorlagen', 'zeiten', 'plantafel', 'bautagebuch', 'maengel', 'kolonnen', 'wartungen', 'protokolle', 'suche', 'fehler', 'hilfe/katalog', 'hilfe/erechnung', 'lager', 'finanzen', 'hilfe/lager', 'hilfe/finanzen']) { await geh(v); ok(!/Fehler|undefined|NaN/.test(await text()) || v === 'fehler', 'Ansicht ' + v + ' ohne Fehler'); }
 
   // Handy: neue Seiten ohne seitlichen Überlauf, SVG-Symbole unten
   await p.setViewportSize({ width: 390, height: 844 });
-  for (const v of ['katalog', 'zeiten', 'wartungen', 'protokolle', 'suche', 'lager', 'finanzen']) { await geh(v); ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Handy ' + v + ': kein seitlicher Überlauf'); }
+  for (const v of ['katalog', 'zeiten', 'bautagebuch', 'maengel', 'kolonnen', 'wartungen', 'protokolle', 'suche', 'lager', 'finanzen']) { await geh(v); ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Handy ' + v + ': kein seitlicher Überlauf'); }
   ok(await p.locator('.unten svg').count() === 5, 'Handy: Symbole unten als Grafik');
   await shot('handy');
 
@@ -300,3 +319,5 @@ const BILD = process.argv[2] || '';
   console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN');
   process.exit(fehler.length ? 1 : 0);
 })();
+
+

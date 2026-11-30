@@ -334,5 +334,27 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - In Supabase **einmal** `supabase/Kundario_Update_019.sql` ausführen (nach 018). Keine Datei wird automatisch eingespielt.
 
 ### Testergebnis
-- CI für Punkt 5 steht noch aus.
-- Nächster Punkt: 6 – Bautagesbericht, Mängel, Teams/Kolonnen, Fahrzeiten und Überstundenkonto.
+- Der Datenbankbindungs-Fix `0fcd066` wurde wegen eines PDF-Schrift-Subsetting-Fehlers durch den statischen Figtree-TTF-Fix `5eb737d` ergänzt. Für `5eb737d` sind Datenbank, JavaScript und Geheimnisprüfung grün; der Browser-Ende-zu-Ende-Test läuft noch. Daher ist die CI nicht grün und der Fix noch nicht auf Live übertragen.
+
+---
+
+## Arbeitspaket – Punkt 6: Baustellendokumentation, Kolonnen und Arbeitszeit (03.12.2026)
+
+### Umgesetzt, aber noch nicht als fertig bestätigt
+- Neue Bautagesberichte halten Auftrag, Datum, Wetter, Temperatur, anwesendes Team, Arbeitsstunden, Arbeiten, Behinderungen und Lieferungen fest.
+- Mängel werden als einzelne Vorgänge mit Ort, Frist, Status und Fotos geführt; Verknüpfungen bleiben auf denselben Betrieb beschränkt.
+- Kolonnen lassen sich aus aktiven Teammitgliedern bilden und bei der Terminplanung auswählen; die Auswahl übernimmt die Mitglieder in den Termin.
+- Fahrzeit wird separat von Arbeitszeit gestempelt und exportiert. Das Wochenkonto vergleicht die erfassten Stunden mit dem Wochenziel je Mitarbeiter.
+- Supabase-Migration 020 und Update-Datei sind vorgesehen; die Bautagesbericht- und Mängelansichten prüfen das Schema vor dem Öffnen und zeigen einen Hinweis, bis das Update eingespielt ist. Der E2E-Test prüft auch den Fall eines fehlenden Updates.
+
+### Offen / Risiko
+- CI für Punkt 6 steht aus; echte Supabase-Nutzung setzt Update 020 voraus.
+- Das Wochenkonto ist eine Orientierung: Urlaub, Krankheit, Feiertage und Ausgleich oder Auszahlung werden nicht verrechnet. Die Abrechnungsregeln muss Dominik noch festlegen.
+- Ein echter Kameratest für Mängelfotos steht aus.
+
+### Was Dominik tun muss
+- In Supabase der Reihe nach ausführen: `supabase/Kundario_Update_019.sql` (falls noch nicht geschehen), danach `supabase/Kundario_Update_020.sql`.
+
+### Testergebnis
+- CI-Ergebnis steht noch aus.
+- Nächster Punkt: 7 – GAEB-Export.

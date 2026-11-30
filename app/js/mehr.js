@@ -209,11 +209,12 @@
   V.team = async function () {
     var ein = K.ctx.ich.rolle === "gf" ? await K.liste("einladungen", { wo: { angenommen_at: null }, sortiere: "created_at.desc" }) : [];
     K.ctx.team = await DB.liste("mitglieder", { wo: { betrieb_id: K.bid() }, sortiere: "name.asc" });
-    var gf = K.ctx.ich.rolle === "gf";
+    var gf = K.ctx.ich.rolle === "gf", wochenzielAktiv = DB.modus === "lokal" || Object.prototype.hasOwnProperty.call(K.ctx.ich || {}, "wochenstunden_soll");
     return K.kopf("Team", "Wer sieht was: Geschäftsführung alles, Büro alles außer Einstellungen, Außendienst ohne Rechnungen, Montagekraft nur Baustelle.", gf ? '<button class="btn btn-signal" data-a="einladen">Mitarbeiter einladen</button>' : "") +
-      '<div class="tabelle"><table><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Aktiv</th></tr></thead><tbody>' + K.ctx.team.map(function (m) {
-        var ich = m.user_id === K.ctx.user.id;
-        return "<tr><td>" + h(m.name) + (ich ? " (Sie)" : "") + "</td><td>" + h(m.email || "") + "</td><td>" + (gf && !ich ? '<select data-a-change="rolle" data-u="' + m.user_id + '">' + Object.keys(K.rolleName).map(function (r) { return '<option value="' + r + '"' + (r === m.rolle ? " selected" : "") + ">" + K.rolleName[r] + "</option>"; }).join("") + "</select>" : h(K.rolleName[m.rolle])) + "</td><td>" + (gf && !ich ? '<input type="checkbox" data-a-change="aktiv" data-u="' + m.user_id + '"' + (m.aktiv ? " checked" : "") + ">" : (m.aktiv ? "ja" : "nein")) + "</td></tr>";
+      '<div class="tabelle"><table><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Wochenziel</th><th>Aktiv</th></tr></thead><tbody>' + K.ctx.team.map(function (m) {
+        var ich = m.user_id === K.ctx.user.id, soll = m.wochenstunden_soll == null ? 40 : m.wochenstunden_soll;
+        var ziel = !wochenzielAktiv ? '<span class="still">Nach Update 020</span>' : gf ? '<input type="number" min="0" max="60" step="0.25" value="' + soll + '" data-a-change="wochenSoll" data-u="' + m.user_id + '" aria-label="Wochenstunden Soll für ' + h(m.name) + '">' : U.zahlText(soll) + " Std.";
+        return "<tr><td>" + h(m.name) + (ich ? " (Sie)" : "") + "</td><td>" + h(m.email || "") + "</td><td>" + (gf && !ich ? '<select data-a-change="rolle" data-u="' + m.user_id + '">' + Object.keys(K.rolleName).map(function (r) { return '<option value="' + r + '"' + (r === m.rolle ? " selected" : "") + ">" + K.rolleName[r] + "</option>"; }).join("") + "</select>" : h(K.rolleName[m.rolle])) + "</td><td>" + ziel + "</td><td>" + (gf && !ich ? '<input type="checkbox" data-a-change="aktiv" data-u="' + m.user_id + '"' + (m.aktiv ? " checked" : "") + ">" : (m.aktiv ? "ja" : "nein")) + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
       (ein.length ? '<section class="karte"><h2>Offene Einladungen</h2><ul class="liste">' + ein.map(function (e) { return "<li>" + h(e.name) + " · " + h(e.email) + " · " + h(K.rolleName[e.rolle]) + ' <button class="btn btn-outline klein" data-a="einLink" data-t="' + h(e.token) + '">Link kopieren</button> <button class="mini" data-a="einWeg" data-id="' + e.id + '">×</button></li>'; }).join("") + "</ul></section>" : "");
   };
@@ -228,6 +229,7 @@
   K.aktion.einWeg = async function (el) { await DB.loeschen("einladungen", el.dataset.id).catch(function () {}); K.neuLaden(); };
   K.aktion.rolle = async function (el) { await K.mitgliedAendern(el.dataset.u, { rolle: el.value }); U.toast("Rolle geändert."); };
   K.aktion.aktiv = async function (el) { await K.mitgliedAendern(el.dataset.u, { aktiv: el.checked }); U.toast(el.checked ? "Aktiviert." : "Deaktiviert – kein Zugriff mehr."); };
+  K.aktion.wochenSoll = async function (el) { var n = Number(el.value); if (!Number.isFinite(n) || n < 0 || n > 60) throw new Error("Das Wochenziel muss zwischen 0 und 60 Stunden liegen."); await K.mitgliedAendern(el.dataset.u, { wochenstunden_soll: n }); U.toast("Wochenziel gespeichert."); };
   K.mitgliedAendern = function (uid, patch) { return DB.mitgliedAendern(K.bid(), uid, patch); };
 
   /* ---------- Einstellungen ---------- */

@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   var DB = window.KDB, h = U.h, V = K.views;
+  var arbeitszeitUpdate = function () { return DB.modus === "lokal" || Object.prototype.hasOwnProperty.call(K.ctx.ich || {}, "wochenstunden_soll"); };
 
   /* CSV aus Excel / Outlook / Großhandel lesen (Semikolon oder Komma, Anführungszeichen) */
   K.csvLesen = function (text) {
@@ -141,37 +142,46 @@
   function dauerMin(z) { if (!z.ende) return Math.max(0, Math.round((Date.now() - new Date(z.beginn)) / 6e4) - z.pause_min); return Math.max(0, Math.round((new Date(z.ende) - new Date(z.beginn)) / 6e4) - z.pause_min); }
   var std = function (min) { return Math.floor(min / 60) + ":" + ("0" + (min % 60)).slice(-2) + " Std."; };
   V.zeiten = async function () {
-    var ich = K.ctx.user.id, alle = K.darf("rechnungen"), wer = alle ? (sessionStorage.getItem("zeit-wer") || ich) : ich;
+    var ich = K.ctx.user.id, alle = K.darf("rechnungen"), wer = alle ? (sessionStorage.getItem("zeit-wer") || ich) : ich, zeitArtAktiv = arbeitszeitUpdate();
     var mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7)); var off = +(sessionStorage.getItem("zeit-woche") || 0); mon.setDate(mon.getDate() + off * 7);
     var bis = new Date(mon.getTime() + 7 * 864e5), z = (await K.liste("zeiten", { wo: { user_id: wer }, sortiere: "beginn.desc", limit: 400 }));
     var laeuft = z.filter(function (x) { return !x.ende; })[0], woche = z.filter(function (x) { var b = new Date(x.beginn); return b >= mon && b < bis; });
     var summe = woche.reduce(function (s, x) { return s + dauerMin(x); }, 0), au = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit"] }, sortiere: "nr.desc" });
+    var mitglied = K.ctx.team.filter(function (m) { return m.user_id === wer; })[0], sollStd = +(mitglied && mitglied.wochenstunden_soll != null ? mitglied.wochenstunden_soll : 40);
+    var heuteDatum = new Date(); heuteDatum.setHours(0, 0, 0, 0);
+    var aktuelleWoche = U.isoTag(mon) <= U.isoTag(heuteDatum) && U.isoTag(new Date(mon.getTime() + 6 * 864e5)) >= U.isoTag(heuteDatum);
+    var zielMin = zeitArtAktiv && U.isoTag(mon) <= U.isoTag(heuteDatum) ? Math.round(sollStd * 60 * (aktuelleWoche ? Math.min(5, Math.max(0, heuteDatum.getDay() === 0 ? 5 : heuteDatum.getDay())) / 5 : 1)) : 0;
+    var saldoMin = summe - zielMin, saldo = saldoMin === 0 ? "±" + std(0) : (saldoMin > 0 ? "+" : "−") + std(Math.abs(saldoMin));
     var tage = []; for (var i = 0; i < 7; i++) { var d = new Date(mon.getTime() + i * 864e5), iso = U.isoTag(d); tage.push({ d: d, l: woche.filter(function (x) { return U.isoTag(x.beginn) === iso; }) }); }
     return K.kopf("Zeiterfassung", "Arbeitszeit mit Kommen, Gehen und Pause – nach Arbeitszeitgesetz aufgezeichnet.", '<button class="btn btn-outline" data-a="zeitExport">Als CSV</button>') +
       (alle ? '<div class="zeile-form"><select data-a-change="zeitWer">' + K.ctx.team.map(function (m) { return '<option value="' + m.user_id + '"' + (m.user_id === wer ? " selected" : "") + ">" + h(m.name) + "</option>"; }).join("") + "</select></div>" : "") +
-      (wer === ich ? '<section class="karte stempel ' + (laeuft ? "laeuft" : "") + '">' + (laeuft ? "<p>Sie arbeiten seit <b>" + U.zeit(laeuft.beginn) + " Uhr</b> (" + std(dauerMin(laeuft)) + ")" + (laeuft.auftrag_id ? "" : "") + '</p><div class="knoepfe links"><button class="btn btn-signal" data-a="gehen" data-id="' + laeuft.id + '">Gehen</button></div>' :
-        '<form class="zeile-form" data-f="kommen"><select name="auftrag_id"><option value="">ohne Auftrag</option>' + au.map(function (a) { return '<option value="' + a.id + '">' + h(a.nr + " · " + a.titel) + "</option>"; }).join("") + '</select><button class="btn btn-signal">Kommen</button></form>') + "</section>" : "") +
+      (wer === ich ? '<section class="karte stempel ' + (laeuft ? "laeuft" : "") + '">' + (laeuft ? "<p>Sie sind seit <b>" + U.zeit(laeuft.beginn) + " Uhr</b> auf " + (laeuft.art === "fahrt" ? "Fahrt" : "Arbeit") + " (" + std(dauerMin(laeuft)) + ")</p>" + (laeuft.auftrag_id ? "" : "") + '<div class="knoepfe links"><button class="btn btn-signal" data-a="gehen" data-id="' + laeuft.id + '">Gehen</button></div>' :
+        '<form class="zeile-form" data-f="kommen"><select name="auftrag_id"><option value="">ohne Auftrag</option>' + au.map(function (a) { return '<option value="' + a.id + '">' + h(a.nr + " · " + a.titel) + "</option>"; }).join("") + '</select><select name="art"><option value="arbeit">Arbeit</option>' + (zeitArtAktiv ? '<option value="fahrt">Fahrzeit</option>' : "") + '</select><button class="btn btn-signal">Kommen</button></form>') + "</section>" : "") +
       '<div class="kopf-zeile"><h2>Woche ab ' + U.datum(mon) + " · " + std(summe) + '</h2><span><button class="btn btn-outline klein" data-a="zeitWoche" data-n="-1">‹</button> <button class="btn btn-outline klein" data-a="zeitWoche" data-n="0">Diese Woche</button> <button class="btn btn-outline klein" data-a="zeitWoche" data-n="1">›</button> <button class="btn btn-outline klein" data-a="zeitNachtrag">Nachtragen</button></span></div>' +
       '<div class="karte"><ul class="liste">' + tage.map(function (t) { var m = t.l.reduce(function (s, x) { return s + dauerMin(x); }, 0);
-        return "<li><b>" + t.d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + "</b> " + (t.l.length ? t.l.map(function (x) { return U.zeit(x.beginn) + "–" + (x.ende ? U.zeit(x.ende) : "läuft") + (x.pause_min ? " (Pause " + x.pause_min + " Min.)" : ""); }).join(", ") + " · <b>" + std(m) + "</b>" + (m > 600 ? ' <span class="pill rot">über 10 Std.</span>' : m > 360 && t.l.reduce(function (s, x) { return s + x.pause_min; }, 0) < 30 ? ' <span class="pill warn">Pause fehlt</span>' : "") : '<span class="still">–</span>') + "</li>"; }).join("") + "</ul></div>";
+        return "<li><b>" + t.d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + "</b> " + (t.l.length ? t.l.map(function (x) { return U.zeit(x.beginn) + "–" + (x.ende ? U.zeit(x.ende) : "läuft") + " · " + (x.art === "fahrt" ? "Fahrt" : "Arbeit") + (x.pause_min ? " (Pause " + x.pause_min + " Min.)" : ""); }).join(", ") + " · <b>" + std(m) + "</b>" + (m > 600 ? ' <span class="pill rot">über 10 Std.</span>' : m > 360 && t.l.reduce(function (s, x) { return s + x.pause_min; }, 0) < 30 ? ' <span class="pill warn">Pause fehlt</span>' : "") : '<span class="still">–</span>') + "</li>"; }).join("") + "</ul></div>" +
+      (zeitArtAktiv ? '<section class="karte"><h2>Wochenkonto: ' + h(saldo) + "</h2><p class=\"still\">Ist " + std(summe) + " · Richtwert " + std(zielMin) + " bei " + U.zahlText(sollStd) + " Sollstunden/Woche. Fahrtzeit zählt mit. Urlaub, Krankheit und Feiertage werden nicht verrechnet.</p></section>" : '<section class="karte"><h2>Wochenkonto</h2><p class="still">Wochenziel und Fahrzeit erscheinen nach Supabase-Update 020.</p></section>');
   };
   K.aktion.zeitWer = function (el) { sessionStorage.setItem("zeit-wer", el.value); K.neuLaden(); };
   K.aktion.zeitWoche = function (el) { var n = +el.dataset.n; sessionStorage.setItem("zeit-woche", n === 0 ? 0 : (+(sessionStorage.getItem("zeit-woche") || 0) + n)); K.neuLaden(); };
-  K.formular.kommen = async function (d) { var z = { user_id: K.ctx.user.id, beginn: new Date().toISOString(), auftrag_id: d.auftrag_id || null }; if (d.position_id) z.position_id = d.position_id; await K.neu("zeiten", z); U.toast("Guten Start!"); K.neuLaden(); };
+  K.formular.kommen = async function (d) { var z = { user_id: K.ctx.user.id, beginn: new Date().toISOString(), auftrag_id: d.auftrag_id || null }; if (d.art === "fahrt") z.art = "fahrt"; if (d.position_id) z.position_id = d.position_id; await K.neu("zeiten", z); U.toast(d.art === "fahrt" ? "Fahrzeit läuft." : "Guten Start!"); K.neuLaden(); };
   K.aktion.gehen = async function (el) {
     var z = await DB.eins("zeiten", el.dataset.id), min = Math.round((Date.now() - new Date(z.beginn)) / 6e4), vorschlag = min > 540 ? 45 : min > 360 ? 30 : 0;
     var r = await U.dialog("Feierabend", "<p>Arbeitszeit seit " + U.zeit(z.beginn) + " Uhr.</p>" + U.feld("pause", "Pause in Minuten", String(vorschlag), { typ: "number", hilfe: "Gesetzlich: ab 6 Std. mindestens 30 Min., ab 9 Std. 45 Min." })); if (!r) return;
     await DB.aendern("zeiten", z.id, { ende: new Date().toISOString(), pause_min: parseInt(r.daten.pause, 10) || 0 }); U.toast("Schönen Feierabend!"); K.neuLaden();
   };
   K.aktion.zeitNachtrag = async function () {
-    var r = await U.dialog("Zeit nachtragen", '<div class="raster">' + U.feld("tag", "Datum", U.isoTag(), { typ: "date", pflicht: true }) + U.feld("von", "Von", "07:00", { typ: "time", pflicht: true }) + U.feld("bis", "Bis", "16:00", { typ: "time", pflicht: true }) + U.feld("pause", "Pause (Min.)", "30", { typ: "number" }) + U.feld("notiz", "Notiz", "") + "</div>"); if (!r) return;
+    var artFeld = arbeitszeitUpdate() ? U.feld("art", "Art", "arbeit", { optionen: [["arbeit", "Arbeit"], ["fahrt", "Fahrzeit"]] }) : "";
+    var r = await U.dialog("Zeit nachtragen", '<div class="raster">' + U.feld("tag", "Datum", U.isoTag(), { typ: "date", pflicht: true }) + U.feld("von", "Von", "07:00", { typ: "time", pflicht: true }) + U.feld("bis", "Bis", "16:00", { typ: "time", pflicht: true }) + artFeld + U.feld("pause", "Pause (Min.)", "30", { typ: "number" }) + U.feld("notiz", "Notiz", "") + "</div>"); if (!r) return;
     var b = new Date(r.daten.tag + "T" + r.daten.von), e = new Date(r.daten.tag + "T" + r.daten.bis); if (e <= b) throw new Error("„Bis“ muss nach „Von“ liegen.");
     var wer = K.darf("rechnungen") ? (sessionStorage.getItem("zeit-wer") || K.ctx.user.id) : K.ctx.user.id;
-    await K.neu("zeiten", { user_id: wer, beginn: b.toISOString(), ende: e.toISOString(), pause_min: parseInt(r.daten.pause, 10) || 0, notiz: (r.daten.notiz ? r.daten.notiz + " " : "") + "(nachgetragen)" }); K.neuLaden();
+    var zeiteintrag = { user_id: wer, beginn: b.toISOString(), ende: e.toISOString(), pause_min: parseInt(r.daten.pause, 10) || 0, notiz: (r.daten.notiz ? r.daten.notiz + " " : "") + "(nachgetragen)" };
+    if (r.daten.art === "fahrt") zeiteintrag.art = "fahrt";
+    await K.neu("zeiten", zeiteintrag); K.neuLaden();
   };
   K.aktion.zeitExport = async function () {
-    var z = await K.liste("zeiten", { sortiere: "beginn.asc" }), zeilen = [["Mitarbeiter", "Datum", "Beginn", "Ende", "Pause (Min.)", "Arbeitszeit (Std.)", "Notiz"]];
-    z.forEach(function (x) { zeilen.push([K.mitgliedName(x.user_id), U.datum(x.beginn), U.zeit(x.beginn), x.ende ? U.zeit(x.ende) : "", x.pause_min, (dauerMin(x) / 60).toFixed(2).replace(".", ","), x.notiz || ""]); });
+    var z = await K.liste("zeiten", { sortiere: "beginn.asc" }), zeilen = [["Mitarbeiter", "Datum", "Beginn", "Ende", "Art", "Pause (Min.)", "Arbeitszeit (Std.)", "Notiz"]];
+    z.forEach(function (x) { zeilen.push([K.mitgliedName(x.user_id), U.datum(x.beginn), U.zeit(x.beginn), x.ende ? U.zeit(x.ende) : "", x.art === "fahrt" ? "Fahrt" : "Arbeit", x.pause_min, (dauerMin(x) / 60).toFixed(2).replace(".", ","), x.notiz || ""]); });
     var csv = "﻿" + zeilen.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "arbeitszeiten-" + U.isoTag() + ".csv"; a.click();
   };

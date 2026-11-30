@@ -145,3 +145,11 @@ Offizielle Quellen: [HERO Export](https://support.hero-software.de/hc/s/article/
 
 Die Vorschau zeigt den Unterschied je Anbieter. Teilbezahlte Rechnungen werden ausgelassen, weil dafür Zahlungshistorie und Saldo nicht übernommen werden. Echte Anbieter-Exportdateien fehlen weiterhin; Spalten, Zeichensatz, Trennzeichen und Betrags-/Datumsformate müssen mit anonymisierten Beispielen abgeglichen werden.
 
+
+
+
+## Entscheidungen aus Punkt 6 (03.12.2026)
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-081 | Das Wochenkonto zeigt erfasste Arbeits- und Fahrzeit gegenüber dem Wochenziel je Mitarbeiter. Urlaub, Krankheit, Feiertage, Ausgleich und Auszahlung werden nicht eingerechnet. | Eine verbindliche Lohn- oder Zeitkontoabrechnung braucht betriebliche Regeln und Abwesenheitsdaten, die Kundario noch nicht hat. | Automatisch abrechenbares Überstundenkonto mit Ausgleichs- und Auszahlungsvorgängen | **teilweise umgesetzt**; Verrechnung und Abrechnungsregeln offen |

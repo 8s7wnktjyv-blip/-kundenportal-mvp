@@ -191,6 +191,7 @@
       if (VERTR.indexOf(tabelle) > -1) return m.rolle !== "monteur";
       if (tabelle === "betriebe" || tabelle === "einladungen") return aktion === "lesen" || m.rolle === "gf";
       if (tabelle === "mitglieder") return aktion === "lesen" || m.rolle === "gf";
+      if (tabelle === "kolonnen" || tabelle === "kolonnen_mitglieder") return aktion === "lesen" || m.rolle === "gf" || m.rolle === "buero";
       if (aktion === "loeschen") return m.rolle === "gf" || m.rolle === "buero";
       return true;
     }
@@ -198,10 +199,10 @@
       betriebe: { stundensatz: 64, mwst: 19, zahlungsziel_tage: 14, angebot_gueltig_tage: 30, nachfass_tage: [3, 7, 14], nachfassen_automatisch: false, zaehler: {} },
       anfragen: { status: "neu", kanal: "telefon" }, kunden: { art: "privat", bewertung_ok: true, ansprechpartner_liste: [] },
       angebote: { status: "entwurf", positionen: [], mwst: 19, netto: 0, brutto: 0, erinnert: 0, steuerfall: "normal", portal_aktiv: true }, auftraege: { status: "geplant", wert_netto: 0, kalk: {}, portal_aktiv: true },
-      termine: { art: "ausfuehrung", mitarbeiter: [], kunde_sichtbar: true }, aufgaben: { erledigt: false }, berichte: { status: "entwurf", stunden: 0, material: [], material_euro: 0, zusatzleistung: false, fotos: [] },
+      termine: { art: "ausfuehrung", mitarbeiter: [], kunde_sichtbar: true }, aufgaben: { erledigt: false }, berichte: { art: "regie", status: "entwurf", stunden: 0, arbeitsstunden: 0, anwesende: [], material: [], material_euro: 0, zusatzleistung: false, fotos: [] }, maengel: { status: "offen", fotos: [] }, kolonnen: { aktiv: true }, kolonnen_mitglieder: {}, 
       rechnungen: { status: "entwurf", art: "rechnung", positionen: [], mwst: 19, netto: 0, brutto: 0, mahnstufe: 0, steuerfall: "normal", lohn_netto: 0, portal_aktiv: true }, material: { status: "warenkorb", einheit: "Stk.", menge: 1 },
       nachrichten: { status: "freigabe", kanal: "email" }, ablauf_laeufe: { status: "freigabe", versuche: 1, protokoll: [] }, dokumente: { kunde_sichtbar: false }, aufmasse: { daten: {} }, partner: { art: "vertrieb", aktiv: true }, partner_meldungen: { quelle: "meldung", status: "offen" }, vertraege: { tarif: "Grundpreis", einrichtung: 750, monatsbeitrag: 249, bezahlt: [] }, objekte: { einheiten: 1 }, anlagen: {}, fristen: { status: "offen", grundlage: "eigen" },
-      artikel: { typ: "leistung", einheit: "Stk.", preis: 0, aktiv: true }, vorlagen: { positionen: [] }, zeiten: { pause_min: 0 }, wartungen: { intervall_monate: 12, aktiv: true }, protokolle: { werte: {} }, lager: { einheit: "Stk.", bestand: 0, ort: "Lager" }, ausgaben: { wiederholung: "einmalig" }, kontostaende: {}, belege: { status: "offen", netto: 0, ust: 0, brutto: 0, steuer13b: false }, kasse: { ust_satz: 0 }
+      artikel: { typ: "leistung", einheit: "Stk.", preis: 0, aktiv: true }, vorlagen: { positionen: [] }, zeiten: { art: "arbeit", pause_min: 0 }, wartungen: { intervall_monate: 12, aktiv: true }, protokolle: { werte: {} }, lager: { einheit: "Stk.", bestand: 0, ort: "Lager" }, ausgaben: { wiederholung: "einmalig" }, kontostaende: {}, belege: { status: "offen", netto: 0, ust: 0, brutto: 0, steuer13b: false }, kasse: { ust_satz: 0 }
     };
     function kasseNeu(r) {   // wie der Datenbank-Trigger: fortlaufend, nie negativ, Storno übernimmt Werte
       var alle = T("kasse").filter(function (x) { return x.betrieb_id === r.betrieb_id; });
@@ -307,7 +308,7 @@
           if (!u) throw Fehler("Nicht angemeldet");
           if (T("mitglieder").some(function (m) { return m.user_id === u.id; })) throw Fehler("Sie gehören bereits zu einem Betrieb");
           var b = Object.assign({ id: uuid(), name: a.p_name, gewerk: a.p_gewerk, inhaber: a.p_inhaber, email: u.email, anfrage_token: token(), created_at: new Date().toISOString() }, JSON.parse(JSON.stringify(STANDARD.betriebe)));
-          T("betriebe").push(b); T("mitglieder").push({ betrieb_id: b.id, user_id: u.id, rolle: "gf", name: a.p_inhaber || u.email, email: u.email, aktiv: true }); speichere(); return b.id;
+          T("betriebe").push(b); T("mitglieder").push({ betrieb_id: b.id, user_id: u.id, rolle: "gf", name: a.p_inhaber || u.email, email: u.email, aktiv: true, wochenstunden_soll: 40 }); speichere(); return b.id;
         }
         if (fn === "portal_betrieb" || fn === "anfrage_einreichen") {   // wie in der Datenbank (Update 009)
           var bb = T("betriebe").filter(function (y) { return y.anfrage_token && y.anfrage_token === a.p_token && String(a.p_token).length >= 24 && y.gewerk !== "Hausverwaltung"; })[0];
@@ -353,7 +354,7 @@
           var i = T("einladungen").filter(function (x) { return x.token === a.p_token && !x.angenommen_at; })[0];
           if (!i) throw Fehler("Einladung ungültig oder schon verwendet");
           if (i.email.toLowerCase() !== u.email) throw Fehler("Die Einladung gilt für eine andere E-Mail-Adresse");
-          T("mitglieder").push({ betrieb_id: i.betrieb_id, user_id: u.id, rolle: i.rolle, name: i.name, email: u.email, aktiv: true }); i.angenommen_at = new Date().toISOString(); speichere(); return i.betrieb_id;
+          T("mitglieder").push({ betrieb_id: i.betrieb_id, user_id: u.id, rolle: i.rolle, name: i.name, email: u.email, aktiv: true, wochenstunden_soll: 40 }); i.angenommen_at = new Date().toISOString(); speichere(); return i.betrieb_id;
         }
         if (fn === "naechste_nr") {
           if (!mitglied(a.p_betrieb)) throw Fehler("Kein Zugriff");

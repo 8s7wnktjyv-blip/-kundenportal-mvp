@@ -9,7 +9,7 @@
 
   var NAV = [
     ["Alltag", [["uebersicht", "Übersicht"], ["assistent", "Assistent"], ["anfragen", "Anfragen"], ["nachfassen", "Nachfassen"], ["kunden", "Kunden"], ["kalender", "Kalender"], ["suche", "Suche"]]],
-    ["Baustelle", [["auftraege", "Aufträge"], ["plantafel", "Plantafel"], ["berichte", "Regieberichte"], ["zeiten", "Zeiterfassung"], ["protokolle", "Protokolle"], ["aufmass", "Aufmaß"], ["material", "Material"], ["lager", "Lager"], ["dokumente", "Dokumente"]]],
+    ["Baustelle", [["auftraege", "Aufträge"], ["plantafel", "Plantafel"], ["berichte", "Regieberichte"], ["bautagebuch", "Bautagesberichte"], ["maengel", "Mängel"], ["kolonnen", "Kolonnen"], ["zeiten", "Zeiterfassung"], ["protokolle", "Protokolle"], ["aufmass", "Aufmaß"], ["material", "Material"], ["lager", "Lager"], ["dokumente", "Dokumente"]]],
     ["Büro & Geld", [["angebote", "Angebote"], ["katalog", "Katalog"], ["bauteilpreise", "Bauteil-Preise"], ["vorlagen", "Vorlagen"], ["rechnungen", "Rechnungen"], ["belege", "Eingangsrechnungen"], ["finanzen", "Finanzen"], ["kasse", "Kassenbuch"], ["steuer", "Umsatzsteuer"], ["stundensatz", "Stundensatz"], ["wartungen", "Wartungsverträge"], ["ablaeufe", "Abläufe"], ["auswertungen", "Auswertungen"]]],
     ["Betrieb", [["team", "Team"], ["einstellungen", "Einstellungen"]]],
     ["Hilfe", [["hilfe", "So geht's"]]]
@@ -50,8 +50,8 @@
   var RECHTE = {
     gf: null,
     buero: null,
-    aussen: ["uebersicht", "assistent", "anfragen", "nachfassen", "kunden", "kalender", "suche", "auftraege", "plantafel", "berichte", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "angebote", "katalog", "vorlagen", "wartungen"],
-    monteur: ["uebersicht", "assistent", "kalender", "suche", "auftraege", "plantafel", "berichte", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "kunden"]
+    aussen: ["uebersicht", "assistent", "anfragen", "nachfassen", "kunden", "kalender", "suche", "auftraege", "plantafel", "berichte", "bautagebuch", "maengel", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "angebote", "katalog", "vorlagen", "wartungen"],
+    monteur: ["uebersicht", "assistent", "kalender", "suche", "auftraege", "plantafel", "berichte", "bautagebuch", "maengel", "zeiten", "protokolle", "aufmass", "material", "lager", "belege", "dokumente", "kunden"]
   };
   /* Edition und Zusatzmodule: die Liste kommt aus der Datenbank (Tabelle funktionen),
      damit sie nur an einer Stelle gepflegt wird. null = noch nicht geladen → nichts
@@ -61,7 +61,7 @@
   var EDITION_VIEW = { nachfassen: "nachfassen", plantafel: "plantafel", ablaeufe: "automatisierungen" };
   K.editionGrund = function (view) { return EDITION_VIEW[view] && !K.hat(EDITION_VIEW[view]) ? { funktion: EDITION_VIEW[view] } : null; };
   K.ladeFunktionen = async function () { try { var f = await DB.rpc("meine_funktionen", {}); K.funktionen = Array.isArray(f) ? f : null; } catch (e) { K.funktionen = null; } };
-  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; if (K.editionGrund(view)) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "team" || view === "einstellungen") return r === "gf" || (view === "team" && r === "buero"); return !l || l.indexOf(view) > -1; };
+  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; if (K.editionGrund(view)) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "kolonnen") return r === "gf" || r === "buero"; if (view === "team" || view === "einstellungen") return r === "gf" || (view === "team" && r === "buero"); return !l || l.indexOf(view) > -1; };
   K.rolleName = { gf: "Geschäftsführung", buero: "Büro", aussen: "Außendienst", monteur: "Montagekraft" };
   K.mitgliedName = function (id) { var m = K.ctx.team.filter(function (x) { return x.user_id === id; })[0]; return m ? m.name : ""; };
 
