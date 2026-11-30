@@ -20,12 +20,14 @@ ZWEIMAL=${MIGRATIONEN_ZWEIMAL:-1}
 echo "== Testdatenbank $TESTDB neu angelegt"
 
 laden() {
-  aus=$("$PSQL" -X -q -v ON_ERROR_STOP=1 -d "$TESTDB" -f "$1" 2>&1) || {
+  aus=$("$PSQL" -X -q -v ON_ERROR_STOP=1 -d "$TESTDB" -f "$1" -o /dev/null 2>&1) || {
     echo "$aus"
     echo "FEHLER in $1"
     exit 1
   }
-  echo "$aus" | grep -v '^NOTICE:  OK' | grep -v '^$' || true
+  # Bestandene Einzelprüfungen nicht auflisten, alles andere (Warnungen) schon.
+  echo "$aus" | grep -v 'NOTICE:  OK' | grep -v '^$' || true
+  printf '   ok   %s\n' "$1"
 }
 
 laden tests/00_supabase_nachbau.sql
