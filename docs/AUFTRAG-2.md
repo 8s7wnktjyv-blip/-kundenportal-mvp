@@ -44,7 +44,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 
 ## C. Angebot und Rechnung schneller als die Konkurrenz
 
-- [ ] C1. Anfrage → Angebot senden in höchstens 6 Taps nachweisen (Test zählt Taps).
+- [x] C1. Anfrage → Angebot senden in höchstens 6 Taps nachweisen (Test zählt Taps).
   Wenn mehr: Schritte zusammenlegen.
 - [ ] C2. Angebot aus Katalog: Suche mit Tippfehler-Toleranz, zuletzt genutzte
   Positionen oben.
