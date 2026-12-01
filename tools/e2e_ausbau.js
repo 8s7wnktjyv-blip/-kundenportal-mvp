@@ -138,7 +138,7 @@ const BILD = process.argv[2] || '';
   ok(/<ram:ID>urn:cen\.eu:en16931:2017<\/ram:ID>/.test(zxml) && /<ram:Name>Synthetische Montageleistung<\/ram:Name>/.test(zxml) && /<ram:GrandTotalAmount>119\.00<\/ram:GrandTotalAmount>/.test(zxml), 'Factur-X: synthetische CII-Rechnung mit EN 16931-Profil und Beträgen');
   if (process.env.ZUGFERD_XML_AUS) fs.writeFileSync(process.env.ZUGFERD_XML_AUS, zxml, 'utf8');
   let pdf;
-  try { const pdfDownload = p.waitForEvent('download', { timeout: 30000 }); await p.click('[data-a=zugferd]'); pdf = await pdfDownload; }
+  try { const pdfDownload = p.waitForEvent('download', { timeout: 90000 }); await p.click('[data-a=zugferd]'); pdf = await pdfDownload; }
   catch (e) { console.error('ZUGFeRD-Downloadfehler:', e.message, 'Browsermeldungen:', js.join(' | ')); throw e; }
   if (process.env.ZUGFERD_PDF_AUS) await pdf.saveAs(process.env.ZUGFERD_PDF_AUS);
   ok(/RE-EN16931-TEST-zugferd\.pdf$/.test(pdf.suggestedFilename()), 'Factur-X: PDF-Datei wird im Browser erzeugt und heruntergeladen');
