@@ -41,16 +41,23 @@ Neue Ideen nicht bauen, sondern in `docs/NACH-LAUNCH.md` eintragen.
 - Behauptungen „GoBD-zertifiziert“, „ISO 27001“, „Server in Deutschland“ (richtig: Server in der EU)
 - Geheimnisse (Schlüssel, Passwörter) in Code, Commits, Logs; echte Personendaten in Tests/Demo
 
-## 5. Preise (Stand 30.11.2026, Entscheidung Dominik)
+## 5. Preise (Stand 01.12.2026, Entscheidung Dominik)
 - 249 €/Monat, **alle Funktionen inklusive**, inkl. 2 Büro-Nutzer
 - weiterer Büro-Nutzer 49 €, Außendienst 59 €, Montagekraft 19 € (erste 2 frei)
-- Fristen-Service 5 € je Objekt/Monat, mind. 10 Objekte
-- Edition Start (Preis offen)
-- Website-Preise erst ändern, wenn Dominik es freigibt.
+- Einrichtung über Vertriebspartner 750 € einmalig; Selbsteinrichtung mit Assistent kostenlos
+- Fristen-Service 5 € je Objekt/Monat, mindestens 10 Objekte
+- Edition Start: Preis offen; auf der Website nicht zeigen
+- Website-Preise gemäß diesen Angaben; weitere Änderungen nur nach ausdrücklicher Freigabe von Dominik.
 
 ## 6. Qualität
 - Zu jeder Funktion Tests. Vor jedem Push: `sh supabase/tests/lauf.sh` und `sh tools/alle_tests.sh`. Push auf Live nur bei grüner CI.
 - Nie „getestet“ schreiben, wenn kein Test lief.
+- Pro Bildschirm genau **einen** Hauptknopf; alle anderen Aktionen unter „Mehr …“.
+- Kunde und Titel groß, Nummern klein.
+- Bei neuen Nutzern keine leeren Kennzahlen wie „0,00 €“ oder „–“ anzeigen.
+- Kontrast und Lesbarkeit sicherstellen; Tippflächen mindestens 44 × 44 px.
+- Anfrage bis zum Senden eines Angebots in höchstens 6 Taps.
+- Für jede geänderte Website-Seite einen iPhone-Screenshot mit 390 × 844 px im Sitzungsbericht dokumentieren.
 - Datenbank-Änderungen als neue Migration **und** als `supabase/Kundario_Update_NNN.sql`, mehrfach ausführbar, auf frischem Postgres und auf dem vorherigen Stand getestet.
 - Die App muss ohne das neue Update weiterlaufen, bis Dominik es eingespielt hat.
 - Neue Lager- oder Buchungsdaten nie direkt überschreiben, immer als Bewegung buchen.
