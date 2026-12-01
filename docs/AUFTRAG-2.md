@@ -58,13 +58,13 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 
 ## D. Website auf App-Stand bringen
 
-- [ ] D1. Website: Punkte, die jetzt live sind (Bautagesbericht, Mängel, Teams,
+- [x] D1. Website: Punkte, die jetzt live sind (Bautagesbericht, Mängel, Teams,
   Fahrzeiten, GAEB-Export, Mieter-QR, Baustellen-Chat, Datenübernahme, ZUGFeRD,
   GiroCode, Bankabgleich per Upload), von „geplant/Pilot“ auf „verfügbar“ stellen.
   Nur was wirklich live ist.
-- [ ] D2. Startseite: Kernbotschaft „Ein Programm für Handwerk und Büro – alle
+- [x] D2. Startseite: Kernbotschaft „Ein Programm für Handwerk und Büro – alle
   Funktionen inklusive“ und „Ihre Bankdaten bleiben bei Ihnen“ (Bankabgleich per Upload).
-- [ ] D3. Seite „Umzug in einem Tag“: Schritt-für-Schritt Import aus HERO, plancraft,
+- [x] D3. Seite „Umzug in einem Tag“: Schritt-für-Schritt Import aus HERO, plancraft,
   Lexware mit Screenshots aus dem Testmodus.
 
 ## E. Aufräumen
