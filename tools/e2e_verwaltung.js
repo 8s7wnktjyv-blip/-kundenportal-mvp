@@ -112,7 +112,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   // Handy
   await p.setViewportSize({ width: 390, height: 844 });
   for (const v of ['uebersicht', 'objekte', 'objekte/' + oid, 'fristen/alle']) { await geh(v); ok(await ev(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Handy ' + v.split('/')[0] + ': kein seitlicher Überlauf'); ok(!/undefined|NaN/.test(await text()), 'Ansicht ' + v + ' ohne undefined/NaN'); }
-  ok(await ev(() => [...document.querySelectorAll('.unten a')].map(a => a.dataset.v).join() === 'uebersicht,objekte,fristen,dokumente'), 'Handy-Leiste: Heute, Objekte, Fristen, Dokumente');
+  ok(await ev(() => [...document.querySelectorAll('.unten a')].map(a => a.dataset.v).join() === 'uebersicht,objekte,fristen,meldungen'), 'Handy-Leiste: Heute, Objekte, Fristen, Meldungen');
   await shot('handy');
 
   // Handwerksbetrieb sieht den Fristen-Service nicht

@@ -31,7 +31,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(await p.evaluate(async () => (await K.liste('mieter_meldungen'))[0].status === 'in_arbeit'), 'Hausverwaltung kann Meldung auf „In Arbeit“ setzen');
 
   await go('objekte/' + data.id); await p.click('[data-a=mieterTokenErneuern]'); await wait(300); await p.click('dialog[open] footer button[value="ok"]'); await wait(700);
-  const newToken = await p.evaluate(async () => (await K.eins('objekte', location.hash.split('/')[2])).mieter_melde_token);
+  const newToken = await p.evaluate(async () => (await KDB.eins('objekte', location.hash.split('/')[2])).mieter_melde_token);
   ok(newToken && newToken !== data.token, 'QR-Link kann erneuert werden');
   await p.goto(BASIS + 'portal.html?testmodus#mieter=' + data.token); await wait(500);
   ok((await p.locator('#portal').innerText()).includes('Link ungültig'), 'Alter QR-Link wird nach Erneuerung ungültig');

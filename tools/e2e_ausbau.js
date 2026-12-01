@@ -149,9 +149,11 @@ const BILD = process.argv[2] || '';
   await portalPage.click('#drucken'); await portalPage.waitForTimeout(150);
   ok(await portalPage.locator('#druck .d-epc svg').count() === 1 && /154,00/.test(await portalPage.locator('#druck .d-epc').innerText()), 'Kundenportal: Rechnung enthält GiroCode mit offenem Betrag');
   await portalPage.close();
+  await geh('rechnungen/' + reId);   // sperren wirkt immer auf die Rechnung, die gerade offen ist
   await p.click('[data-a=portalSperren]'); await warte(); await dlgOk(); await warte(500);
   const pp = await ctx.newPage(); await pp.goto(BASIS + 'portal.html?testmodus#rechnung=' + tok); await pp.waitForTimeout(800);
-  ok(!(await pp.evaluate(() => document.body.innerText.includes('Montage'))), 'Gesperrter Kundenlink zeigt nichts mehr');
+  const ppText = await pp.evaluate(() => document.body.innerText);
+  ok(!/Montage/.test(ppText) && /Link ungültig/.test(ppText), 'Gesperrter Kundenlink zeigt nichts mehr');
   await pp.close();
 
   // Zeiterfassung
