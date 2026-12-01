@@ -145,6 +145,7 @@ table.pos td small { color: var(--muted); }
 .qr-aushang svg { width: 115mm; height: 115mm; max-width: 100%; }
 .qr-aushang .qa-adresse { font-size: 20px; font-weight: 700; margin: 6mm 0 3mm; }
 .qr-aushang .qa-so { font-size: 15px; margin: 0 auto; max-width: 130mm; }
+.qr-aushang .qa-fuss { font-size: 13px; color: #444; margin: 6mm 0 0; }
 .schritte { counter-reset: schritt; }
 .schritte li { counter-increment: schritt; position: relative; padding: 4px 0 4px 30px; }
 .schritte li::before { content: counter(schritt); position: absolute; left: 0; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 700; display: grid; place-items: center; }

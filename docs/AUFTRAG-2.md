@@ -23,7 +23,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
   mit Hauptknopf „QR-Aushang für ein Objekt drucken“.
 - [x] A3. Objekt-Detail am Handy: oben Adresse + nächste Frist + ein Hauptknopf; darunter
   Anlagen, Fristen, Meldungen, Dokumente als einklappbare Abschnitte.
-- [ ] A4. QR-Aushang als druckfertiges A4-PDF (großer QR, kurzer Text „Schaden melden –
+- [x] A4. QR-Aushang als druckfertiges A4-PDF (großer QR, kurzer Text „Schaden melden –
   ohne App, ohne Anmeldung“, Objektadresse).
 - [ ] A5. Mieter-Meldung → mit einem Tipp „An Fachbetrieb weitergeben“ (E-Mail-Text oder
   Link vorbereiten, keine kostenpflichtige Mail).

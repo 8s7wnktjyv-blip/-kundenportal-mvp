@@ -254,15 +254,18 @@
     for (var v = 1; v <= 10; v++) { try { var q = window.qrcode(v, "M"); q.addData(link, "Byte"); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true, alt: "QR-Code für Mieter-Meldung", title: "Mieter-Meldung" }); } catch (e) { /* nächste QR-Version */ } }
     return "";
   }
-  // A4-Aushang: großer QR-Code, kurzer Text und Objektadresse. Drucken oder als PDF speichern.
+  // A4-Aushang: großer QR-Code, kurzer Text, Objektadresse und Kontakt der Verwaltung.
+  // Fertig für A4: drucken oder im Druckdialog „Als PDF speichern“ wählen.
   K.qrAushangDrucken = async function (o) {
     if (!o) throw new Error("Bitte ein Objekt wählen.");
     if (!String(o.mieter_melde_token || "")) throw new Error("Für dieses Objekt fehlt der Melde-Link. Bitte Supabase-Update 021 einspielen.");
     var svg = qrSvg(K.portalLink("mieter", o.mieter_melde_token));
     if (!svg) throw new Error("QR-Code konnte nicht erzeugt werden.");
+    var b = K.ctx.betrieb, kontakt = [b.name, b.telefon].filter(Boolean).join(" · ");
     U.drucken('<div class="qr-aushang"><h1>Schaden melden</h1><p class="qa-unter">ohne App, ohne Anmeldung</p>' + svg +
       '<p class="qa-adresse">' + h(o.name || "") + (adresse(o) ? "<br>" + h(adresse(o)) : "") + '</p>' +
-      '<p class="qa-so">QR-Code mit der Handykamera scannen, das Anliegen kurz beschreiben und absenden. Die Hausverwaltung erhält die Meldung sofort.</p></div>', "QR-Aushang " + (o.name || ""));
+      '<p class="qa-so">QR-Code mit der Handykamera scannen, das Anliegen kurz beschreiben und absenden. Die Verwaltung erhält die Meldung sofort.</p>' +
+      (kontakt ? '<p class="qa-fuss">Fragen? ' + h(kontakt) + "</p>" : "") + "</div>", "QR-Aushang " + (o.name || ""));
   };
   K.aktion.qrAushang = async function () {
     var ob = await K.liste("objekte", { sortiere: "name.asc" });

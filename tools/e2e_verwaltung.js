@@ -52,7 +52,9 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   ok(await ev(() => document.querySelectorAll('#inhalt .btn-signal').length === 1), 'A2: Genau ein Hauptknopf im leeren Zustand');
   await p.click('[data-a=qrAushang]'); await warte(400);
   await dlgOk(); await warte(600);
-  ok(await ev(() => { const d = document.getElementById('druck'); return !!d && /Schaden melden/.test(d.innerText) && /ohne App, ohne Anmeldung/.test(d.innerText) && !!d.querySelector('.qr-aushang svg') && /Ringstraße 10/.test(d.innerText); }), 'A2: Aushang mit QR-Code, Text und Adresse gedruckt');
+  ok(await ev(() => { const d = document.getElementById('druck'); return !!d && /Schaden melden/.test(d.textContent) && /ohne App, ohne Anmeldung/.test(d.textContent) && !!d.querySelector('.qr-aushang svg') && /Ringstraße 10/.test(d.textContent); }), 'A2: Aushang mit QR-Code, Text und Adresse gedruckt');
+  ok(await ev(() => { const d = document.getElementById('druck'); const alt = d.style.display; d.style.display = 'block'; const s = d.querySelector('.qr-aushang svg'); const w = s ? s.getBoundingClientRect().width : 0; const gedruckt = (window.__gedruckt || 0) >= 1; d.style.display = alt; return w >= 300 && gedruckt; }), 'A4: Aushang ist druckfertig, QR-Code groß auf einer A4-Seite');
+  ok(await ev(() => { const f = document.querySelector('#druck .qa-fuss'); return !f || /Hausverwaltung Test Nord/.test(f.textContent); }), 'A4: Absender der Verwaltung steht auf dem Aushang');
   await shot('qr-aushang');
   await ev(() => { const d = document.getElementById('druck'); if (d) d.innerHTML = ''; });
   await geh('objekte/' + (await ev(async () => (await K.liste('objekte'))[0].id)));
