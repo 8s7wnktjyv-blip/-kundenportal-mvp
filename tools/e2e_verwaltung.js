@@ -111,6 +111,11 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   ok(karten.every(k => k.mehr[0] === 'Mehr …'), 'A1: Weitere Aktionen stehen unter „Mehr …“');
   ok(await ev(() => !document.querySelector('#inhalt table.fristen')), 'A1: Keine Tabelle mit Objekt/Frist-Beschriftungen');
   await shot('jetzt-kuemmern');
+  await geh('fristen');
+  ok(await ev(() => document.querySelectorAll('#inhalt .seite-kopf .kopf-knoepfe > .btn-signal').length === 1), 'A6: Genau ein Hauptknopf in der Fristenliste');
+  await p.click('[data-a=fristenListe]'); await warte(600);
+  ok(await ev(() => { const d = document.getElementById('druck'); const t = d ? d.textContent : ''; return /Fristenliste/.test(t) && /Ringstraße 10/.test(t) && /Heizungsprüfung/.test(t) && /Nachweis/.test(t); }), 'A6: Fristenliste für die Versammlung gedruckt, je Objekt mit Status und Nachweis');
+  await ev(() => { const d = document.getElementById('druck'); if (d) d.innerHTML = ''; });
   const fRw = await ev(async () => (await K.liste('fristen')).find(f => f.grundlage === 'eigen').id);
   const pdf = require('path').join(require('os').tmpdir(), 'pruefbericht.pdf'); require('fs').writeFileSync(pdf, '%PDF-1.4\n% Testbericht\n');
   await p.click(`[data-a=fristErledigt][data-id="${fRw}"]`); await warte(400); await p.setInputFiles('dialog[open] input[name=datei]', pdf); await dlgOk(); await warte(1200);

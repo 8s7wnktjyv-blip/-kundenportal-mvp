@@ -27,7 +27,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
   ohne App, ohne Anmeldung“, Objektadresse).
 - [x] A5. Mieter-Meldung → mit einem Tipp „An Fachbetrieb weitergeben“ (E-Mail-Text oder
   Link vorbereiten, keine kostenpflichtige Mail).
-- [ ] A6. Fristenliste-PDF für Eigentümerversammlung: je Objekt, sortiert nach
+- [x] A6. Fristenliste-PDF für Eigentümerversammlung: je Objekt, sortiert nach
   Fälligkeit, mit Status und Nachweisen.
 
 ## B. Rollen und Handy-Alltag

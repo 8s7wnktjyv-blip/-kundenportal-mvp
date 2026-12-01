@@ -197,7 +197,7 @@
     var wo = filter === "alle" ? {} : filter === "offen" ? { status: ["offen", "beauftragt"] } : { status: filter };
     var l = await K.liste("fristen", { wo: wo, sortiere: filter === "erledigt" ? "erledigt_am.desc" : "faellig.asc" }), om = await objektMap();
     var tab = function (k, t) { return '<a href="#/fristen/' + k + '" aria-pressed="' + (k === filter) + '">' + t + "</a>"; };
-    return K.kopf("Fristen", "Alle Prüf- und Wartungsfristen Ihrer Objekte.") + '<nav class="tabs">' + tab("offen", "Offen") + tab("beauftragt", "Beauftragt") + tab("erledigt", "Erledigt") + tab("alle", "Alle") + "</nav>" +
+    return K.kopf("Fristen", "Alle Prüf- und Wartungsfristen Ihrer Objekte.", '<button class="btn btn-signal" data-a="fristenListe">Liste für die Versammlung</button>') + '<nav class="tabs">' + tab("offen", "Offen") + tab("beauftragt", "Beauftragt") + tab("erledigt", "Erledigt") + tab("alle", "Alle") + "</nav>" +
       (l.length ? fristTabelle(l, om, true) : K.leer(filter === "offen" ? "Keine offenen Fristen." : "Nichts in dieser Ansicht.")) + HINWEIS;
   };
   async function fristDialog(objektId, f) {
@@ -214,6 +214,29 @@
   }
   K.aktion.fristNeu = function (el) { return fristDialog(el.dataset.id); };
   K.aktion.fristBearb = async function (el) { var f = await DB.eins("fristen", el.dataset.id); return fristDialog(f.objekt_id, f); };
+  // Fristenliste für die Eigentümerversammlung: je Objekt, sortiert nach Fälligkeit,
+  // mit Status, Nachweis und Fachbetrieb. Drucken oder als PDF speichern.
+  K.fristenListeDrucken = async function () {
+    var fr = await K.liste("fristen", { sortiere: "faellig.asc" }), ob = await K.liste("objekte", { sortiere: "name.asc" });
+    if (!fr.length) throw new Error("Es gibt noch keine Fristen.");
+    var ids = fr.map(function (f) { return f.id; });
+    var nach = ids.length ? await K.liste("frist_nachweise", { wo: { frist_id: ids } }).catch(function () { return []; }) : [];
+    var hatNachweis = {}; nach.forEach(function (n) { hatNachweis[n.frist_id] = 1; });
+    var zeilen = [], kopfZeile = '<tr><td><b>Fällig</b></td><td><b>Frist</b></td><td><b>Status</b></td><td><b>Nachweis</b></td><td><b>Fachbetrieb</b></td></tr>';
+    ob.forEach(function (o) {
+      var l = fr.filter(function (f) { return f.objekt_id === o.id; });
+      if (!l.length) return;
+      zeilen.push('<tr class="d-titel"><td colspan="5">' + h(o.name) + (adresse(o) ? " · " + h(adresse(o)) : "") + "</td></tr>");
+      l.forEach(function (f) {
+        zeilen.push("<tr><td>" + U.datum(f.faellig) + "</td><td>" + h(f.titel) + "</td><td>" + h((ST[f.status] || [f.status])[0]) + "</td><td>" + (hatNachweis[f.id] || f.nachweis ? "ja" : "nein") + "</td><td>" + h(f.fachbetrieb || "") + "</td></tr>");
+      });
+    });
+    U.drucken(U.dokument({ betrieb: K.ctx.betrieb, titelArt: "Fristenliste", nr: "Stand " + U.datum(new Date()),
+      meta: [["Objekte", String(ob.length)], ["Fristen", String(fr.length)], ["Erstellt von", K.ctx.ich.name]],
+      zusatz: '<table class="d-pos"><tbody>' + kopfZeile + zeilen.join("") + "</tbody></table>",
+      schluss: "Liste für die Eigentümerversammlung. Kundario rechnet die Fristen aus den erfassten Anlagen; im Einzelfall gelten Ausnahmen. Keine Rechtsberatung." }), "Fristenliste");
+  };
+  K.aktion.fristenListe = function () { return K.fristenListeDrucken(); };
   K.aktion.fristBeauftragt = async function (el) {
     var f = await DB.eins("fristen", el.dataset.id);
     var r = await U.dialog("Fachbetrieb beauftragt", U.feld("fachbetrieb", "Welcher Fachbetrieb?", f.fachbetrieb, { pflicht: true, ph: "z. B. Heizungsbau Muster" }) + U.feld("notiz", "Termin / Notiz", f.notiz, { typ: "textarea" }));
