@@ -70,18 +70,26 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(await page.locator('td.vorgang-cell .vorgang-haupt').count() === 2, 'Anfragenliste stellt den Kunden voran (' + listenStand + ')');
   ok(anfragen.includes('Beispiel Kunde UX') && anfragen.includes('UX-Anfrage ohne Kunde'), 'Anfragenliste zeigt Kunde und Titel');
   ok(anfragen.includes('Kunde fehlt') && !anfragen.includes('–'), 'Fehlende Kundendaten sind benannt statt als leeres Feld');
-  await page.goto(BASIS + '?testmodus#/uebersicht'); await wait(700);
+  await page.goto(BASIS + '?testmodus#/uebersicht'); await page.reload();
   const kpiAnfragen = () => page.evaluate(() => {
     const k = Array.from(document.querySelectorAll('.kpis .kpi')).filter(x => (x.textContent || '').indexOf('Neue Anfragen') > -1)[0];
     return k ? { zahl: ((k.querySelector('b') || {}).textContent || '').trim(), text: ((k.querySelector('small') || {}).textContent || '').trim() } : null;
   });
+  // Auf den angezeigten Zustand warten (die Zahl zählt beim Aufbau hoch), nicht auf eine feste Zeit
+  const warteKpi = (zahl, text) => page.waitForFunction(([z, t]) => {
+    const k = Array.from(document.querySelectorAll('.kpis .kpi')).filter(x => (x.textContent || '').indexOf('Neue Anfragen') > -1)[0];
+    return !!k && ((k.querySelector('b') || {}).textContent || '').trim() === z && ((k.querySelector('small') || {}).textContent || '').trim() === t;
+  }, [zahl, text], { timeout: 5000 }).catch(() => {});
+  await warteKpi('2', 'warten auf Sie');
   const kpiZwei = await kpiAnfragen();
   const kpiStand = await page.evaluate(() => (document.querySelector('.kpis') || {}).innerText.replace(/\s+/g, ' ').slice(0, 200));
   ok(!!kpiZwei && kpiZwei.zahl === '2' && kpiZwei.text === 'warten auf Sie', 'Kennzahl nennt zwei Anfragen in der Mehrzahl (' + kpiStand + ')');
   await page.evaluate(async () => { const a = (await KDB.liste('anfragen', { wo: { status: 'neu' } }))[0]; await KDB.aendern('anfragen', a.id, { status: 'gewonnen' }); });
-  await page.goto(BASIS + '?testmodus#/uebersicht'); await wait(700);
+  await page.goto(BASIS + '?testmodus#/uebersicht'); await page.reload();
+  await warteKpi('1', 'wartet auf Sie');
   const kpiEins = await kpiAnfragen();
-  ok(!!kpiEins && kpiEins.zahl === '1' && kpiEins.text === 'wartet auf Sie', 'Kennzahl nennt eine Anfrage in der Einzahl');
+  const kpiStandEins = await page.evaluate(() => (document.querySelector('.kpis') || {}).innerText.replace(/\s+/g, ' ').slice(0, 200));
+  ok(!!kpiEins && kpiEins.zahl === '1' && kpiEins.text === 'wartet auf Sie', 'Kennzahl nennt eine Anfrage in der Einzahl (' + kpiStandEins + ')');
   const leereKpis = await page.evaluate(() => Array.from(document.querySelectorAll('.kpis .kpi b')).map(b => (b.textContent || '').trim()).filter(t => t === '–' || /^0,00/.test(t)));
   ok(leereKpis.length === 0, 'Keine leeren Kennzahlen auf der Übersicht');
   const toastOne = await page.evaluate(() => { U.toast('Erste Meldung'); U.toast('Zweite Meldung'); return document.querySelectorAll('#toasts .toast').length; });

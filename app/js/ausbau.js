@@ -98,18 +98,21 @@
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einfügen", primaer: true }]);
     var dlgAlle = document.querySelectorAll("dialog.dlg"), dlg = dlgAlle[dlgAlle.length - 1];
     var ziel = dlg ? dlg.querySelector(".kat-wahl") : null;
+    // Wird der Dialog vor dem Laden geschlossen, wird nichts mehr eingetragen.
+    var nochOffen = function () { return !!(ziel && dlg && dlg.open && document.body.contains(ziel)); };
     K.zuletztArtikel().then(function (zuletzt) {
       return K.liste("artikel", { wo: { aktiv: true }, sortiere: "text.asc" }).then(function (l) { return { zuletzt: zuletzt, liste: l }; });
     }).then(function (d) {
       var zuletzt = d.zuletzt;
       rang = function (a) { var i = zuletzt.indexOf(a.id); return i < 0 ? 999 : i; };
       alle = (d.liste || []).slice().sort(function (x, y) { return rang(x) - rang(y) || String(x.text).localeCompare(String(y.text)); });
-      if (!ziel) return;
+      if (!nochOffen()) return;
       ziel.innerHTML = alle.length
         ? alle.map(function (a) { return '<label class="chk"><input type="checkbox" name="a_' + a.id + '"> <span><b>' + h(a.text) + "</b>" + (rang(a) < 999 ? ' <span class="pill ok">zuletzt</span>' : "") + " <small>" + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; }).join("")
         : '<p class="still">Ihr Katalog ist noch leer. Legen Sie im Katalog Ihre Leistungen an.</p><p><a class="btn btn-outline klein" href="#/katalog">Zum Katalog</a></p>';
     }).catch(function (x) {
-      if (ziel) ziel.innerHTML = '<p class="warn-box">Der Katalog ließ sich nicht laden: ' + h((x && x.message) || x) + "</p>";
+      if (!nochOffen()) return;
+      ziel.innerHTML = '<p class="warn-box">Der Katalog ließ sich nicht laden: ' + h((x && x.message) || x) + "</p>";
     });
     return dlgP.then(function (r) {
       if (!r) return [];

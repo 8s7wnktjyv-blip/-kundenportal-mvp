@@ -334,7 +334,15 @@
       var b = e.target.closest("[data-pe]"); if (!b) return; e.preventDefault();
       var n = K.posLesen(wurzel, pos); pos.length = 0; n.forEach(function (x) { pos.push(x); });
       var i = +b.dataset.i, a = b.dataset.pe;
-      if (a === "katalog" || a === "vorlage") { (a === "katalog" ? K.katalogWahl() : K.vorlageWahl()).then(function (neu) { if (neu && neu.length) { neu.forEach(function (x) { pos.push(x); }); neuZeichnen(); U.toast(neu.length + " eingefügt."); } }).catch(U.fehler); return; }
+      if (a === "katalog" || a === "vorlage") {
+        if (b.disabled) return;   // zweiter Tipp während des offenen Dialogs öffnet nichts doppelt
+        b.disabled = true; b.setAttribute("aria-busy", "true");
+        (a === "katalog" ? K.katalogWahl() : K.vorlageWahl())
+          .then(function (neu) { if (neu && neu.length) { neu.forEach(function (x) { pos.push(x); }); neuZeichnen(); U.toast(neu.length + " eingefügt."); } })
+          .catch(U.fehler)
+          .then(function () { b.disabled = false; b.removeAttribute("aria-busy"); });
+        return;
+      }
       if (a === "neu") pos.push({ id: U.uuid(), typ: "pos", text: "", menge: 1, einheit: "Stk.", preis: 0 });
       if (a === "std") pos.push({ id: U.uuid(), typ: "pos", text: "Arbeitszeit", menge: 1, einheit: "Std.", preis: +K.ctx.betrieb.stundensatz });
       if (a === "titel" || a === "text") pos.push({ id: U.uuid(), typ: a, text: "" });
