@@ -1,0 +1,51 @@
+// Ende-zu-Ende-Tests der UX-Änderungen 1–9, im lokalen Testmodus.
+const { chromium } = require('playwright');
+const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
+(async () => {
+  const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  const errors = [], failures = [];
+  const ok = (condition, text) => { console.log((condition ? 'OK  ' : 'FEHLER ') + text); if (!condition) failures.push(text); };
+  const wait = (ms = 500) => page.waitForTimeout(ms);
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(BASIS + '?testmodus#registrieren'); await page.evaluate(() => localStorage.clear());
+  await page.goto(BASIS + '?testmodus#registrieren'); await wait();
+  await page.fill('input[name=name]', 'Anna UX'); await page.fill('input[name=email]', 'ux@test.de'); await page.fill('input[name=pw]', 'geheim123'); await page.check('input[name=agb]');
+  await page.click('form[data-auth] button[type=submit]'); await wait();
+  await page.fill('input[name=name]', 'Elektrobetrieb UX'); await page.selectOption('select[name=gewerk]', 'Elektro'); await page.click('form[data-auth] button[type=submit]'); await wait(1000);
+
+  ok(await page.locator('.unten a[data-v=assistent]').count() === 0, 'Assistent aus der mobilen Schnellzugriffsleiste entfernt');
+  ok(await page.locator('.unten a[data-v=kalender]').count() === 1, 'Geschäftsführung erhält den Kalender im Schnellzugriff');
+  await page.goto(BASIS + '?testmodus#/einstellungen'); await wait();
+  for (const item of ['Betrieb', 'Rechnung & Steuer', 'Team', 'Anbindungen', 'Abo']) ok((await page.locator('#inhalt').innerText()).includes(item), 'Einstellungen zeigen Unterseite ' + item);
+  await page.goto(BASIS + '?testmodus#/einstellungen/rechnung'); await wait();
+  await page.fill('form[data-f=betrieb] [name=iban]', 'DE89 3704 0044 0532 0130 00'); await page.click('form[data-f=betrieb] button[type=submit]'); await wait();
+  ok(await page.evaluate(() => K.ctx.betrieb.iban === 'DE89370400440000000000000000' || K.ctx.betrieb.iban === 'DE89370400440532013000'), 'Rechnungsdaten lassen sich auf ihrer Unterseite speichern');
+
+  await page.goto(BASIS + '?testmodus#/kunden/neu'); await wait();
+  await page.fill('[name=name]', 'Beispiel Kunde UX'); await page.selectOption('[name=anrede]', 'frau'); await page.click('form[data-f=kunde] button[type=submit]'); await wait();
+  const customer = await page.evaluate(() => KDB.liste('kunden').then(xs => xs.find(x => x.name === 'Beispiel Kunde UX')));
+  ok(!!customer && customer.anrede === 'frau', 'Kundenanrede wird gespeichert');
+  const offer = await page.evaluate(async (kunde) => K.neu('angebote', { nr: await K.nr('AN'), kunde_id: kunde, titel: 'UX-Angebot', einleitung: 'vielen Dank für Ihre Anfrage.', positionen: [{ id: U.uuid(), typ: 'pos', text: 'Elektroprüfung', menge: 1, einheit: 'pausch.', preis: 100 }], netto: 100, brutto: 119 }), customer.id);
+  await page.goto(BASIS + '?testmodus#/angebote/' + offer.id); await wait();
+  ok(await page.locator('.kopf-knoepfe .btn-signal').count() === 1, 'Angebotsentwurf hat genau einen hervorgehobenen Hauptknopf');
+  ok(!(await page.locator('.ablauf').innerText()).includes('Zum Angebot'), 'Zusätzlicher „Zum Angebot“-Knopf entfernt');
+  ok(await page.locator('.mehr-aktionen summary').innerText() === 'Mehr …', 'Weitere Angebotsaktionen sind unter „Mehr …“ gebündelt');
+  const print = await page.locator('[data-a=angebotDruck]').count();
+  ok(print === 1 && await page.locator('[data-a=angebotDruck]').evaluate(el => !!el.closest('.mehr-aktionen')), 'Drucken ist eine zusätzliche Angebotsaktion');
+  await page.click('.mehr-aktionen summary'); await wait();
+  ok(await page.locator('.mehr-aktionen').evaluate(el => el.open), 'Mehr-Aktionen-Menü lässt sich öffnen');
+
+  await page.goto(BASIS + '?testmodus#/anfragen'); await wait();
+  ok(await page.locator('.pipeline').count() === 0, 'Anfragen öffnen am Handy als Liste');
+  const toastOne = await page.evaluate(() => { U.toast('Erste Meldung'); U.toast('Zweite Meldung'); return document.querySelectorAll('#toasts .toast').length; });
+  ok(toastOne === 1, 'Es wird höchstens eine Toast-Meldung gleichzeitig angezeigt');
+  page.evaluate(() => { void U.dialog('UX-Test', '<p>Dialog schließen</p>'); });
+  await wait(100);
+  await page.goto(BASIS + '?testmodus#/kunden'); await wait();
+  ok(await page.locator('dialog[open]').count() === 0, 'Offener Dialog schließt beim Seitenwechsel');
+  ok(errors.length === 0, 'Keine JavaScript-Fehler: ' + JSON.stringify(errors.slice(0, 3)));
+  await browser.close();
+  console.log(failures.length ? `\n${failures.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN');
+  process.exit(failures.length ? 1 : 0);
+})();

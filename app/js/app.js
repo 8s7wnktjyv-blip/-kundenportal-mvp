@@ -11,7 +11,7 @@
     ["Alltag", [["uebersicht", "Übersicht"], ["assistent", "Assistent"], ["anfragen", "Anfragen"], ["nachfassen", "Nachfassen"], ["kunden", "Kunden"], ["kalender", "Kalender"], ["suche", "Suche"]]],
     ["Baustelle", [["auftraege", "Aufträge"], ["plantafel", "Plantafel"], ["berichte", "Regieberichte"], ["bautagebuch", "Bautagesberichte"], ["maengel", "Mängel"], ["kolonnen", "Kolonnen"], ["zeiten", "Zeiterfassung"], ["protokolle", "Protokolle"], ["aufmass", "Aufmaß"], ["material", "Material"], ["lager", "Lager"], ["dokumente", "Dokumente"]]],
     ["Büro & Geld", [["angebote", "Angebote"], ["katalog", "Katalog"], ["bauteilpreise", "Bauteil-Preise"], ["vorlagen", "Vorlagen"], ["rechnungen", "Rechnungen"], ["belege", "Eingangsrechnungen"], ["finanzen", "Finanzen"], ["kasse", "Kassenbuch"], ["steuer", "Umsatzsteuer"], ["stundensatz", "Stundensatz"], ["wartungen", "Wartungsverträge"], ["ablaeufe", "Abläufe"], ["auswertungen", "Auswertungen"]]],
-    ["Betrieb", [["team", "Team"], ["einstellungen", "Einstellungen"]]],
+    ["Betrieb", [["einstellungen", "Einstellungen"]]],
     ["Hilfe", [["hilfe", "So geht's"]]]
   ];
   // „Einfach“: die 9 Bereiche, die ein Betrieb jeden Tag braucht. „Alle“ zeigt das ganze Menü. Wird je Browser gemerkt.
@@ -42,9 +42,9 @@
   };
   var svg = function (n) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; };
   var UNTEN = {
-    gf: [["uebersicht", "Heute", "heute"], ["anfragen", "Anfragen", "post"], ["auftraege", "Aufträge", "auftrag"], ["assistent", "Assistent", "mikro"]],
-    buero: [["uebersicht", "Heute", "heute"], ["anfragen", "Anfragen", "post"], ["rechnungen", "Rechnungen", "euro"], ["assistent", "Assistent", "mikro"]],
-    aussen: [["uebersicht", "Heute", "heute"], ["anfragen", "Anfragen", "post"], ["kalender", "Kalender", "kalender"], ["assistent", "Assistent", "mikro"]],
+    gf: [["uebersicht", "Heute", "heute"], ["anfragen", "Anfragen", "post"], ["auftraege", "Aufträge", "auftrag"], ["kalender", "Kalender", "kalender"]],
+    buero: [["uebersicht", "Heute", "heute"], ["anfragen", "Anfragen", "post"], ["rechnungen", "Rechnungen", "euro"]],
+    aussen: [["uebersicht", "Heute", "heute"], ["anfragen", "Anfragen", "post"], ["kalender", "Kalender", "kalender"]],
     monteur: [["uebersicht", "Heute", "heute"], ["kalender", "Kalender", "kalender"], ["zeiten", "Zeit", "uhr"], ["berichte", "Bericht", "stift"]]
   };
   var RECHTE = {
@@ -61,7 +61,7 @@
   var EDITION_VIEW = { nachfassen: "nachfassen", plantafel: "plantafel", ablaeufe: "automatisierungen" };
   K.editionGrund = function (view) { return EDITION_VIEW[view] && !K.hat(EDITION_VIEW[view]) ? { funktion: EDITION_VIEW[view] } : null; };
   K.ladeFunktionen = async function () { try { var f = await DB.rpc("meine_funktionen", {}); K.funktionen = Array.isArray(f) ? f : null; } catch (e) { K.funktionen = null; } };
-  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; if (K.editionGrund(view)) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "kolonnen") return r === "gf" || r === "buero"; if (view === "team" || view === "einstellungen") return r === "gf" || (view === "team" && r === "buero"); return !l || l.indexOf(view) > -1; };
+  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; if (K.editionGrund(view)) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "kolonnen") return r === "gf" || r === "buero"; if (view === "team") return r === "gf" || r === "buero"; if (view === "einstellungen") return r === "gf" || r === "buero"; return !l || l.indexOf(view) > -1; };
   K.rolleName = { gf: "Geschäftsführung", buero: "Büro", aussen: "Außendienst", monteur: "Montagekraft" };
   K.mitgliedName = function (id) { var m = K.ctx.team.filter(function (x) { return x.user_id === id; })[0]; return m ? m.name : ""; };
 
@@ -78,6 +78,7 @@
   K.kopf = function (titel, text, knoepfe) {
     return '<div class="seite-kopf"><div><h1>' + h(titel) + "</h1>" + (text ? "<p>" + h(text) + "</p>" : "") + "</div>" + (knoepfe ? '<div class="kopf-knoepfe">' + knoepfe + "</div>" : "") + "</div>";
   };
+  K.mehrAktionen = function (inhalt) { return '<details class="mehr-aktionen"><summary class="btn btn-outline">Mehr …</summary><div class="mehr-aktionen-menu" data-mehr-menu>' + inhalt + "</div></details>"; };
   K.leer = function (text, knopf) { return '<div class="leer"><p>' + h(text) + "</p>" + (knopf || "") + "</div>"; };
   K.status = function (s, liste) { var x = liste[s] || [s, ""]; return '<span class="pill ' + x[1] + '">' + h(x[0]) + "</span>"; };
   K.portalLink = function (art, token) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "portal.html" + (/[?&]testmodus\b/.test(location.search) ? "?testmodus" : "") + "#" + art + "=" + token; };
@@ -164,6 +165,8 @@
       K.ctx.ich = mg[0];
       K.ctx.betrieb = await DB.eins("betriebe", mg[0].betrieb_id);
       K.ctx.team = await DB.liste("mitglieder", { wo: { betrieb_id: K.ctx.betrieb.id }, sortiere: "name.asc" });
+      K.kundenAnredeAktiv = DB.modus === "lokal";
+      if (DB.modus !== "lokal") { try { await K.liste("kunden", { select: "id,anrede", limit: 1 }); K.kundenAnredeAktiv = true; } catch (x) { K.kundenAnredeAktiv = false; } }
       await K.ladeFunktionen();
       rahmen(); zeigen();
     } catch (x) {
@@ -192,6 +195,8 @@
   async function zeigen() {
     navModus();
     if (!K.ctx.betrieb) return;
+    var route = location.hash || "#/uebersicht";
+    if (K.aktRoute !== route) { if (U.dialogSchliessen) U.dialogSchliessen(); K.aktRoute = route; }
     var teile = (location.hash.replace(/^#\/?/, "") || "uebersicht").split("/"), view = teile[0], id = teile[1], extra = teile[2];
     if (!K.views[view]) { view = "uebersicht"; id = null; history.replaceState(null, "", location.pathname + location.search + "#/uebersicht"); }
     K.aktView = view;

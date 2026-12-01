@@ -26,6 +26,10 @@
   };
   K.KANAL = { telefon: "Telefon", email: "E-Mail", whatsapp: "WhatsApp", formular: "Website-Formular", empfehlung: "Empfehlung", portal: "Portal", sonstiges: "Sonstiges" };
   K.kundenMap = async function () { var m = {}; (await K.liste("kunden", { select: "id,name,ort,email,telefon,strasse,plz" })).forEach(function (k) { m[k.id] = k; }); return m; };
+  K.kundenAnredeFeld = function (wert) {
+    return U.feld("anrede", "Anrede", wert || "keine_angabe", { optionen: [["herr", "Herr"], ["frau", "Frau"], ["familie", "Familie"], ["firma", "Firma"], ["keine_angabe", "Keine Angabe"]], attr: K.kundenAnredeAktiv ? "" : " disabled" }) + (K.kundenAnredeAktiv ? "" : '<p class="still">Anrede wird nach dem Einspielen von Supabase-Update 023 gespeichert.</p>');
+  };
+  K.angebotsEinleitung = function (kunde, text) { return U.angebotsEinleitung(kunde, text); };
   K.kundeWahl = async function (name, wert, mitNeu) {
     var ks = await K.liste("kunden", { select: "id,name,ort", sortiere: "name.asc" }), lid = "kl-" + Math.random().toString(36).slice(2, 7);
     var label = function (k) { return k.name + (k.ort ? ", " + k.ort : ""); }, akt = ks.filter(function (k) { return k.id === wert; })[0];
@@ -48,7 +52,9 @@
     if (d.kunde_id) return d.kunde_id;
     if (!String(d.k_name || "").trim()) throw new Error("Bitte einen Kunden wählen oder den Namen eines neuen Kunden eingeben.");
     var doppelt = await K.dublettenOk({ name: d.k_name, email: d.k_email, telefon: d.k_telefon }, true); if (doppelt && doppelt.id) return doppelt.id; if (doppelt === false) throw new Error("Abgebrochen.");
-    var k = await K.neu("kunden", { name: d.k_name.trim(), telefon: d.k_telefon || null, email: d.k_email || null, strasse: d.k_strasse || null, plz: d.k_plz || null, ort: d.k_ort || null, quelle: d.kanal || null });
+    var neuerKunde = { name: d.k_name.trim(), telefon: d.k_telefon || null, email: d.k_email || null, strasse: d.k_strasse || null, plz: d.k_plz || null, ort: d.k_ort || null, quelle: d.kanal || null };
+    if (K.kundenAnredeAktiv) neuerKunde.anrede = d.anrede || "keine_angabe";
+    var k = await K.neu("kunden", neuerKunde);
     await K.verlauf("kunde", k.id, "Kunde angelegt"); return k.id;
   };
   // Dublettenprüfung: gleicher Name, gleiche E-Mail oder gleiche Telefonnummer
@@ -62,7 +68,9 @@
       [{ wert: "", text: "Abbrechen" }].concat(nehmenAnbieten ? [{ wert: "nehmen", text: "Diesen Kunden nehmen", primaer: true }] : []).concat([{ wert: "neu", text: "Trotzdem neu anlegen" }]));
     if (!r) return false; if (r.wert === "nehmen") return t; return true;
   };
-  var neuerKundeFelder = '<details class="neu-kunde"><summary>Neuen Kunden anlegen</summary><div class="raster">' + U.feld("k_name", "Name", "") + U.feld("k_telefon", "Telefon", "", { typ: "tel" }) + U.feld("k_email", "E-Mail", "", { typ: "email" }) + U.feld("k_strasse", "Straße", "") + U.feld("k_plz", "PLZ", "") + U.feld("k_ort", "Ort", "") + "</div></details>";
+  function neuerKundeFelder() {
+    return '<details class="neu-kunde"><summary>Neuen Kunden anlegen</summary><div class="raster">' + U.feld("k_name", "Name", "") + K.kundenAnredeFeld("keine_angabe") + U.feld("k_telefon", "Telefon", "", { typ: "tel" }) + U.feld("k_email", "E-Mail", "", { typ: "email" }) + U.feld("k_strasse", "Straße", "") + U.feld("k_plz", "PLZ", "") + U.feld("k_ort", "Ort", "") + "</div></details>";
+  }
 
   /* ---------- Übersicht ---------- */
   V.uebersicht = async function () {
@@ -81,13 +89,25 @@
     var faellig = ang.filter(function (a) { return K.nachfassFaellig(a).faellig; });
     var wart = K.wartungenFaellig ? await K.wartungenFaellig() : [], knapp = K.lagerKnapp && K.darf("material") ? await K.lagerKnapp() : [];
     var ueber = re.filter(function (x) { return x.faellig && x.faellig < heute; });
-    var kpi = function (t, w, s, link, farbe) { return '<a class="kpi farbig ' + (farbe || "") + '" href="#/' + link + '"><span>' + h(t) + '</span><b data-zaehl>' + w + "</b><small>" + h(s) + "</small></a>"; };
+    var anzahlText = function (n, einzahl, mehrzahl) { return n + " " + (n === 1 ? einzahl : mehrzahl); };
+    var kpis = [];
+    if (K.darf("anfragen") && anf.length) kpis.push(kpi("Neue Anfragen", anf.length, anzahlText(anf.length, "wartet auf Sie", "warten auf Sie"), "anfragen", "k-blau"));
+    if (vertr && faellig.length) kpis.push(kpi("Nachfassen fällig", faellig.length, anzahlText(faellig.length, "Angebot ohne Antwort", "Angebote ohne Antwort"), "nachfassen", "k-orange"));
+    if (vertr && ang.length) {
+      var offenWert = ang.reduce(function (s, a) { return s + (+a.netto || 0); }, 0);
+      kpis.push(kpi("Offene Angebote", offenWert > 0 ? U.eur(offenWert) : ang.length, anzahlText(ang.length, "gesendetes Angebot", "gesendete Angebote") + (offenWert > 0 ? ", netto" : " ohne Wert"), "angebote", "k-lila"));
+    }
+    if (au.length) {
+      var auftragsWert = au.reduce(function (s, a) { return s + (+a.wert_netto || 0); }, 0);
+      kpis.push(kpi("Aufträge aktiv", au.length, !K.darf("angebote") ? "in Arbeit oder geplant" : auftragsWert > 0 ? U.eur(auftragsWert) + " netto" : "in Arbeit oder geplant", "auftraege", "k-gruen"));
+    }
+    if (fin && ueber.length) {
+      var ueberWert = ueber.reduce(function (s, x) { return s + (+x.brutto || 0); }, 0);
+      kpis.push(kpi("Überfällig", ueber.length, ueberWert > 0 ? U.eur(ueberWert) + " · " + anzahlText(ueber.length, "Rechnung", "Rechnungen") : anzahlText(ueber.length, "Rechnung", "Rechnungen"), "rechnungen", "k-rot"));
+    }
     var gruss = new Date().getHours() < 11 ? "Guten Morgen" : new Date().getHours() < 18 ? "Guten Tag" : "Guten Abend";
     return K.kopf(gruss + ", " + c.ich.name.split(" ")[0], "Das steht heute an – " + new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + ".") + (K.startCheckliste ? await K.startCheckliste() : "") +
-      '<div class="kpis">' + (K.darf("anfragen") ? kpi("Neue Anfragen", anf.length, "warten auf Sie", "anfragen", "k-blau") : "") +
-        (vertr ? kpi("Nachfassen fällig", faellig.length, "Angebote ohne Antwort", "nachfassen", "k-orange") + kpi("Offene Angebote", U.eur(ang.reduce(function (s, a) { return s + (+a.netto); }, 0)), ang.length + " gesendet, netto", "angebote", "k-lila") : "") +
-        kpi("Aufträge aktiv", au.length, !K.darf("angebote") ? "in Arbeit oder geplant" : U.eur(au.reduce(function (s, a) { return s + (+a.wert_netto); }, 0)) + " netto", "auftraege", "k-gruen") +
-        (fin ? kpi("Überfällig", U.eur(ueber.reduce(function (s, x) { return s + (+x.brutto); }, 0)), ueber.length + " Rechnungen", "rechnungen", ueber.length ? "k-rot" : "k-grau") : "") + "</div>" +
+      (kpis.length ? '<div class="kpis">' + kpis.join("") + "</div>" : "") +
       '<div class="raster-2">' +
         '<section class="karte"><h2>Termine heute und morgen</h2>' + (ter.length ? '<ul class="liste">' + ter.map(function (t) { return '<li><a href="#/kalender/' + t.id + '"><b>' + (t.beginn.slice(0, 10) === heute ? "Heute" : "Morgen") + " " + U.zeit(t.beginn) + "</b> " + h(t.titel) + (t.kunde_id && km[t.kunde_id] ? " – " + h(km[t.kunde_id].name) : "") + "</a></li>"; }).join("") + "</ul>" : '<p class="still">Keine Termine.</p>') + '<a class="mehr" href="#/kalender">Zum Kalender</a></section>' +
         '<section class="karte"><h2>Offene Aufgaben</h2>' + (auf.length ? '<ul class="liste">' + auf.slice(0, 8).map(function (a) { return '<li><label class="chk"><input type="checkbox" data-a="aufgabeErledigt" data-id="' + a.id + '"> ' + h(a.titel) + (a.faellig ? " <small>bis " + U.datum(a.faellig) + "</small>" : "") + "</label></li>"; }).join("") + "</ul>" : '<p class="still">Alles erledigt.</p>') + "</section>" +
@@ -120,7 +140,7 @@
     return K.kopf("Neue Anfrage", "Was will der Kunde? Je genauer, desto schneller wird das Angebot.") +
       '<form class="karte formular" data-f="anfrageNeu"><div class="raster">' +
         U.feld("kanal", "Woher kam die Anfrage?", "telefon", { optionen: Object.keys(K.KANAL).map(function (k) { return [k, K.KANAL[k]]; }) }) +
-        (await K.kundeWahl("kunde_id", "", true)) + "</div>" + neuerKundeFelder +
+        (await K.kundeWahl("kunde_id", "", true)) + "</div>" + neuerKundeFelder() +
         '<div class="raster">' + U.feld("betreff", "Worum geht es?", "", { pflicht: true, max: 200, breit: true, ph: "z. B. Bad renovieren, Heizung tauschen" }) +
         U.feld("beschreibung", "Beschreibung", "", { typ: "textarea", breit: true, zeilen: 4 }) + U.feld("ort", "Ort der Arbeiten", "") + U.feld("wert_geschaetzt", "Geschätzter Wert (€, optional)", "", { typ: "number" }) + "</div>" +
         '<div class="knoepfe"><a class="btn btn-outline" href="#/anfragen">Abbrechen</a><button class="btn btn-signal" type="submit">Anfrage speichern</button></div></form>';
@@ -181,7 +201,7 @@
     k = k || {};
     return (k.id ? "" : K.kopf("Neuer Kunde")) + '<form class="karte formular" data-f="kunde" data-id="' + (k.id || "") + '"><h2>' + (k.id ? "Stammdaten" : "Daten") + '</h2><div class="raster">' +
       U.feld("name", "Name / Firma", k.name, { pflicht: true }) + U.feld("art", "Art", k.art || "privat", { optionen: [["privat", "Privatkunde"], ["firma", "Firma"], ["hausverwaltung", "Hausverwaltung"], ["oeffentlich", "Öffentlicher Auftraggeber"]] }) +
-      U.feld("ansprechpartner", "Ansprechpartner", k.ansprechpartner) + U.feld("telefon", "Telefon", k.telefon, { typ: "tel" }) + U.feld("email", "E-Mail", k.email, { typ: "email" }) +
+      U.feld("ansprechpartner", "Ansprechpartner", k.ansprechpartner) + K.kundenAnredeFeld(k.anrede) + U.feld("telefon", "Telefon", k.telefon, { typ: "tel" }) + U.feld("email", "E-Mail", k.email, { typ: "email" }) +
       U.feld("strasse", "Straße und Nr.", k.strasse) + U.feld("plz", "PLZ", k.plz) + U.feld("ort", "Ort", k.ort) +
       U.feld("rechnungsadresse", "Abweichende Rechnungsadresse", k.rechnungsadresse, { typ: "textarea", zeilen: 2, ph: "nur ausfüllen, wenn anders als oben" }) +
       U.feld("weitere", "Weitere Ansprechpartner (je Zeile: Name, Telefon, E-Mail)", (k.ansprechpartner_liste || []).map(function (a) { return [a.name, a.telefon, a.email].filter(Boolean).join(", "); }).join("\n"), { typ: "textarea", zeilen: 2 }) +
@@ -194,6 +214,7 @@
     var weitere = String(d.weitere || "").split("\n").map(function (z) { var t = z.split(",").map(function (x) { return x.trim(); }); return t[0] ? { name: t[0], telefon: t.find(function (x) { return /\d{4,}/.test(x) && !/@/.test(x); }) || "", email: t.find(function (x) { return /@/.test(x); }) || "" } : null; }).filter(Boolean);
     var obj = { name: d.name.trim(), art: d.art, ansprechpartner: d.ansprechpartner || null, telefon: d.telefon || null, email: d.email || null, strasse: d.strasse || null, plz: d.plz || null, ort: d.ort || null, notiz: d.notiz || null, bewertung_ok: !!d.bewertung_ok,
       rechnungsadresse: d.rechnungsadresse || null, ansprechpartner_liste: weitere, ust_id: d.ust_id || null, leitweg_id: d.leitweg_id || null };
+    if (K.kundenAnredeAktiv) obj.anrede = d.anrede || "keine_angabe";
     if (f.dataset.id) { await DB.aendern("kunden", f.dataset.id, obj); U.toast("Gespeichert."); K.neuLaden(); }
     else { if (!(await K.dublettenOk(obj))) return; var k = await K.neu("kunden", obj); await K.verlauf("kunde", k.id, "Kunde angelegt"); K.go("kunden/" + k.id); }
   };
@@ -230,12 +251,12 @@
     var l = alle.filter(function (a) { return g[filt].indexOf(a.status) > -1; });
     return K.kopf("Angebote", "Erstellen, versenden, nachfassen.", '<button class="btn btn-outline" data-a="gaebImport">Ausschreibung (GAEB) einlesen</button><button class="btn btn-outline" data-a="angeboteImport">Offene Angebote importieren</button><a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>') +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="ang-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { offen: "Offen", angenommen: "Angenommen", abgelehnt: "Abgelehnt" }[x] + " " + alle.filter(function (a) { return g[x].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Nr.</th><th>Titel</th><th>Kunde</th><th>Status</th><th>Gültig bis</th><th class="r">Netto</th></tr></thead><tbody>' + l.map(function (a) {
-        return '<tr data-link="#/angebote/' + a.id + '"><td><a href="#/angebote/' + a.id + '">' + h(a.nr) + "</a></td><td>" + h(a.titel) + "</td><td>" + h(km[a.kunde_id] ? km[a.kunde_id].name : "–") + "</td><td>" + K.status(a.status, K.ST.angebot) + "</td><td>" + U.datum(a.gueltig_bis) + '</td><td class="r">' + U.eur(a.netto) + "</td></tr>";
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Angebot</th><th>Status</th><th>Gültig bis</th><th class="r">Netto</th></tr></thead><tbody>' + l.map(function (a) {
+        return '<tr data-link="#/angebote/' + a.id + '"><td><a href="#/angebote/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Angebot ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.angebot) + "</td><td>" + U.datum(a.gueltig_bis) + '</td><td class="r">' + U.eur(a.netto) + "</td></tr>";
       }).join("") + "</tbody></table></div>" : K.leer("Keine Angebote in dieser Ansicht."));
   };
   async function angebotNeu() {
-    return K.kopf("Neues Angebot") + '<form class="karte formular" data-f="angebotNeu"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true, ph: "z. B. Badsanierung EG" }) + "</div>" + neuerKundeFelder +
+    return K.kopf("Neues Angebot") + '<form class="karte formular" data-f="angebotNeu"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true, ph: "z. B. Badsanierung EG" }) + "</div>" + neuerKundeFelder() +
       '<div class="knoepfe"><a class="btn btn-outline" href="#/angebote">Abbrechen</a><button class="btn btn-signal">Weiter zu den Positionen</button></div></form>';
   }
   K.formular.angebotNeu = async function (d) {
@@ -293,23 +314,39 @@
     var au = await K.liste("auftraege", { wo: { angebot_id: id } }), nt = K.nachtragVon ? await K.nachtragVon(a) : null;
     if (nt) au = [nt.au];   // Nachtrag gehört schon zu einem Auftrag
     K._angebot = a;
-    var knoepfe = '<a class="btn btn-outline" href="#/angebote">Zurück</a><button class="btn btn-outline" data-a="angebotDruck" data-id="' + id + '">Drucken / PDF</button>' +
-      (offen ? '<button class="btn btn-signal" data-a="angebotSenden" data-id="' + id + '">Senden</button>' : "") +
-      (offen || a.status === "gesendet" ? '<button class="btn btn-outline" data-a="angebotVorOrt" data-id="' + id + '" title="Kunde unterschreibt direkt auf diesem Gerät">Vor Ort unterschreiben</button>' : "") +
-      (a.status === "gesendet" ? '<button class="btn btn-outline" data-a="angebotLink" data-id="' + id + '">Kundenlink</button><button class="btn btn-signal" data-a="angebotAngenommen" data-id="' + id + '">Angenommen</button><button class="btn btn-ghost" data-a="angebotAbgelehnt" data-id="' + id + '">Abgelehnt</button>' : "") +
-      (a.status === "angenommen" && !au.length ? '<button class="btn btn-signal" data-a="auftragAusAngebot" data-id="' + id + '">Auftrag anlegen</button>' : "") +
-      (nt ? '<a class="btn btn-outline" href="#/auftraege/' + nt.au.id + '">Zum Auftrag ' + h(nt.au.nr) + "</a>" + (a.status === "angenommen" && !nt.eintrag.uebernommen ? '<button class="btn btn-signal" data-a="nachtragUebernehmen" data-id="' + id + '">Zum Auftragswert hinzufügen</button>' : "") : "") +
-      (!offen ? '<button class="btn btn-ghost" data-a="angebotKopie" data-id="' + id + '">Als neuen Entwurf kopieren</button>' : "") +
-      '<button class="btn btn-ghost" data-a="alsVorlage" data-id="' + id + '">Als Vorlage speichern</button>' +
-      (a.positionen.some(function (p) { return p.gaeb; }) ? '<button class="btn btn-outline" data-a="gaebExport" data-id="' + id + '">GAEB-Angebot (.x84)</button>' : "") +
-      (a.status !== "entwurf" ? '<button class="btn btn-ghost" data-a="portalSperren" data-t="angebote" data-id="' + id + '">' + (a.portal_aktiv === false ? "Kundenlink freigeben" : "Kundenlink sperren") + "</button>" : "");
+    var mehr = [], primaer = function (aktion, text) { return '<button class="btn btn-signal" data-a="' + aktion + '" data-id="' + id + '">' + text + "</button>"; };
+    var druck = '<button class="btn btn-outline" data-a="angebotDruck" data-id="' + id + '">Drucken / PDF</button>', kopie = '<button class="btn btn-outline" data-a="angebotKopie" data-id="' + id + '">Als neuen Entwurf kopieren</button>';
+    if (offen) {
+      primaer = primaer("angebotSenden", "Angebot senden");
+      mehr.push(druck, '<button class="btn btn-outline" data-a="angebotVorOrt" data-id="' + id + '" title="Kunde unterschreibt direkt auf diesem Gerät">Vor Ort unterschreiben</button>', '<button class="btn btn-ghost gefahr" data-a="angebotLoeschen" data-id="' + id + '">Entwurf löschen</button>');
+    } else if (a.status === "gesendet") {
+      primaer = primaer("erinnern", "Erinnerung senden");
+      mehr.push(druck, '<button class="btn btn-outline" data-a="angebotVorOrt" data-id="' + id + '" title="Kunde unterschreibt direkt auf diesem Gerät">Vor Ort unterschreiben</button>', '<button class="btn btn-outline" data-a="angebotLink" data-id="' + id + '">Kundenlink</button>', '<button class="btn btn-outline" data-a="angebotAngenommen" data-id="' + id + '">Angenommen</button>', '<button class="btn btn-outline" data-a="angebotAbgelehnt" data-id="' + id + '">Abgelehnt</button>');
+    } else if (a.status === "angenommen" && nt && !nt.eintrag.uebernommen) {
+      primaer = primaer("nachtragUebernehmen", "Zum Auftragswert hinzufügen");
+      mehr.push('<a class="btn btn-outline" href="#/auftraege/' + nt.au.id + '">Zum Auftrag ' + h(nt.au.nr) + "</a>", druck, kopie);
+    } else if (a.status === "angenommen" && !au.length) {
+      primaer = primaer("auftragAusAngebot", "Auftrag anlegen");
+      mehr.push(druck, kopie);
+    } else if (a.status === "angenommen" && au.length) {
+      primaer = '<a class="btn btn-signal" href="#/auftraege/' + au[0].id + '">Zum Auftrag</a>';
+      mehr.push(druck, kopie);
+    } else {
+      primaer = kopie.replace("btn-outline", "btn-signal");
+      mehr.push(druck);
+    }
+    if (!offen) mehr.push('<button class="btn btn-outline" data-a="alsVorlage" data-id="' + id + '">Als Vorlage speichern</button>');
+    if (a.positionen.some(function (p) { return p.gaeb; })) mehr.push('<button class="btn btn-outline" data-a="gaebExport" data-id="' + id + '">GAEB-Angebot (.x84)</button>');
+    if (a.status !== "entwurf") mehr.push('<button class="btn btn-outline" data-a="portalSperren" data-t="angebote" data-id="' + id + '">' + (a.portal_aktiv === false ? "Kundenlink freigeben" : "Kundenlink sperren") + "</button>");
+    if (!offen && a.status !== "angenommen") mehr.push(kopie);
+    var knoepfe = '<a class="btn btn-outline" href="#/angebote">Zurück</a>' + primaer + (mehr.length ? K.mehrAktionen(mehr.join("")) : "");
     return K.kopf("Angebot " + a.nr, (k ? k.name + " · " : "") + K.ST.angebot[a.status][0] + (a.gesendet_at ? " am " + U.datum(a.gesendet_at) : "") + (a.angenommen_name ? " · angenommen von " + a.angenommen_name : ""), knoepfe) +
       (au.length ? '<p class="hinweis-box">Auftrag: <a href="#/auftraege/' + au[0].id + '">' + h(au[0].nr) + "</a></p>" : "") +
       '<form class="karte formular" data-f="angebot" data-id="' + id + '" id="ang-form"><div class="raster">' + (offen ? (await K.kundeWahl("kunde_id", a.kunde_id)) + U.feld("titel", "Titel", a.titel, { pflicht: true }) : "<div class=\"fld\"><label>Kunde</label><p>" + h(k ? k.name : "–") + "</p></div><div class=\"fld\"><label>Titel</label><p>" + h(a.titel) + "</p></div>") +
         (offen ? U.feld("einleitung", "Einleitungstext", a.einleitung, { typ: "textarea", breit: true, zeilen: 2 }) : "") + "</div>" +
         '<div class="pe-wrap">' + K.posEditor(a.positionen, offen) + "</div>" +
         (offen ? "" : "") + '<div class="summen"><span>Netto <b id="s-netto">' + U.eur(s.netto) + "</b></span><span>USt. " + U.zahlText(a.mwst) + ' % <b id="s-mwst">' + U.eur(s.mwst) + '</b></span><span class="gesamt">Gesamt <b id="s-brutto">' + U.eur(s.brutto) + "</b></span></div>" +
-        (offen ? '<div class="knoepfe"><span class="still" id="ang-stand"></span><button class="btn btn-signal" type="submit">Speichern</button><button class="btn btn-ghost gefahr" type="button" data-a="angebotLoeschen" data-id="' + id + '">Entwurf löschen</button></div>' : "") + "</form>" +
+        (offen ? '<div class="knoepfe"><span class="still" id="ang-stand"></span><button class="btn btn-outline" type="submit">Speichern</button></div>' : "") + "</form>" +
       (a.unterschrift ? '<section class="karte"><h2>Unterschrift des Kunden</h2><img class="unterschrift-bild" src="' + h(a.unterschrift) + '" alt="Unterschrift"><p>' + h(a.angenommen_name || "") + ", " + U.datumZeit(a.angenommen_at) + "</p></section>" : "") +
       (await K.verlaufHtml("angebot", id));
   }
@@ -328,7 +365,7 @@
   K.aktion.angebotDruck = async function (el) {
     await angebotSpeichernFallsOffen();
     var a = await DB.eins("angebote", el.dataset.id), k = a.kunde_id ? await DB.eins("kunden", a.kunde_id) : {}, b = K.ctx.betrieb;
-    U.drucken(U.dokument({ betrieb: b, kunde: k, titelArt: "Angebot", nr: a.nr, betreff: a.titel, einleitung: "Sehr geehrte Damen und Herren,\n" + (a.einleitung || ""), positionen: a.positionen, mwst: a.mwst, steuerfall: a.steuerfall === "13b" || b.kleinunternehmer ? (b.kleinunternehmer ? "kleinunternehmer" : "13b") : "normal",
+    U.drucken(U.dokument({ betrieb: b, kunde: k, titelArt: "Angebot", nr: a.nr, betreff: a.titel, einleitung: K.angebotsEinleitung(k, a.einleitung), positionen: a.positionen, mwst: a.mwst, steuerfall: a.steuerfall === "13b" || b.kleinunternehmer ? (b.kleinunternehmer ? "kleinunternehmer" : "13b") : "normal",
       hinweise: b.kleinunternehmer ? ["Als Kleinunternehmer gemäß § 19 UStG berechnen wir keine Umsatzsteuer."] : [],
       meta: [["Datum", U.datum(a.gesendet_at || new Date())], ["Gültig bis", U.datum(a.gueltig_bis || U.plusTage(null, b.angebot_gueltig_tage))], ["Ihr Ansprechpartner", K.ctx.ich.name]],
       schluss: "Optionale Positionen sind nicht in der Gesamtsumme enthalten. Wir freuen uns auf Ihren Auftrag.\n\nMit freundlichen Grüßen\n" + K.ctx.ich.name }), "Angebot " + a.nr);
@@ -426,13 +463,13 @@
     U.toast("Auftrag " + au.nr + " angelegt."); K.go("auftraege/" + au.id);
   };
   V.auftraege = async function (id, tab) {
-    if (id === "neu") return K.kopf("Neuer Auftrag", "Ohne Angebot, z. B. für Kleinaufträge oder Wartung.") + '<form class="karte formular" data-f="auftragNeu"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true }) + U.feld("wert_netto", "Auftragswert netto (€)", "", { typ: "number" }) + U.feld("start", "Start", U.plusTage(null, 1), { typ: "date" }) + "</div>" + neuerKundeFelder + '<div class="knoepfe"><a class="btn btn-outline" href="#/auftraege">Abbrechen</a><button class="btn btn-signal">Anlegen</button></div></form>';
+    if (id === "neu") return K.kopf("Neuer Auftrag", "Ohne Angebot, z. B. für Kleinaufträge oder Wartung.") + '<form class="karte formular" data-f="auftragNeu"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true }) + U.feld("wert_netto", "Auftragswert netto (€)", "", { typ: "number" }) + U.feld("start", "Start", U.plusTage(null, 1), { typ: "date" }) + "</div>" + neuerKundeFelder() + '<div class="knoepfe"><a class="btn btn-outline" href="#/auftraege">Abbrechen</a><button class="btn btn-signal">Anlegen</button></div></form>';
     if (id) return auftragDetail(id, tab || "ueberblick");
     var filt = sessionStorage.getItem("au-filter") || "aktiv", alle = await K.liste("auftraege", { sortiere: "created_at.desc" }), km = await K.kundenMap();
     var g = { aktiv: ["geplant", "in_arbeit", "pausiert"], abgeschlossen: ["abgeschlossen"], storniert: ["storniert"] }, l = alle.filter(function (a) { return g[filt].indexOf(a.status) > -1; });
     return K.kopf("Aufträge", "Alles zu einem Auftrag an einer Stelle: Termine, Aufgaben, Berichte, Rechnungen.", K.darf("angebote") ? '<a class="btn btn-signal" href="#/auftraege/neu">Neuer Auftrag</a>' : "") +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="au-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { aktiv: "Aktiv", abgeschlossen: "Abgeschlossen", storniert: "Storniert" }[x] + " " + alle.filter(function (a) { return g[x].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Nr.</th><th>Titel</th><th>Kunde</th><th>Status</th><th>Start</th><th class="r">Wert netto</th></tr></thead><tbody>' + l.map(function (a) { return '<tr data-link="#/auftraege/' + a.id + '"><td><a href="#/auftraege/' + a.id + '">' + h(a.nr) + "</a></td><td>" + h(a.titel) + "</td><td>" + h(km[a.kunde_id] ? km[a.kunde_id].name : "–") + "</td><td>" + K.status(a.status, K.ST.auftrag) + "</td><td>" + U.datum(a.start) + '</td><td class="r">' + (K.darf("angebote") ? U.eur(a.wert_netto) : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Keine Aufträge in dieser Ansicht."));
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Auftrag</th><th>Status</th><th>Start</th><th class="r">Wert netto</th></tr></thead><tbody>' + l.map(function (a) { return '<tr data-link="#/auftraege/' + a.id + '"><td><a href="#/auftraege/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Auftrag ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.auftrag) + "</td><td>" + U.datum(a.start) + '</td><td class="r">' + (K.darf("angebote") ? U.eur(a.wert_netto) : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Keine Aufträge in dieser Ansicht."));
   };
   K.formular.auftragNeu = async function (d) {
     var kid = await K.kundeAnlegenAus(d);

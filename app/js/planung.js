@@ -117,7 +117,7 @@
   var SPALTEN = ["neu", "in_pruefung", "besichtigung", "angebot"];
   var altAnfragen = V.anfragen;
   V.anfragen = async function (id, extra) {
-    var board = sessionStorage.getItem("anf-ansicht") !== "liste";
+    var gespeicherteAnsicht = sessionStorage.getItem("anf-ansicht"), board = gespeicherteAnsicht ? gespeicherteAnsicht === "board" : !window.matchMedia("(max-width: 860px)").matches;
     var umschalter = '<div class="ansicht-wahl" role="group" aria-label="Ansicht"><button data-a="anfAnsicht" data-v="liste" aria-pressed="' + !board + '">Liste</button><button data-a="anfAnsicht" data-v="board" aria-pressed="' + board + '">Pipeline</button></div>';
     if (id || !board) { var html = await altAnfragen(id, extra); return id ? html : html.replace('<div class="tabs">', umschalter + '<div class="tabs">'); }
     var r = await Promise.all([K.liste("anfragen", { sortiere: "created_at.desc" }), K.kundenMap(), K.darf("angebote") ? K.liste("angebote", { select: "id,anfrage_id,netto,status,created_at" }) : []]), alle = r[0], km = r[1], ang = r[2];
@@ -132,7 +132,7 @@
     var top = offen.slice().sort(function (x, y) { return prio(y) - prio(x); }).slice(0, 3).filter(function (a) { return prio(a) >= 5; }).map(function (a) { return a.id; });
     var weiter = function (a) {
       var k = km[a.kunde_id] || {}, an = (angVon[a.id] || []).slice().sort(function (x, y) { return String(y.created_at).localeCompare(String(x.created_at)); })[0];
-      var dr = stunden(a) > 24 ? "btn-signal" : "btn-outline";
+      var dr = "btn-outline";
       if (a.status === "neu") return k.telefon ? '<a class="btn ' + dr + ' klein pl-weiter" href="tel:' + h(String(k.telefon).replace(/[^\d+]/g, "")) + '">Anrufen</a>' : '<a class="btn ' + dr + ' klein pl-weiter" href="#/anfragen/' + a.id + '">Antworten</a>';
       if (a.status === "in_pruefung") return '<button class="btn btn-outline klein pl-weiter" data-a="besichtigung" data-id="' + a.id + '">Besichtigung planen</button>';
       if (a.status === "besichtigung") return K.darf("angebote") ? '<button class="btn btn-outline klein pl-weiter" data-a="angebotVorschlag" data-id="' + a.id + '">✦ Angebot vorschlagen</button>' : '<a class="btn btn-outline klein pl-weiter" href="#/aufmass/neu/' + a.id + '">Aufmaß</a>';

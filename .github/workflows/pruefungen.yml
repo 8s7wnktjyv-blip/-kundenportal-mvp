@@ -42,7 +42,7 @@ jobs:
       - name: Update-Dateien sind mit den Migrationen identisch
         run: |
           fehler=0
-          for nr in 013 014 015 016 017 018 019 020 021 022; do
+          for nr in 013 014 015 016 017 018 019 020 021 022 023; do
             kopie="supabase/Kundario_Update_${nr}.sql"
             mig=$(ls supabase/migrations/${nr}_*.sql 2>/dev/null | head -1)
             if [ ! -f "$kopie" ]; then echo "FEHLT: $kopie"; fehler=1; continue; fi
@@ -90,7 +90,17 @@ jobs:
           XML_AUS: ${{ runner.temp }}/kundario-xrechnung.xml
           ZUGFERD_PDF_AUS: ${{ runner.temp }}/kundario-zugferd.pdf
           ZUGFERD_XML_AUS: ${{ runner.temp }}/kundario-zugferd.xml
-        run: sh tools/alle_tests.sh
+          SCREENSHOT_DIR: ${{ runner.temp }}/kundario-web-screenshots
+        run: |
+          mkdir -p "$SCREENSHOT_DIR"
+          sh tools/alle_tests.sh
+      - name: iPhone-Screenshots der Preisseiten sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kundario-website-iphone-390x844
+          path: ${{ runner.temp }}/kundario-web-screenshots/*.png
+          if-no-files-found: ignore
       - name: Java für den KoSIT-Validator bereitstellen
         uses: actions/setup-java@v4
         with:

@@ -27,7 +27,7 @@
     var angenommen = !!(an && an.status === "angenommen") || !!au;
     var B = function (a, id, text, extra) { return '<button class="btn btn-signal klein" data-a="' + a + '" data-id="' + id + '"' + (extra || "") + ">" + text + "</button>"; }, L = function (href, text) { return '<a class="btn btn-signal klein" href="' + href + '">' + text + "</a>"; };
     var kn = {
-      angebot: k.anfrage && !an && K.darf("angebote") ? B("angebotVorschlag", k.anfrage.id, "✦ Angebot vorschlagen") : an && an.status === "entwurf" ? L("#/angebote/" + an.id, "Zum Angebot") : "",
+      angebot: k.anfrage && !an && K.darf("angebote") ? B("angebotVorschlag", k.anfrage.id, "✦ Angebot vorschlagen") : "",
       angenommen: an && an.status === "gesendet" ? B("erinnern", an.id, "Erinnerung senden") : "",
       auftrag: angenommen && !au && an ? B("auftragAusAngebot", an.id, "Auftrag anlegen") : "",
       ausfuehrung: au && K.darf("berichte") ? L("#/berichte/neu/" + au.id, "Bericht schreiben") : "",

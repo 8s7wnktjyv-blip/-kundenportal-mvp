@@ -20,6 +20,12 @@
     if (t === 1) return "gestern"; if (t < 7) return "vor " + t + " Tagen"; return U.datum(d);
   };
   U.uuid = function () { return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(); };
+  U.angebotsEinleitung = function (kunde, text) {
+    var name = String(kunde && (kunde.ansprechpartner || kunde.name) || "").replace(/^(herr|frau|familie|firma)\s+/i, "").trim(), nachname = name.split(/\s+/).pop() || "";
+    var anrede = kunde && kunde.anrede, gruss = anrede === "herr" && nachname ? "Sehr geehrter Herr " + nachname + "," : anrede === "frau" && nachname ? "Sehr geehrte Frau " + nachname + "," : anrede === "familie" && nachname ? "Sehr geehrte Familie " + nachname + "," : "Sehr geehrte Damen und Herren,";
+    var einleitung = String(text || "").replace(/^(\s*)([a-zäöüß])/i, function (m, abstand, buchstabe) { return abstand + buchstabe.toLocaleUpperCase("de-DE"); });
+    return gruss + "\n" + einleitung;
+  };
 
   /* Positionen und Summen (Angebote, Rechnungen) */
   U.posNetto = function (p) { return Math.round((U.zahl(p.menge) * U.zahl(p.preis)) * (1 - U.zahl(p.rabatt) / 100) * 100) / 100; };
@@ -56,13 +62,16 @@
   /* Meldungen */
   U.toast = function (text, art) {
     var w = document.getElementById("toasts"); if (!w) { w = document.createElement("div"); w.id = "toasts"; w.setAttribute("aria-live", "polite"); document.body.appendChild(w); }
+    w.replaceChildren();
     var t = document.createElement("div"); t.className = "toast " + (art || ""); t.textContent = text; w.appendChild(t);
     setTimeout(function () { t.classList.add("weg"); setTimeout(function () { t.remove(); }, 300); }, art === "fehler" ? 6000 : 3500);
   };
   U.fehler = function (e) { console.error(e); U.toast((e && e.message) || "Etwas ist schiefgelaufen.", "fehler"); };
 
   /* Dialog */
+  U.dialogSchliessen = function () { document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); }); };
   U.dialog = function (titel, inhalt, knoepfe) {
+    U.dialogSchliessen();
     return new Promise(function (fertig) {
       var d = document.createElement("dialog"); d.className = "dlg";
       d.innerHTML = '<form method="dialog" class="dlg-form"><header><h2>' + U.h(titel) + '</h2><button class="x" value="" aria-label="Schließen">×</button></header><div class="dlg-inhalt">' + inhalt + '</div><footer>' +
