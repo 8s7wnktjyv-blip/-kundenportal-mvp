@@ -26,14 +26,57 @@
   };
   K.startpaket = function (gewerk) { return (PAKETE[gewerk] || []).concat(ALLGEMEIN); };
 
+  /* Drei Angebotsvorlagen je Gewerk – aus denselben typischen Leistungen, Preise bleiben leer. */
+  K.startpaketVorlagen = function (gewerk) {
+    var gw = PAKETE[gewerk] ? gewerk : "Allgemein", l = K.startpaket(gewerk), leistungen = l.filter(function (x) { return x.typ !== "text"; });
+    var pos = function (x) { return { id: U.uuid(), typ: "pos", text: x.text, menge: 1, einheit: x.einheit || "Stk.", preis: 0 }; };
+    var anfahrt = leistungen.filter(function (x) { return /anfahrt/i.test(x.text); }).slice(0, 1);
+    var arbeit = leistungen.filter(function (x) { return /arbeitsstunde/i.test(x.text); }).slice(0, 1);
+    var wartung = leistungen.filter(function (x) { return /wartung|prüfung|e-check|inspektion/i.test(x.text + " " + x.kategorie); });
+    var standard = leistungen.slice(0, 4);
+    var klein = anfahrt.concat(arbeit).concat(leistungen.filter(function (x) { return !/anfahrt|arbeitsstunde/i.test(x.text); }).slice(0, 2));
+    var pflege = (wartung.length ? wartung.slice(0, 4) : leistungen.slice(0, 3)).concat(anfahrt);
+    return [
+      { titel: gw + ": Standardangebot", einleitung: "vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen folgende Leistungen an:", positionen: standard.map(pos) },
+      { titel: gw + ": Kleinauftrag", einleitung: "vielen Dank für Ihre Anfrage. Für den kleinen Auftrag rechnen wir nach Aufwand ab:", positionen: klein.map(pos) },
+      { titel: gw + ": Wartung und Prüfung", einleitung: "vielen Dank für Ihre Anfrage. Die wiederkehrende Wartung bieten wir wie folgt an:", positionen: pflege.map(pos) }
+    ].filter(function (v) { return v.positionen.length > 0; });
+  };
+
   K.aktion.startpaket = async function () {
     var gw = (K.ctx.betrieb || {}).gewerk || "", l = K.startpaket(gw), da = await K.liste("artikel", {}).catch(function () { return []; });
     var vorh = da.map(function (a) { return String(a.text).toLowerCase(); }), neu = l.filter(function (x) { return vorh.indexOf(x.text.toLowerCase()) < 0; });
-    if (!neu.length) { U.toast("Das Startpaket ist schon in Ihrem Katalog."); return; }
-    var r = await U.dialog("Startpaket " + (PAKETE[gw] ? gw : "Allgemein"), "<p>" + neu.length + " typische Einträge für Ihren Katalog:</p><ul class=\"sp-liste\">" + neu.map(function (x) { return "<li>" + h(x.text) + " <small>" + h(x.kategorie) + "</small></li>"; }).join("") + "</ul><p class=\"still\">Die Preise bleiben leer – tragen Sie Ihre eigenen ein (im Katalog oder direkt im ersten Angebot). Kundario erfindet keine Preise.</p>",
+    var vorlagenDa = await K.liste("vorlagen", {}).catch(function () { return []; });
+    var namen = vorlagenDa.map(function (v) { return String(v.titel); }), vorlagen = K.startpaketVorlagen(gw).filter(function (v) { return namen.indexOf(v.titel) < 0; });
+    if (!neu.length && !vorlagen.length) { U.toast("Das Startpaket ist schon in Ihrem Katalog."); return; }
+    var r = await U.dialog("Startpaket " + (PAKETE[gw] ? gw : "Allgemein"), (neu.length ? "<p>" + neu.length + " typische Einträge für Ihren Katalog:</p><ul class=\"sp-liste\">" + neu.map(function (x) { return "<li>" + h(x.text) + " <small>" + h(x.kategorie) + "</small></li>"; }).join("") + "</ul>" : "") +
+      (vorlagen.length ? "<p>" + vorlagen.length + " Angebotsvorlagen zum Übernehmen mit einem Tipp:</p><ul class=\"sp-liste\">" + vorlagen.map(function (v) { return "<li><b>" + h(v.titel) + "</b> <small>" + v.positionen.length + " Positionen</small></li>"; }).join("") + "</ul>" : "") +
+      "<p class=\"still\">Die Preise bleiben leer – tragen Sie Ihre eigenen ein (im Katalog oder direkt im ersten Angebot). Kundario erfindet keine Preise.</p>",
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "In den Katalog übernehmen", primaer: true }]); if (!r || r.wert !== "ok") return;
     for (var i = 0; i < neu.length; i++) await K.neu("artikel", { typ: neu[i].typ, text: neu[i].text, einheit: neu[i].typ === "text" ? "" : (neu[i].einheit || "Stk."), kategorie: neu[i].kategorie, preis: 0, aktiv: true });
-    U.toast(neu.length + " Einträge übernommen – jetzt Ihre Preise eintragen."); K.neuLaden();
+    for (var j = 0; j < vorlagen.length; j++) await K.neu("vorlagen", { titel: vorlagen[j].titel, einleitung: vorlagen[j].einleitung, positionen: vorlagen[j].positionen });
+    U.toast((neu.length ? neu.length + " Einträge" : "") + (neu.length && vorlagen.length ? " und " : "") + (vorlagen.length ? vorlagen.length + " Vorlagen" : "") + " übernommen – jetzt Ihre Preise eintragen."); K.neuLaden();
+  };
+
+  /* Angebot: die drei Vorlagen des Gewerks mit einem Tipp übernehmen */
+  var altAngDanach = V.angebote.danach;
+  V.angebote.danach = async function (id, extra) {
+    if (altAngDanach) await altAngDanach(id, extra);
+    if (!id || !K._angebot || K._angebot.status !== "entwurf") return;
+    var form = document.getElementById("ang-form"), kn = form && form.querySelector(".knoepfe.links");
+    if (!kn || kn.querySelector("[data-a=vorlageSchnell]")) return;
+    var gw = (K.ctx.betrieb || {}).gewerk || "", vs = (await K.liste("vorlagen", { sortiere: "titel.asc" }).catch(function () { return []; })).filter(function (v) { return String(v.titel).indexOf(gw + ": ") === 0; });
+    if (!vs.length) return;
+    kn.insertAdjacentHTML("beforeend", vs.slice(0, 3).map(function (v) { return '<button type="button" class="btn btn-outline klein" data-a="vorlageSchnell" data-id="' + v.id + '" title="' + h(v.titel) + '">' + h(String(v.titel).replace(gw + ": ", "")) + "</button>"; }).join(""));
+  };
+  K.aktion.vorlageSchnell = async function (el) {
+    var f = document.getElementById("ang-form"); if (!f || !K._angebot) return;
+    var v = await DB.eins("vorlagen", el.dataset.id); if (!v) throw new Error("Vorlage nicht gefunden.");
+    var pos = K.posLesen(f, K._angebot.positionen).filter(function (p) { return p.typ !== "pos" || String(p.text).trim(); });
+    (v.positionen || []).forEach(function (p) { pos.push(Object.assign({}, p, { id: U.uuid() })); });
+    var s = U.summen(pos, K._angebot.mwst);
+    K._angebot = await DB.aendern("angebote", K._angebot.id, { positionen: pos, netto: s.netto, brutto: s.brutto });
+    U.toast((v.positionen || []).length + " Positionen aus „" + v.titel + "“ übernommen."); K.neuLaden();
   };
 
   // Preise nachtragen: alle Einträge ohne Preis in einer Liste zum Durchtippen

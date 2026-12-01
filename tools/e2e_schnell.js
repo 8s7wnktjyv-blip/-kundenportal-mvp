@@ -49,6 +49,19 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(await p.evaluate(() => [...document.querySelectorAll('.kat-wahl label')].filter(x => !x.hidden).some(x => /Steckdose tauschen/.test(x.innerText))), 'C2: Suche toleriert einen Tippfehler');
   await p.click('dialog[open] footer button[value=""]'); await warte(300);
 
+  // C3: Drei Angebotsvorlagen je Gewerk, mit einem Tipp übernehmen
+  await geh('katalog');
+  await p.click('[data-a=startpaket]'); await warte(600);
+  await p.click('dialog[open] footer button[value=ok]'); await warte(1200);
+  const vorlagen = await p.evaluate(async () => (await K.liste('vorlagen')).map(v => v.titel));
+  ok(vorlagen.length === 3 && vorlagen.every(t => /^Elektro: /.test(t)), 'C3: Drei Angebotsvorlagen für das Gewerk (' + vorlagen.join(', ') + ')');
+  await geh('angebote/' + entwurf.id);
+  ok(await p.locator('[data-a=vorlageSchnell]').count() === 3, 'C3: Drei Vorlagen stehen mit einem Tipp im Angebot');
+  const vorher = await p.evaluate(() => K._angebot.positionen.filter(x => x.typ === 'pos' && String(x.text).trim()).length);
+  await p.click('[data-a=vorlageSchnell]'); await warte(900);
+  const nachher = await p.evaluate(async (id) => (await KDB.eins('angebote', id)).positionen.filter(x => x.typ === 'pos' && String(x.text).trim()).length, entwurf.id);
+  ok(nachher > vorher, 'C3: Ein Tipp übernimmt die Vorlage (' + vorher + ' → ' + nachher + ' Positionen)');
+
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close(); console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN'); process.exit(fehler.length ? 1 : 0);
 })();
