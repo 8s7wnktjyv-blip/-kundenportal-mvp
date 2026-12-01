@@ -129,8 +129,9 @@
     var liste = alle.filter(function (a) { return gruppen[filt].indexOf(a.status) > -1; });
     return K.kopf("Anfragen", "Alle Anfragen an einem Ort – egal ob Telefon, E-Mail oder WhatsApp.", '<a class="btn btn-signal" href="#/anfragen/neu">Neue Anfrage</a>') +
       '<div class="tabs">' + Object.keys(gruppen).map(function (g) { return '<button data-a="filter" data-k="anf-filter" data-v="' + g + '" aria-pressed="' + (g === filt) + '">' + { offen: "Offen", gewonnen: "Gewonnen", verloren: "Verloren" }[g] + " " + alle.filter(function (a) { return gruppen[g].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
-      (liste.length ? '<div class="tabelle"><table><thead><tr><th>Anfrage</th><th>Kunde</th><th>Kanal</th><th>Eingang</th><th>Status</th><th class="r">Wert</th></tr></thead><tbody>' + liste.map(function (a) {
-        return '<tr data-link="#/anfragen/' + a.id + '"><td><a href="#/anfragen/' + a.id + '">' + h(a.betreff) + "</a></td><td>" + h(km[a.kunde_id] ? km[a.kunde_id].name : "–") + "</td><td>" + h(K.KANAL[a.kanal]) + "</td><td>" + h(U.relativ(a.created_at)) + "</td><td>" + K.status(a.status, K.ST.anfrage) + '</td><td class="r">' + (a.wert_geschaetzt ? U.eur(a.wert_geschaetzt) : "") + "</td></tr>";
+      (liste.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Anfrage</th><th>Eingang</th><th>Status</th><th class="r">Wert</th></tr></thead><tbody>' + liste.map(function (a) {
+        var k = km[a.kunde_id];
+        return '<tr data-link="#/anfragen/' + a.id + '"><td class="vorgang-cell"><a href="#/anfragen/' + a.id + '"><b class="vorgang-haupt">' + h(k ? k.name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.betreff || "Ohne Betreff") + '</span><small class="vorgang-nr">Anfrage · ' + h(K.KANAL[a.kanal] || "Kanal fehlt") + "</small></a></td><td>" + h(U.relativ(a.created_at)) + "</td><td>" + K.status(a.status, K.ST.anfrage) + '</td><td class="r">' + (a.wert_geschaetzt ? U.eur(a.wert_geschaetzt) : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>" : K.leer(filt === "offen" ? "Keine offenen Anfragen. Neue Anfragen tragen Sie über „Neue Anfrage“ ein." : "Hier ist noch nichts."));
   };
   K.aktion.filter = function (el) { sessionStorage.setItem(el.dataset.k, el.dataset.v); K.neuLaden(); };

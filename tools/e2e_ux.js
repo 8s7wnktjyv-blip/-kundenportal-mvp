@@ -57,6 +57,15 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 
   await page.goto(BASIS + '?testmodus#/anfragen'); await wait();
   ok(await page.locator('.pipeline').count() === 0, 'Anfragen öffnen am Handy als Liste');
+  await page.evaluate(async (kundeId) => {
+    await K.neu('anfragen', { betreff: 'UX-Anfrage mit Kunde', kunde_id: kundeId, kanal: 'telefon', status: 'neu' });
+    await K.neu('anfragen', { betreff: 'UX-Anfrage ohne Kunde', kanal: 'formular', status: 'neu' });
+  }, customer.id);
+  await page.goto(BASIS + '?testmodus#/anfragen'); await wait();
+  const anfragen = await page.locator('#inhalt .tabelle').innerText();
+  ok(await page.locator('td.vorgang-cell .vorgang-haupt').count() === 2, 'Anfragenliste stellt den Kunden voran');
+  ok(anfragen.includes('Beispiel Kunde UX') && anfragen.includes('UX-Anfrage ohne Kunde'), 'Anfragenliste zeigt Kunde und Titel');
+  ok(anfragen.includes('Kunde fehlt') && !anfragen.includes('–'), 'Fehlende Kundendaten sind benannt statt als leeres Feld');
   const toastOne = await page.evaluate(() => { U.toast('Erste Meldung'); U.toast('Zweite Meldung'); return document.querySelectorAll('#toasts .toast').length; });
   ok(toastOne === 1, 'Es wird höchstens eine Toast-Meldung gleichzeitig angezeigt');
   page.evaluate(() => { void U.dialog('UX-Test', '<p>Dialog schließen</p>'); });
