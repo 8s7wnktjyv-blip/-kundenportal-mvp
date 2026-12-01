@@ -50,6 +50,11 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(await page.locator('.kopf-knoepfe > [data-a=zahlung].btn-signal').count() === 1, 'Offene Rechnung hat „Zahlung erfassen“ als einzige Hauptaktion');
   ok(await page.locator('.mehr-aktionen-menu [data-a=rechnungUebergeben]').count() === 1, 'Übergabe ans Rechnungsprogramm ist unter „Mehr …“');
 
+  const portalAngebot = await page.evaluate(async (kundeId) => K.neu('angebote', { nr: await K.nr('AN'), kunde_id: kundeId, titel: 'Portal-Anrede', einleitung: 'vielen Dank für Ihre Anfrage.', positionen: [{ id: U.uuid(), typ: 'pos', text: 'Elektroprüfung', menge: 1, einheit: 'pausch.', preis: 100 }], netto: 100, brutto: 119, status: 'gesendet', gesendet_at: new Date().toISOString(), gueltig_bis: U.plusTage(null, 14) }), customer.id);
+  const portalLink = await page.evaluate((token) => K.portalLink('angebot', token), portalAngebot.portal_token);
+  await page.goto(portalLink); await wait(800);
+  ok((await page.locator('#portal').innerText()).includes('Sehr geehrte Frau UX'), 'Kundenportal zeigt dieselbe Anrede wie Druck und PDF');
+
   await page.goto(BASIS + '?testmodus#/anfragen'); await wait();
   ok(await page.locator('.pipeline').count() === 0, 'Anfragen öffnen am Handy als Liste');
   const toastOne = await page.evaluate(() => { U.toast('Erste Meldung'); U.toast('Zweite Meldung'); return document.querySelectorAll('#toasts .toast').length; });

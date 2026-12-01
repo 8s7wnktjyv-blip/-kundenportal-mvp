@@ -83,6 +83,7 @@ create table if not exists public.kunden (
   betrieb_id uuid not null references public.betriebe(id) on delete cascade,
   art text not null default 'privat' check (art in ('privat','firma','hausverwaltung','oeffentlich')),
   name text not null check (length(trim(name)) > 0),
+  anrede text not null default 'keine_angabe',
   ansprechpartner text,
   strasse text, plz text, ort text,
   telefon text, email text,
@@ -92,6 +93,9 @@ create table if not exists public.kunden (
   created_at timestamptz not null default now()
 );
 create index if not exists kunden_betrieb on public.kunden(betrieb_id);
+alter table public.kunden drop constraint if exists kunden_anrede_check;
+alter table public.kunden add constraint kunden_anrede_check
+  check (anrede in ('herr', 'frau', 'familie', 'firma', 'keine_angabe'));
 
 create table if not exists public.anfragen (
   id uuid primary key default gen_random_uuid(),
@@ -411,7 +415,7 @@ returns jsonb language sql stable security definer set search_path = public as $
   select jsonb_build_object(
     'angebot', jsonb_build_object('nr', a.nr, 'titel', a.titel, 'einleitung', a.einleitung, 'positionen', a.positionen, 'mwst', a.mwst, 'netto', a.netto, 'brutto', a.brutto,
       'status', a.status, 'gueltig_bis', a.gueltig_bis, 'gesendet_at', a.gesendet_at, 'angenommen_at', a.angenommen_at, 'angenommen_name', a.angenommen_name),
-    'kunde', jsonb_build_object('name', k.name),
+    'kunde', jsonb_build_object('name', k.name, 'anrede', k.anrede, 'ansprechpartner', k.ansprechpartner),
     'betrieb', jsonb_build_object('name', b.name, 'telefon', b.telefon, 'email', b.email, 'strasse', b.strasse, 'plz', b.plz, 'ort', b.ort))
   from public.angebote a join public.betriebe b on b.id = a.betrieb_id left join public.kunden k on k.id = a.kunde_id
   where a.portal_token = p_token and a.status in ('gesendet','angenommen','abgelehnt') and length(p_token) >= 24;
@@ -444,7 +448,7 @@ create or replace function public.portal_auftrag(p_token text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'auftrag', jsonb_build_object('nr', au.nr, 'titel', au.titel, 'status', au.status, 'start', au.start, 'ende', au.ende),
-    'kunde', jsonb_build_object('name', k.name),
+    'kunde', jsonb_build_object('name', k.name, 'anrede', k.anrede, 'ansprechpartner', k.ansprechpartner),
     'betrieb', jsonb_build_object('name', b.name, 'telefon', b.telefon, 'email', b.email),
     'termine', coalesce((select jsonb_agg(jsonb_build_object('titel', t.titel, 'art', t.art, 'beginn', t.beginn, 'ende', t.ende) order by t.beginn) from public.termine t where t.auftrag_id = au.id and t.kunde_sichtbar), '[]'::jsonb),
     'rechnungen', coalesce((select jsonb_agg(jsonb_build_object('nr', r.nr, 'datum', r.datum, 'faellig', r.faellig, 'brutto', r.brutto, 'status', r.status, 'token', r.portal_token) order by r.datum) from public.rechnungen r where r.auftrag_id = au.id and r.status <> 'entwurf'), '[]'::jsonb),
@@ -715,7 +719,7 @@ returns jsonb language sql stable security definer set search_path = public as $
   select jsonb_build_object(
     'angebot', jsonb_build_object('nr', a.nr, 'titel', a.titel, 'einleitung', a.einleitung, 'positionen', a.positionen, 'mwst', a.mwst, 'netto', a.netto, 'brutto', a.brutto,
       'status', a.status, 'gueltig_bis', a.gueltig_bis, 'gesendet_at', a.gesendet_at, 'angenommen_at', a.angenommen_at, 'angenommen_name', a.angenommen_name, 'steuerfall', a.steuerfall),
-    'kunde', jsonb_build_object('name', k.name),
+    'kunde', jsonb_build_object('name', k.name, 'anrede', k.anrede, 'ansprechpartner', k.ansprechpartner),
     'betrieb', jsonb_build_object('name', b.name, 'telefon', b.telefon, 'email', b.email, 'strasse', b.strasse, 'plz', b.plz, 'ort', b.ort, 'logo', b.logo, 'kleinunternehmer', b.kleinunternehmer))
   from public.angebote a join public.betriebe b on b.id = a.betrieb_id left join public.kunden k on k.id = a.kunde_id
   where a.portal_token = p_token and a.portal_aktiv and a.status in ('gesendet','angenommen','abgelehnt') and length(p_token) >= 24;
@@ -747,7 +751,7 @@ create or replace function public.portal_auftrag(p_token text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'auftrag', jsonb_build_object('nr', au.nr, 'titel', au.titel, 'status', au.status, 'start', au.start, 'ende', au.ende),
-    'kunde', jsonb_build_object('name', k.name),
+    'kunde', jsonb_build_object('name', k.name, 'anrede', k.anrede, 'ansprechpartner', k.ansprechpartner),
     'betrieb', jsonb_build_object('name', b.name, 'telefon', b.telefon, 'email', b.email, 'logo', b.logo),
     'termine', coalesce((select jsonb_agg(jsonb_build_object('titel', t.titel, 'art', t.art, 'beginn', t.beginn, 'ende', t.ende) order by t.beginn) from public.termine t where t.auftrag_id = au.id and t.kunde_sichtbar), '[]'::jsonb),
     'rechnungen', coalesce((select jsonb_agg(jsonb_build_object('nr', r.nr, 'datum', r.datum, 'faellig', r.faellig, 'brutto', r.brutto, 'status', r.status, 'token', r.portal_token) order by r.datum) from public.rechnungen r where r.auftrag_id = au.id and r.status <> 'entwurf' and r.portal_aktiv), '[]'::jsonb),

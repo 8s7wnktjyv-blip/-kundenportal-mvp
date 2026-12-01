@@ -396,7 +396,7 @@
           bb.zaehler[s] = (bb.zaehler[s] || 0) + 1; speichere(); return s + "-" + ("000" + bb.zaehler[s]).slice(-4);
         }
         var betriebVon = function (id) { var x = T("betriebe").filter(function (y) { return y.id === id; })[0] || {}; return { name: x.name, telefon: x.telefon, email: x.email, strasse: x.strasse, plz: x.plz, ort: x.ort, ust_id: x.ust_id, steuernummer: x.steuernummer, bank: x.bank, iban: x.iban, bic: x.bic, logo: x.logo, kleinunternehmer: x.kleinunternehmer }; };
-        var kundeVon = function (id) { var x = T("kunden").filter(function (y) { return y.id === id; })[0] || {}; return { name: x.name, strasse: x.strasse, plz: x.plz, ort: x.ort, ust_id: x.ust_id }; };
+        var kundeVon = function (id) { var x = T("kunden").filter(function (y) { return y.id === id; })[0] || {}; return { name: x.name, anrede: x.anrede, ansprechpartner: x.ansprechpartner, strasse: x.strasse, plz: x.plz, ort: x.ort, ust_id: x.ust_id }; };
         if (fn === "portal_angebot") {
           var an = T("angebote").filter(function (x) { return x.portal_token === a.p_token && x.portal_aktiv !== false && ["gesendet", "angenommen", "abgelehnt"].indexOf(x.status) > -1; })[0]; if (!an) return null;
           return { angebot: an, kunde: kundeVon(an.kunde_id), betrieb: betriebVon(an.betrieb_id) };

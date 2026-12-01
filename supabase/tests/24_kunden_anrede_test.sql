@@ -25,4 +25,11 @@ do $$ declare ok boolean := false; begin
   exception when check_violation then ok := true; end;
   perform pg_temp.pruef(ok, 'Nicht angebotene Anredewerte werden abgelehnt');
 end $$;
+
+-- Kundenportal liefert dieselbe Anrede wie Druck und PDF
+insert into public.angebote(betrieb_id, nr, kunde_id, titel, status, portal_aktiv)
+  values (current_setting('test.b')::uuid, 'PORTAL-UX-01', (select id from public.kunden where name = 'UX-Test Frau'), 'UX-Test Portal', 'gesendet', true)
+  returning portal_token \gset
+select pg_temp.pruef((public.portal_angebot(:'portal_token')->'kunde'->>'anrede') = 'frau', 'Portal liefert die Anrede des Kunden');
+select pg_temp.pruef((public.portal_angebot(:'portal_token')->'kunde'->>'name') = 'UX-Test Frau', 'Portal liefert Name und Anrede im selben Aufruf');
 reset role;
