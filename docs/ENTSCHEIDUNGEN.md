@@ -160,7 +160,7 @@ Die Vorschau zeigt den Unterschied je Anbieter. Teilbezahlte Rechnungen werden a
 
 | Nr. | Entscheidung | Warum | Alternativen | Status |
 |---|---|---|---|---|
-| E-082 | Ein GAEB-Angebot darf nicht exportiert werden, wenn eine Position keine Ordnungszahl aus dem importierten LV hat. | Ein stilles Weglassen könnte dazu führen, dass das abgegebene Angebot unvollständig ist. | Zusatzpositionen automatisch als neue OZ anlegen oder manuell nummerierbar machen | **teilweise umgesetzt**; Regeln für Zusatzpositionen außerhalb des LV offen |
+| E-082 | Ein GAEB-Angebot darf nicht exportiert werden, wenn eine Position keine Ordnungszahl aus dem importierten LV hat. | Ein stilles Weglassen könnte dazu führen, dass das abgegebene Angebot unvollständig ist. | Zusatzpositionen automatisch als neue OZ anlegen oder manuell nummerierbar machen | **Vorschlag:** Zusatzpositionen außerhalb des LV bekommen automatisch die nächste freie Ordnungszahl (1.001, 1.002 …) und stehen im Export als „Zusatz“. Begründung: kein stilles Weglassen, kein manuelles Nummerieren. Voreinstellung in der App änderbar. |
 
 
 
@@ -168,7 +168,7 @@ Die Vorschau zeigt den Unterschied je Anbieter. Teilbezahlte Rechnungen werden a
 
 | Nr. | Entscheidung | Warum | Alternativen | Status |
 |---|---|---|---|---|
-| E-083 | Das QR-Formular speichert nur Betreff, optionalen Ort, Beschreibung, Status und Zeitstempel. Es fragt keine Mieternamen oder Kontaktdaten ab und speichert keine IP-Adresse. | Datenminimierung; für die Hausverwaltung ist die geschilderte Meldung zunächst ausreichend. | Kontaktdaten und Rückfragen direkt im Formular; IP-basierte Sperre | **teilweise umgesetzt**; Aufbewahrungsdauer, Benachrichtigungen und freiwillige Kontaktdaten bleiben offen |
+| E-083 | Das QR-Formular speichert nur Betreff, optionalen Ort, Beschreibung, Status und Zeitstempel. Es fragt keine Mieternamen oder Kontaktdaten ab und speichert keine IP-Adresse. | Datenminimierung; für die Hausverwaltung ist die geschilderte Meldung zunächst ausreichend. | Kontaktdaten und Rückfragen direkt im Formular; IP-basierte Sperre | **Vorschlag:** Mieter-Meldungen 24 Monate aufbewahren und danach automatisch löschen; Benachrichtigung nur in der App, nicht per E-Mail; freiwillige Kontaktdaten bleiben abgeschaltet. Begründung: Nachweise für die Verwaltung, aber keine Daten auf Vorrat. Voreinstellung: Einstellungen → Betrieb → Aufbewahrung, dort änderbar. |
 
 
 
@@ -176,5 +176,5 @@ Die Vorschau zeigt den Unterschied je Anbieter. Teilbezahlte Rechnungen werden a
 
 | Nr. | Entscheidung | Warum | Alternativen | Status |
 |---|---|---|---|---|
-| E-084 | Je Auftrag gibt es einen internen Textchat. Aktive Teammitglieder desselben Betriebs dürfen lesen und schreiben. Absender und Zeitstempel setzt die Datenbank; Nachrichten sind unveränderlich. Keine Anhänge und kein kostenpflichtiger Echtzeit- oder Nachrichtendienst. | Teamabsprachen bleiben beim Auftrag, sind mandantengetrennt und nachvollziehbar; kein zusätzlicher Anbieter oder Tarif ist nötig. | Änderbare Nachrichten, externe Chat-Anbieter, Anhänge | **umgesetzt** (Migration 022, CI grün); Aufbewahrungsdauer und Benachrichtigungen bleiben offen. Der Chat aktualisiert sich manuell; Löschung eines Auftrags mit Chatverlauf wird durch die Datenbank verhindert. |
+| E-084 | Je Auftrag gibt es einen internen Textchat. Aktive Teammitglieder desselben Betriebs dürfen lesen und schreiben. Absender und Zeitstempel setzt die Datenbank; Nachrichten sind unveränderlich. Keine Anhänge und kein kostenpflichtiger Echtzeit- oder Nachrichtendienst. | Teamabsprachen bleiben beim Auftrag, sind mandantengetrennt und nachvollziehbar; kein zusätzlicher Anbieter oder Tarif ist nötig. | Änderbare Nachrichten, externe Chat-Anbieter, Anhänge | **Vorschlag:** Chat-Nachrichten 24 Monate aufbewahren und danach automatisch löschen; Benachrichtigung nur in der App (kein E-Mail-Versand, kein Push); der Chat lädt weiterhin manuell neu. Begründung: Teamabsprachen bleiben ein halbes Jahr nachvollziehbar, danach nicht länger als nötig. Voreinstellung in der App änderbar. |
 | E-085 | Für Factur-X (CII) und XRechnung (UBL) schreibt Kundario die **Steuernummer als gesetzliche Registrierung (BT-30)** mit, wenn keine USt-IdNr. (BT-31) eingetragen ist. | BR-CO-26 verlangt eine Verkäuferkennung; viele kleine Betriebe führen nur eine Steuernummer. Ohne diese Angabe hat der KoSIT-Validator die Rechnung abgelehnt. | USt-IdNr. zur Pflicht machen und die Rechnung sonst blockieren | **umgesetzt** (KoSIT-Prüfung von Schema und Regeln grün) |

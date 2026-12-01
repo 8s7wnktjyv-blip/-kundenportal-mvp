@@ -69,11 +69,11 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 
 ## E. Aufräumen
 
-- [ ] E1. Offene Entscheidungen E-082, E-083, E-084 in `docs/ENTSCHEIDUNGEN.md`: je
+- [x] E1. Offene Entscheidungen E-082, E-083, E-084 in `docs/ENTSCHEIDUNGEN.md`: je
   einen Vorschlag mit Begründung eintragen (Status „Vorschlag“), sinnvolle
   Voreinstellung bauen, die Dominik später ändern kann. Vorschlag Chat/Meldungen:
   Aufbewahrung 24 Monate, danach automatisch löschen; Benachrichtigung nur in der App.
-- [ ] E2. `FORTSCHRITT.md` und `docs/AUFTRAG-2.md` am Ende aktualisieren.
+- [x] E2. `FORTSCHRITT.md` und `docs/AUFTRAG-2.md` am Ende aktualisieren.
 
 ## Bericht am Ende (AGENTS.md Abschnitt 8)
 

@@ -25,6 +25,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await page.goto(BASIS + '?testmodus#/einstellungen/rechnung'); await wait();
   await page.fill('form[data-f=betrieb] [name=iban]', 'DE89 3704 0044 0532 0130 00'); await page.click('form[data-f=betrieb] .knoepfe > button.btn-signal'); await wait();
   ok(await page.evaluate(() => K.ctx.betrieb.iban === 'DE89370400440000000000000000' || K.ctx.betrieb.iban === 'DE89370400440532013000'), 'Rechnungsdaten lassen sich auf ihrer Unterseite speichern');
+  ok(await page.locator('form[data-f=datenschutz] [name=aufbewahrung_monate]').inputValue() === '24', 'Aufbewahrung ist mit 24 Monaten vorbelegt');
 
   await page.goto(BASIS + '?testmodus#/kunden/neu'); await wait();
   await page.fill('[name=name]', 'Beispiel Kunde UX'); await page.selectOption('[name=anrede]', 'frau'); await page.click('form[data-f=kunde] button[type=submit]'); await wait();

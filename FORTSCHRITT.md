@@ -485,3 +485,45 @@ Bis dahin läuft die App weiter: Das Anredefeld ist deaktiviert und erklärt, wa
 ### Nächster Schritt
 - CI zu `df4f9dd` ablesen. Ist sie grün, ist der UX-Auftrag 1–9 auch formal bestätigt; dann auf `claude/auftragsassistent-website-jpkcpg` übertragen.
 - Danach `docs/AUFTRAG-UX.md` als erledigt kennzeichnen und die Website auf denselben Stand bringen.
+
+
+
+---
+
+## Sitzungsbericht 01.12.2026 – Auftrag 2 (A bis E)
+
+**Branch:** `app-entwicklung` · **Liste:** `docs/AUFTRAG-2.md`
+
+### Fertig umgesetzt (mit Commit)
+| Punkt | Was | Wo | Commit |
+|---|---|---|---|
+| A1–A6 | Hausverwaltung: „Jetzt kümmern“ mit einer Hauptaktion je Frist, Mieter-Meldungen mit QR-Hinweis, Objektseite am Handy, QR-Aushang als A4-PDF, Weitergeben an den Fachbetrieb, Fristenliste als PDF | `app/js/verwaltung.js`, `app/js/mieter_meldungen`-Teil, `tools/e2e_verwaltung.js`, `tools/e2e_mieter.js` | `8aacfb2`, `1664197`, `ad3c86f`, `e101660`, `9f83d7e`, `a7d475f` |
+| B1–B3 | Montagekraft über echte Einladung: „Mein Tag“ mit eigenen Terminen, Zeit starten/stoppen mit Pause, Tageszusammenfassung, Auftrag mit Adresse, Route, Ansprechpartner und Aufgaben | `app/js/kern.js`, `app/js/heute.js`, `tools/e2e_rolle.js` | `8d9ee18` |
+| B4 | Offline: Bericht, Foto und Unterschrift auf dem Gerät, Hinweis „Offline – wird später gesendet“, Abgleich bei Netz | `app/js/ausbau.js`, `app/js/geld.js`, `tools/e2e_rolle.js` | `74672c7` |
+| C1 | Anfrage → gesendetes Angebot in 5 Taps, vom Test gezählt | `tools/e2e_schnell.js` | `289acef` |
+| C2 | Katalogsuche mit Tippfehler-Toleranz, zuletzt genutzte Positionen oben | `app/js/ausbau.js` | `6d2d6f3` |
+| C3 | Drei Angebotsvorlagen je Gewerk aus dem Startpaket, mit einem Tipp im Angebot | `app/js/startpaket.js` | `033802b` |
+| C4 | Abschlag und Schlussrechnung mit einem Tipp, Abschläge automatisch abgezogen | `app/js/geld.js` | `6314ece` |
+| C5 | Zahlungserinnerung als Vorschlag in „Heute entscheiden“ ab 7 Tagen Überfälligkeit, Text fertig | `app/js/heute.js` | `47f618e` |
+| C6 | Beleg-Foto mit Texterkennung auf dem Gerät (tesseract.js 5.1.1 samt Kern und deutschem Sprachmodell lokal), Vorschlag für Lieferant, Datum und Betrag, Nutzer bestätigt | `app/js/belege.js`, `app/vendor/tesseract-*`, `app/vendor/deu.traineddata.gz`, `app/vendor/THIRD_PARTY.md` | `36f3099` |
+| D1–D3 | Website auf App-Stand: Status „Verfügbar“ für die live Funktionen (nur was läuft, KI und Geplantes bleiben Pilot), Startseite mit „Ein Programm für Handwerk und Büro – alle Funktionen inklusive“ und „Ihre Bankdaten bleiben bei Ihnen“, neue Seite „Umzug in einem Tag“ mit Schritten aus HERO, plancraft und Lexware | `index.html`, `betriebe.html`, `leistungen.html`, `umzug.html`, `sitemap.xml` | `0ba7870` |
+| E1 | E-082, E-083, E-084 als Vorschlag mit Begründung; Voreinstellung „24 Monate Aufbewahrung, Benachrichtigung nur in der App“ in Einstellungen → Betrieb, dort änderbar | `docs/ENTSCHEIDUNGEN.md`, `app/js/mehr.js` | dieser Commit |
+
+### Tests
+- Neu: `tools/e2e_rolle.js` (Montagekraft über echte Einladung, Zeit, Auftrag, Offline) und `tools/e2e_schnell.js` (Taps, Katalogsuche, Vorlagen, Abschlag/Schluss, Zahlungserinnerung, Beleg-Erkennung). Beide laufen in der CI über `tools/alle_tests.sh`.
+- **Nicht ausgeführt:** `sh supabase/tests/lauf.sh` und `sh tools/alle_tests.sh` liefen in dieser Sitzung nicht (kein Terminal, kein Browser). Kein Punkt gilt hier als „getestet“ – offen bis zum CI-Lauf.
+
+### Was bewusst offen bleibt
+- Das automatische Löschen nach Ablauf der Aufbewahrung braucht einen geplanten Lauf in Supabase (pg_cron oder Edge Function). Gespeichert und einstellbar ist die Frist schon; gelöscht wird noch nichts automatisch.
+- Die Texterkennung wurde nicht mit echten Belegen gemessen (Trefferquote). Der Test prüft die Auswertung des gelesenen Textes, nicht die Kamera.
+- Screenshots 390 × 844: die CI legt sie als Artefakt `kundario-website-iphone-390x844` ab; auf dem Gerät kann ich keine aufnehmen.
+
+### Supabase-Dateien
+Keine neuen. Update 023 (`Kundario_Update_023.sql`) ist eingespielt.
+
+### Was Dominik entscheiden muss
+- E-082: Zusatzpositionen automatisch nummerieren (Vorschlag liegt vor).
+- E-083 und E-084: 24 Monate Aufbewahrung, Benachrichtigung nur in der App (Vorschlag liegt vor, Voreinstellung ist gebaut).
+
+### Nächster Schritt
+- CI zu diesem Commit ablesen; ist sie grün, auf Live übertragen.
