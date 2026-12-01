@@ -5,6 +5,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', TD = path.join(
 (async () => {
   const b = await chromium.launch(); const fehler = [], ok = (bed, was) => { console.log((bed ? 'OK  ' : 'FEHLER ') + was); if (!bed) fehler.push(was); };
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   await p.addInitScript(() => { window.print = () => {}; window.open = (u) => { window.__geoeffnet = u; }; });
   const warte = (ms = 350) => p.waitForTimeout(ms), dlgOk = async (w = 'ok') => { await p.click(`dialog[open] footer button[value="${w}"]`); await warte(); };
@@ -89,7 +90,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', TD = path.join(
   ok(await p.evaluate(async () => { const l = await K.liste('belege'); return l.filter(x => x.status === 'bezahlt').length === 2 && l.find(x => x.nr === 'GH-778812').bezahlt_am === '2026-11-15'; }), 'Kontoauszug: beide Belege bezahlt mit Datum');
 
   // DATEV Eingang
-  await geh('einstellungen'); await p.click('[data-a=steuerExport]'); await warte(); await p.fill('dialog[open] [name=von]', '2026-01-01'); await p.fill('dialog[open] [name=bis]', '2026-12-31'); await p.selectOption('dialog[open] [name=art]', 'datev_ein');
+  await geh('einstellungen/rechnung'); await p.click('[data-a=steuerExport]'); await warte(); await p.fill('dialog[open] [name=von]', '2026-01-01'); await p.fill('dialog[open] [name=bis]', '2026-12-31'); await p.selectOption('dialog[open] [name=art]', 'datev_ein');
   const de = (await lade(() => dlgOk())).toString('latin1').split('\r\n');
   ok(/^"EXTF";700;21;"Buchungsstapel";13;/.test(de[0]) && /Eingangsrechnungen Kundario/.test(de[0]) && de.some(z => z.startsWith('297,50;"H";"EUR";;;"";70000;3200;"9";1011;"GH-778812"')) && de.some(z => z.startsWith('95,20;"H";"EUR";;;"";70000;4985;"9";1211;')), 'DATEV Eingang: Kreditor 70000, Konten 3200/4985, BU 9, Belegdatum TTMM');
   await warte(400); await p.click('[data-a=steuerExport]'); await warte(); await p.fill('dialog[open] [name=von]', '2026-01-01'); await p.fill('dialog[open] [name=bis]', '2026-12-31'); await p.selectOption('dialog[open] [name=art]', 'ein');

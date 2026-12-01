@@ -4,6 +4,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
 (async () => {
   const b = await chromium.launch(); const fehler = [], ok = (bed, was) => { console.log((bed ? 'OK  ' : 'FEHLER ') + was); if (!bed) fehler.push(was); };
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } }); const p = await ctx.newPage(); const js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   await p.addInitScript(() => { window.open = (u) => { window.__geoeffnet = u; return null; }; });
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   const warte = (ms = 350) => p.waitForTimeout(ms), dlgOk = async (w = 'ok') => { await p.waitForSelector(`dialog[open] footer button[value="${w}"]`); await p.click(`dialog[open] footer button[value="${w}"]`); await warte(); };

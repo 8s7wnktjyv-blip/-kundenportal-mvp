@@ -6,6 +6,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   const b = await chromium.launch();
   const fehler = [], ok = (bed, was) => { console.log((bed ? 'OK  ' : 'FEHLER ') + was); if (!bed) fehler.push(was); };
   const p = await (await b.newContext({ viewport: { width: 1360, height: 900 } })).newPage(), js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   p.on('pageerror', e => js.push(e.message));
   p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   const warte = (ms = 500) => p.waitForTimeout(ms);
@@ -97,6 +98,8 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
     ok(await p.evaluate(() => document.querySelector('[data-pe=katalog]').disabled === true), 'C2e: Während des Dialogs ist „Aus Katalog“ gesperrt');
     await schliessen();
     await p.waitForSelector('dialog[open]', { timeout: 3000, state: 'detached' }).catch(() => {});
+    // Das „close“-Ereignis des Dialogs kommt erst nach dem Entfernen von [open]; auf die Freigabe warten statt sofort zu prüfen
+    await p.waitForFunction(() => document.querySelector('[data-pe=katalog]').disabled === false, null, { timeout: 3000 }).catch(() => {});
     ok(await p.evaluate(() => document.querySelector('[data-pe=katalog]').disabled === false), 'C2e: Nach dem Schließen ist „Aus Katalog“ wieder frei');
   };
   await schliesswege(() => p.click('dialog[open] footer button[value=""]'));
@@ -126,7 +129,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 
   // C4: Abschlag und Schlussrechnung aus dem Auftrag mit einem Tipp
   await p.evaluate(async (kid) => {
-    await KDB.aendern('betriebe', K.bid(), { strasse: 'Werkstr. 1', plz: '91054', ort: 'Erlangen', steuernummer: '216/000/00000', iban: 'DE02120300000000202051' });
+    K.ctx.betrieb = await KDB.aendern('betriebe', K.bid(), { strasse: 'Werkstr. 1', plz: '91054', ort: 'Erlangen', steuernummer: '216/000/00000', iban: 'DE02120300000000202051' });   // auch die geladenen Betriebsdaten aktualisieren
     await KDB.aendern('kunden', kid, { strasse: 'Gartenweg 3', plz: '91054', ort: 'Erlangen' });
   }, ids.kunde);
   const auftrag = await p.evaluate(async (kid) => K.neu('auftraege', { nr: await K.nr('AU'), kunde_id: kid, titel: 'Steckdosen Küche', wert_netto: 1000, status: 'in_arbeit', start: U.isoTag() }), ids.kunde);
@@ -147,7 +150,8 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   const heuteText = await p.evaluate(() => ((document.getElementById('heute') || {}).innerText || '').replace(/\s+/g, ' '));
   ok(/Zahlungserinnerung senden/.test(heuteText) && /RE-MAHN-1/.test(heuteText) && /8 Tage überfällig/.test(heuteText), 'C5: Zahlungserinnerung steht als Vorschlag in „Heute entscheiden“');
   await p.locator('#heute [data-a=mahnen]').first().click(); await warte(800);
-  const erinnerung = await p.evaluate(() => (document.querySelector('dialog[open]') || {}).innerText || '');
+  // Der vorbereitete Text steht im Textfeld (value), nicht im sichtbaren Fließtext des Dialogs
+  const erinnerung = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.innerText + ' ' + [...d.querySelectorAll('textarea')].map(t => t.value).join(' ') : ''; });
   ok(/1\. Zahlungserinnerung/.test(erinnerung) && /RE-MAHN-1/.test(erinnerung), 'C5: Text ist fertig vorbereitet, ein Tipp sendet');
   await p.click('dialog[open] footer button[value=""]'); await warte(300);
 

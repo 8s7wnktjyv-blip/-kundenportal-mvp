@@ -27,9 +27,13 @@ const BILD = process.argv[2] || '';
   await p.click('.hilfe-knopf'); await warte(600); ok(await p.evaluate(() => location.hash === '#/hilfe/start' && document.getElementById('h-start').open), 'Hilfe-Knopf öffnet passende Anleitung'); await shot('0_hilfe');
 
   // Einstellungen
-  await p.goto(BASIS + '?testmodus#/einstellungen'); await warte(600);
-  for (const [n, v] of [['strasse', 'Hauptstr. 1'], ['plz', '91080'], ['ort', 'Uttenreuth'], ['telefon', '09131 123'], ['steuernummer', '216/123/45678'], ['bank', 'Sparkasse'], ['iban', 'DE89 3704 0044 0532 0130 00']]) await p.fill(`form[data-f=betrieb] [name=${n}]`, v);
-  await p.click('form[data-f=betrieb] button'); await warte(600);
+  await p.goto(BASIS + '?testmodus#/einstellungen/betrieb'); await warte(600);
+  for (const [n, v] of [['strasse', 'Hauptstr. 1'], ['plz', '91080'], ['ort', 'Uttenreuth'], ['telefon', '09131 123']]) await p.fill(`form[data-f=betrieb] [name=${n}]`, v);
+  await p.click('form[data-f=betrieb] button.btn-signal'); await warte(600);
+  // Rechnung & Steuer liegt seit der Aufteilung der Einstellungen in einem eigenen Reiter
+  await p.goto(BASIS + '?testmodus#/einstellungen/rechnung'); await warte(600);
+  for (const [n, v] of [['steuernummer', '216/123/45678'], ['bank', 'Sparkasse'], ['iban', 'DE89 3704 0044 0532 0130 00']]) await p.fill(`form[data-f=betrieb] [name=${n}]`, v);
+  await p.click('form[data-f=betrieb] button.btn-signal'); await warte(600);
   ok(await p.evaluate(() => K.ctx.betrieb.iban === 'DE89370400440532013000'), 'Betriebsdaten gespeichert');
 
   // Anfrage mit neuem Kunden

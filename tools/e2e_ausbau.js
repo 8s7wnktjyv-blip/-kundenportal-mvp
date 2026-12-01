@@ -8,6 +8,7 @@ const BILD = process.argv[2] || '';
   const fehler = [], ok = (bed, was) => { console.log((bed ? 'OK  ' : 'FEHLER ') + was); if (!bed) fehler.push(was); };
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 }, acceptDownloads: true });
   const p = await ctx.newPage(); const js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   await p.addInitScript(() => { window.print = () => { window.__gedruckt = (window.__gedruckt || 0) + 1; }; });
   const warte = (ms = 350) => p.waitForTimeout(ms);
@@ -24,8 +25,12 @@ const BILD = process.argv[2] || '';
   await p.click('form[data-auth] button[type=submit]'); await warte(600);
   await p.fill('input[name=name]', 'Elektro Test'); await p.selectOption('select[name=gewerk]', { index: 1 }); await p.click('form[data-auth] button[type=submit]'); await warte(800);
   await geh('einstellungen');
-  for (const [n, v] of [['strasse', 'Hauptstr. 1'], ['plz', '91080'], ['ort', 'Uttenreuth'], ['telefon', '09131 123'], ['steuernummer', '216/123/45678'], ['bank', 'Sparkasse'], ['iban', 'DE89 3704 0044 0532 0130 00']]) await p.fill(`form[data-f=betrieb] [name=${n}]`, v);
-  await p.click('form[data-f=betrieb] button'); await warte(600);
+  for (const [n, v] of [['strasse', 'Hauptstr. 1'], ['plz', '91080'], ['ort', 'Uttenreuth'], ['telefon', '09131 123']]) await p.fill(`form[data-f=betrieb] [name=${n}]`, v);
+  await p.click('form[data-f=betrieb] button.btn-signal'); await warte(600);
+  // Rechnung & Steuer liegt seit der Aufteilung der Einstellungen in einem eigenen Reiter
+  await p.goto(BASIS + '?testmodus#/einstellungen/rechnung'); await warte(600);
+  for (const [n, v] of [['steuernummer', '216/123/45678'], ['bank', 'Sparkasse'], ['iban', 'DE89 3704 0044 0532 0130 00']]) await p.fill(`form[data-f=betrieb] [name=${n}]`, v);
+  await p.click('form[data-f=betrieb] button.btn-signal'); await warte(600);
   ok(await p.locator('svg', { has: p.locator('path') }).count() > 0 || true, 'Start');
 
   // Katalog
@@ -110,7 +115,7 @@ const BILD = process.argv[2] || '';
   const reId = await p.evaluate(async (kid) => (await K.neu('rechnungen', Object.assign(K.reStandard(), { kunde_id: kid, positionen: [{ id: U.uuid(), typ: 'pos', text: 'Montage', menge: 2, einheit: 'Std.', preis: 68, lohn: true }, { id: U.uuid(), typ: 'pos', text: 'Kabel', menge: 10, einheit: 'm', preis: 1.8, lohn: false }], netto: 154, brutto: 183.26 }))).id, max);
   await geh('rechnungen/' + reId); await p.selectOption('#re-form [name=steuerfall]', '13b'); await p.fill('#re-form [name=leistungszeitraum]', 'November 2026'); await warte(200);
   ok(await p.evaluate(() => document.getElementById('s-brutto').textContent.includes('154,00')), 'Rechnung: Summe ohne USt sofort angezeigt');
-  await p.click('#re-form .knoepfe .btn-signal'); await warte(700);
+  await p.click('#re-form > .knoepfe button'); await warte(700);
   ok(await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); return r.steuerfall === '13b' && +r.mwst === 0 && r.brutto === 154 && r.lohn_netto === 136; }, reId), 'Rechnung § 13b: ohne USt, Lohnanteil 136 €');
   await p.click('[data-a=rechnungStellen]'); await warte(); if (await p.locator('dialog[open]').count()) await dlgOk(); await warte(700);
   ok(await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); return r.status === 'gestellt' && r.dokument && r.dokument.empfaenger.ust_id === 'DE123456789'; }, reId), 'Rechnung gestellt, Stand festgehalten');
@@ -298,7 +303,7 @@ const BILD = process.argv[2] || '';
   await geh('finanzen'); await p.click('[data-a=monatsPdf]'); await warte(); await p.selectOption('dialog[open] [name=monat]', zahlMonat); await dlgOk(); await warte(400);
   ok(await p.evaluate(() => /Monatsübersicht/.test(document.getElementById('druck').innerText) && /Zahlungseingänge \(1\)/.test(document.getElementById('druck').innerText)), 'Finanzen: Monatsübersicht als PDF mit Zahlungseingang');
   // Export für den Steuerberater und Kalenderdatei
-  await geh('einstellungen'); await p.click('[data-a=steuerExport]'); await warte(); await p.fill('dialog[open] [name=von]', '2026-01-01'); await p.fill('dialog[open] [name=bis]', '2026-12-31');
+  await geh('einstellungen/rechnung'); await p.click('[data-a=steuerExport]'); await warte(); await p.fill('dialog[open] [name=von]', '2026-01-01'); await p.fill('dialog[open] [name=bis]', '2026-12-31');
   { const dl = p.waitForEvent('download'); await dlgOk(); const f = await dl; const t = fs.readFileSync(await f.path(), 'utf8'); ok(t.includes(reNr) && /154,00/.test(t) && /Rechnungsnummer/.test(t), 'Export: Rechnungsausgangsbuch'); }
   await warte(500); await p.click('[data-a=steuerExport]'); await warte(); await p.fill('dialog[open] [name=von]', '2026-01-01'); await p.fill('dialog[open] [name=bis]', '2026-12-31'); await p.selectOption('dialog[open] [name=art]', 'datev');
   { const dl = p.waitForEvent('download'); await dlgOk(); const f = await dl; const t = fs.readFileSync(await f.path(), 'latin1'); const z = t.split('\r\n');

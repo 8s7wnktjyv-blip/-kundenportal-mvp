@@ -4,6 +4,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
 (async () => {
   const b = await chromium.launch(); const fehler = [], ok = (bed, was) => { console.log((bed ? 'OK  ' : 'FEHLER ') + was); if (!bed) fehler.push(was); };
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } }); const p = await ctx.newPage(); const js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   await p.addInitScript(() => { window.print = () => { window.__gedruckt = (window.__gedruckt || 0) + 1; }; });
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   p.on('dialog', d => d.accept());
@@ -90,7 +91,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   await geh('uebersicht');
   const kpi = await ev(() => [...document.querySelectorAll('.kpi b')].map(x => x.textContent.trim()));
   ok(kpi.join('|') === '1|1|1|2', 'Übersicht: 1 Objekt, 1 überfällig, 1 in 90 Tagen, 2 Heizungsprüfungen offen (' + kpi.join('|') + ')');
-  ok((await text()).includes('Jetzt kümmern') && (await text()).includes('Rauchwarnmelder'), 'Übersicht listet, worum man sich jetzt kümmern muss');
+  ok((await text()).toLowerCase().includes('jetzt kümmern') && (await text()).includes('Rauchwarnmelder'), 'Übersicht listet, worum man sich jetzt kümmern muss');
   await shot('uebersicht');
 
   // Beauftragt und erledigt
@@ -99,6 +100,9 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   await p.click(`[data-a=fristBeauftragt][data-id="${f2027}"]`); await warte(400); await p.fill('dialog[open] [name=fachbetrieb]', 'Heizungsbau Muster GmbH'); await dlgOk(); await warte(900);
   ok(await ev(async (id) => { const f = await KDB.eins('fristen', id); return f.status === 'beauftragt' && f.fachbetrieb === 'Heizungsbau Muster GmbH'; }, f2027), 'Frist als beauftragt markiert, Fachbetrieb gespeichert');
   ok((await text()).includes('Fachbetrieb: Heizungsbau Muster GmbH'), 'Fachbetrieb in der Liste sichtbar');
+  // „Jetzt kümmern“ zeigt nur Überfälliges und die nächsten 90 Tage; die Frist von 2027 erscheint dort nicht.
+  // Deshalb wird zusätzlich die überfällige Prüfung beauftragt, damit eine beauftragte Karte sichtbar ist.
+  await ev(async () => { const f = (await K.liste('fristen')).find(x => /Pelletkessel/.test(x.titel)); await KDB.aendern('fristen', f.id, { status: 'beauftragt', fachbetrieb: 'Heizungsbau Muster GmbH' }); });
   await geh('uebersicht');
   const karten = await ev(() => [...document.querySelectorAll('#inhalt .frist-karte')].map(k => ({
     text: k.innerText.replace(/\s+/g, ' '),
@@ -107,7 +111,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   })));
   ok(karten.length >= 2 && karten.every(k => k.signal.length === 1), 'A1: Jede Frist hat genau einen Hauptknopf (' + karten.length + ' Karten)');
   ok(karten.some(k => /Fachbetrieb anfragen/.test(k.signal[0]) && /Ringstraße 10/.test(k.text)), 'A1: Offene Frist → Hauptknopf „Fachbetrieb anfragen“, Objekt groß');
-  ok(karten.some(k => /Erledigt melden/.test(k.signal[0]) && /Gaskessel Keller/.test(k.text)), 'A1: Beauftragte Frist → Hauptknopf „Erledigt melden“');
+  ok(karten.some(k => /Erledigt melden/.test(k.signal[0]) && /Pelletkessel Hinterhaus/.test(k.text)), 'A1: Beauftragte Frist → Hauptknopf „Erledigt melden“');
   ok(karten.every(k => k.mehr[0] === 'Mehr …'), 'A1: Weitere Aktionen stehen unter „Mehr …“');
   ok(await ev(() => !document.querySelector('#inhalt table.fristen')), 'A1: Keine Tabelle mit Objekt/Frist-Beschriftungen');
   await shot('jetzt-kuemmern');

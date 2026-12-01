@@ -29,6 +29,7 @@ ok(UE.sevdesk(Object.assign({}, RE, { steuerfall: '13b' }), {}).invoice.taxRule.
 // 2) App im Testmodus
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1360, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   const warte = (ms = 350) => p.waitForTimeout(ms), dlgOk = async (w = 'ok') => { await p.waitForSelector(`dialog[open] footer button[value="${w}"]`); await p.click(`dialog[open] footer button[value="${w}"]`); await warte(); };
   const geh = async (h) => { await p.goto(BASIS + '?testmodus#/' + h); await warte(700); }, ev = (f, a) => p.evaluate(f, a);
@@ -51,7 +52,7 @@ ok(UE.sevdesk(Object.assign({}, RE, { steuerfall: '13b' }), {}).invoice.taxRule.
   await p.selectOption('dialog[open] [name=anbieter]', 'sevdesk'); await dlgOk(); await warte(400);
   ok((await ev(() => document.querySelector('dialog[open] .uebergabe-json').textContent)).includes('"invoicePosSave"'), 'sevDesk-Vorschau');
   await dlgOk('');
-  await geh('einstellungen'); await warte(500); ok(await ev(() => !!document.getElementById('re-programm') && !!document.getElementById('anfrage-link')), 'Einstellungen: Rechnungsprogramm und Anfrage-Link');
+  await geh('einstellungen/anbindungen'); await warte(500); ok(await ev(() => !!document.getElementById('re-programm') && !!document.getElementById('anfrage-link')), 'Einstellungen: Rechnungsprogramm und Anfrage-Link');
   ok(await ev(() => { const r0 = K.ctx.ich.rolle; K.ctx.ich.rolle = 'monteur'; const d = K.darf('rechnungen'); K.ctx.ich.rolle = r0; return !d; }), 'Montagekraft hat keinen Zugriff auf Rechnungen');
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 5)));
   await b.close(); console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN'); process.exit(fehler.length ? 1 : 0);

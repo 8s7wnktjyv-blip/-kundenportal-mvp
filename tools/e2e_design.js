@@ -5,6 +5,7 @@ const BASIS = (process.env.BASE || 'http://localhost:8765/') + 'app/';
 (async () => {
   const b = await chromium.launch(); const fehler = [], ok = (bed, was) => { console.log((bed ? 'OK  ' : 'FEHLER ') + was); if (!bed) fehler.push(was); };
   const p = await (await b.newContext({ viewport: { width: 1360, height: 900 } })).newPage(), js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   const warte = (ms = 400) => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a);
   const geh = async (h) => { await p.goto('about:blank'); await p.goto(BASIS + '?testmodus#/' + h); await warte(1400); };
@@ -133,7 +134,8 @@ const BASIS = (process.env.BASE || 'http://localhost:8765/') + 'app/';
   await ev(async () => { const h = new Date(); h.setHours(7, 30, 0, 0); await K.neu('termine', { titel: 'Montage Fenster', beginn: h.toISOString(), ende: new Date(+h + 4 * 36e5).toISOString(), art: 'ausfuehrung', ort: 'Gartenweg 3, Erlangen', mitarbeiter: [K.ctx.user.id] });
     const d = JSON.parse(localStorage.getItem('kundario-testdaten')); d.tabellen.mitglieder.forEach(m => { if (m.user_id === K.ctx.user.id) m.rolle = 'monteur'; }); localStorage.setItem('kundario-testdaten', JSON.stringify(d)); });
   await geh('uebersicht');
-  ok(await ev(() => /Ihr Tag/.test(document.querySelector('#heute h2').innerText) && [...document.querySelectorAll('#heute a.btn')].some(a => a.innerText === 'Route' && /maps\/dir\/\?api=1&destination=Gartenweg/.test(a.href) && a.target === '_blank')), '6c. Monteur: „Ihr Tag“ mit Route zur Baustelle');
+  // Seit B1 hat die Montagekraft eine eigene Startseite „Mein Tag“ mit „Meine Termine heute“
+  ok(await ev(() => /Mein Tag/.test(document.querySelector('#inhalt h1').innerText) && [...document.querySelectorAll('#inhalt .mt-termin a.btn')].some(a => a.innerText === 'Route' && /maps\/dir\/\?api=1&destination=Gartenweg/.test(a.href) && a.target === '_blank')), '6c. Monteur: „Mein Tag“ mit Route zur Baustelle');
 
   // 7) Hausverwaltung: Beispielobjekte, Fristen selbst berechnet
   await p.setViewportSize({ width: 1360, height: 900 });

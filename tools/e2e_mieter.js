@@ -4,6 +4,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 (async () => {
   const b = await chromium.launch(), failures = [], ok = (condition, text) => { console.log((condition ? 'OK  ' : 'FEHLER ') + text); if (!condition) failures.push(text); };
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } }), p = await ctx.newPage(), js = [];
+  require('./e2e_hilfen').mehrMenue(p);
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   const wait = (ms = 400) => p.waitForTimeout(ms), go = async (view) => { await p.goto(BASIS + '?testmodus#/' + view); await wait(700); };
   const submitDialog = async () => { await p.click('dialog[open] footer button[value="ok"]'); await wait(500); };
