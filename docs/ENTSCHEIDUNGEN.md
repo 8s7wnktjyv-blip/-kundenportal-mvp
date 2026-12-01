@@ -169,3 +169,11 @@ Die Vorschau zeigt den Unterschied je Anbieter. Teilbezahlte Rechnungen werden a
 | Nr. | Entscheidung | Warum | Alternativen | Status |
 |---|---|---|---|---|
 | E-083 | Das QR-Formular speichert nur Betreff, optionalen Ort, Beschreibung, Status und Zeitstempel. Es fragt keine Mieternamen oder Kontaktdaten ab und speichert keine IP-Adresse. | Datenminimierung; für die Hausverwaltung ist die geschilderte Meldung zunächst ausreichend. | Kontaktdaten und Rückfragen direkt im Formular; IP-basierte Sperre | **teilweise umgesetzt**; Aufbewahrungsdauer, Benachrichtigungen und freiwillige Kontaktdaten bleiben offen |
+
+
+
+## Entscheidungen aus Punkt 9 (Baustellen-Chat)
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-084 | Je Auftrag gibt es einen internen Textchat. Aktive Teammitglieder desselben Betriebs dürfen lesen und schreiben. Absender und Zeitstempel setzt die Datenbank; Nachrichten sind unveränderlich. Keine Anhänge und kein kostenpflichtiger Echtzeit- oder Nachrichtendienst. | Teamabsprachen bleiben beim Auftrag, sind mandantengetrennt und nachvollziehbar; kein zusätzlicher Anbieter oder Tarif ist nötig. | Änderbare Nachrichten, externe Chat-Anbieter, Anhänge | **teilweise umgesetzt**; Aufbewahrungsdauer und Benachrichtigungen bleiben offen. Der Chat aktualisiert sich manuell; Löschung eines Auftrags mit Chatverlauf wird durch die Datenbank verhindert. |

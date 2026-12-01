@@ -456,9 +456,21 @@
     var fin = K.darf("rechnungen");
     var r = await Promise.all([au.kunde_id ? DB.eins("kunden", au.kunde_id) : null, K.liste("termine", { wo: { auftrag_id: id }, sortiere: "beginn.asc" }), K.liste("aufgaben", { wo: { auftrag_id: id }, sortiere: "created_at.asc" }), K.liste("berichte", { wo: { auftrag_id: id }, sortiere: "datum.desc" }), K.liste("material", { wo: { auftrag_id: id }, sortiere: "created_at.desc" }), fin ? K.liste("rechnungen", { wo: { auftrag_id: id }, sortiere: "datum.asc" }) : []]);
     var k = r[0], ter = r[1], auf = r[2], ber = r[3], mat = r[4], re = r[5];
-    var tabs = [["ueberblick", "Überblick"], ["termine", "Termine " + ter.length], ["aufgaben", "Aufgaben " + auf.filter(function (a) { return !a.erledigt; }).length], ["berichte", "Berichte " + ber.length], ["material", "Material " + mat.length]].concat(fin ? [["rechnungen", "Rechnungen " + re.length], ["rentabilitaet", "Rentabilität"]] : []);
+    var tabs = [["ueberblick", "Überblick"], ["termine", "Termine " + ter.length], ["aufgaben", "Aufgaben " + auf.filter(function (a) { return !a.erledigt; }).length], ["berichte", "Berichte " + ber.length], ["material", "Material " + mat.length], ["chat", "Chat"]].concat(fin ? [["rechnungen", "Rechnungen " + re.length], ["rentabilitaet", "Rentabilität"]] : []);
     var inhalt = "";
-    if (tab === "ueberblick") inhalt = '<div class="raster-2"><section class="karte"><h2>Auftrag</h2><form data-f="auftrag" data-id="' + id + '" class="formular"><div class="raster">' + U.feld("titel", "Titel", au.titel, { pflicht: true }) +
+    if (tab === "chat") {
+      var chatNachrichten;
+      try { chatNachrichten = (await K.liste("baustellen_chat", { wo: { auftrag_id: id }, sortiere: "created_at.desc", limit: 200 })).reverse(); }
+      catch (e) {
+        if (!/schema cache|does not exist|not found|42703|42P01/i.test(String(e && e.message || e))) throw e;
+        inhalt = '<section class="karte hinweis-box"><h2>Baustellen-Chat</h2><p>Bitte zuerst Supabase-Update 022 einspielen. Bis dahin bleibt der Chat ausgeschaltet.</p><a class="btn btn-outline klein" href="../supabase/Kundario_Update_022.sql" target="_blank" rel="noopener">SQL-Update 022 öffnen</a></section>';
+      }
+      if (chatNachrichten) inhalt = '<section class="karte baustellen-chat"><div class="kopf-zeile"><h2>Baustellen-Chat</h2><button class="btn btn-outline klein" type="button" data-a="chatAktualisieren">Neu laden</button></div>' +
+        '<p class="still">Nur aktive Teammitglieder dieses Betriebs können lesen und schreiben. Nachrichten sind unveränderlich. Neue Beiträge erscheinen nach „Neu laden“.</p>' +
+        '<div class="chat-nachrichten" aria-live="polite">' + (chatNachrichten.length ? chatNachrichten.map(function (n) { var name = K.mitgliedName(n.user_id) || "Teammitglied"; return '<article class="chat-msg' + (n.user_id === K.ctx.user.id ? ' chat-eigene' : '') + '"><div class="chat-blase"><div class="chat-meta"><b>' + h(name) + '</b><time>' + h(U.datumZeit(n.created_at)) + '</time></div><p class="chat-text">' + h(n.text) + '</p></div></article>'; }).join("") : '<p class="still">Noch keine Nachrichten. Schreiben Sie die erste Nachricht zum Auftrag.</p>') + '</div>' +
+        '<form class="formular" data-f="baustellenChatNeu" data-auftrag="' + h(id) + '"><label class="fld"><span>Nachricht</span><textarea name="text" rows="3" maxlength="4000" required placeholder="Was soll das Team zum Auftrag wissen?"></textarea></label><div class="knoepfe"><button class="btn btn-signal">Senden</button></div></form></section>';
+    }
+    else if (tab === "ueberblick") inhalt = '<div class="raster-2"><section class="karte"><h2>Auftrag</h2><form data-f="auftrag" data-id="' + id + '" class="formular"><div class="raster">' + U.feld("titel", "Titel", au.titel, { pflicht: true }) +
         U.feld("status", "Status", au.status, { optionen: Object.keys(K.ST.auftrag).map(function (s) { return [s, K.ST.auftrag[s][0]]; }) }) + U.feld("start", "Start", au.start, { typ: "date" }) + U.feld("ende", "Ende", au.ende, { typ: "date" }) +
         U.feld("ort", "Ort der Arbeiten", au.ort || (k ? [k.strasse, k.plz, k.ort].filter(Boolean).join(" ") : "")) + U.feld("verantwortlich", "Verantwortlich", au.verantwortlich, { optionen: [["", "–"]].concat(K.ctx.team.map(function (m) { return [m.user_id, m.name]; })) }) +
         (K.darf("angebote") ? U.feld("wert_netto", "Auftragswert netto (€)", U.zahlText(au.wert_netto, 2), { typ: "number" }) : "") + '</div><div class="knoepfe"><button class="btn btn-signal">Speichern</button></div></form></section>' +
@@ -504,6 +516,11 @@
     await DB.aendern("auftraege", f.dataset.id, { kalk: k }); U.toast("Planwerte gespeichert."); K.neuLaden();
   };
   K.formular.aufgabe = async function (d, f) { await K.neu("aufgaben", { auftrag_id: f.dataset.auftrag, titel: d.titel.trim(), faellig: d.faellig || null, zugewiesen_an: d.wer || null }); K.neuLaden(); };
+  K.formular.baustellenChatNeu = async function (d, f) {
+    var text = String(d.text || "").trim(); if (!text || text.length > 4000) throw new Error("Bitte eine Nachricht mit höchstens 4.000 Zeichen eingeben.");
+    await K.neu("baustellen_chat", { auftrag_id: f.dataset.auftrag, user_id: K.ctx.user.id, text: text }); K.neuLaden();
+  };
+  K.aktion.chatAktualisieren = function () { K.neuLaden(); };
   K.aktion.aufgabeHaken = async function (el) { await DB.aendern("aufgaben", el.dataset.id, { erledigt: el.checked, erledigt_at: el.checked ? new Date().toISOString() : null }); K.neuLaden(); };
   K.aktion.auftragLink = async function (el) { var a = await DB.eins("auftraege", el.dataset.id); U.kopieren(K.portalLink("auftrag", a.portal_token)); };
   K.MATST = { warenkorb: ["Warenkorb", ""], freigabe: ["Zur Freigabe", "warn"], bestellt: ["Bestellt", "info"], geliefert: ["Geliefert", "ok"] };

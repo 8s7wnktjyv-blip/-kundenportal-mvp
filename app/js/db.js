@@ -193,6 +193,7 @@
       if (tabelle === "mitglieder") return aktion === "lesen" || m.rolle === "gf";
       if (tabelle === "kolonnen" || tabelle === "kolonnen_mitglieder") return aktion === "lesen" || m.rolle === "gf" || m.rolle === "buero";
       if (tabelle === "mieter_meldungen") return aktion === "lesen" || (aktion === "aendern" && (m.rolle === "gf" || m.rolle === "buero"));
+      if (tabelle === "baustellen_chat") return aktion === "lesen" || aktion === "neu";
       if (aktion === "loeschen") return m.rolle === "gf" || m.rolle === "buero";
       return true;
     }
@@ -268,6 +269,7 @@
       eins: async function (tabelle, id) { var r = (await api.liste(tabelle, { wo: { id: id } }))[0]; return r || null; },
       melden: async function (tabelle, obj) { return api.neu(tabelle, obj); },
       viele: async function (tabelle, liste, konflikt) {   // Massen-Import, bei gleichem Schlüssel aktualisieren
+        if (tabelle === "baustellen_chat") throw Fehler("Chat-Nachrichten sind unveränderlich.");
         var keys = konflikt ? konflikt.split(",") : null, n = 0;
         for (var i = 0; i < liste.length; i++) {
           var o = liste[i], alt = keys ? T(tabelle).filter(function (x) { return keys.every(function (k) { return x[k] != null && x[k] === o[k]; }); })[0] : null;
@@ -278,7 +280,14 @@
         speichere(); return n;
       },
       neu: async function (tabelle, obj) {
-        await warte();
+        await warte(); obj = Object.assign({}, obj || {});
+        if (tabelle === "baustellen_chat") {
+          var chatText = String(obj.text || "").trim(), chatAuftrag = T("auftraege").filter(function (x) { return x.id === obj.auftrag_id && x.betrieb_id === obj.betrieb_id; })[0];
+          if (!mitglied(obj.betrieb_id) || !chatAuftrag) throw Fehler("Chat-Nachricht benötigt einen Auftrag aus Ihrem Betrieb.");
+          if (obj.user_id && obj.user_id !== ich().id) throw Fehler("Sie können keine Nachricht im Namen eines anderen Teammitglieds senden.");
+          if (!chatText || chatText.length > 4000) throw Fehler("Bitte eine Nachricht mit höchstens 4.000 Zeichen eingeben.");
+          obj.user_id = ich().id; obj.text = chatText; obj.created_at = new Date().toISOString();
+        }
         var r = Object.assign({ id: uuid(), created_at: new Date().toISOString() }, JSON.parse(JSON.stringify(STANDARD[tabelle] || {})), obj);
         if (MIT_TOKEN.indexOf(tabelle) > -1 && !r.portal_token) r.portal_token = token();
         if (tabelle === "einladungen" && !r.token) r.token = token();
@@ -290,6 +299,7 @@
       },
       aendern: async function (tabelle, id, patch) {
         await warte();
+        if (tabelle === "baustellen_chat") throw Fehler("Chat-Nachrichten sind unveränderlich.");
         if (tabelle === "kasse") throw Fehler("Kassenbuchungen können nicht geändert werden. Bitte stornieren.");
         var r = T(tabelle).filter(function (x) { return x.id === id; })[0];
         if (!r || !darf(tabelle, r, "aendern")) throw Fehler("Keine Berechtigung oder Eintrag nicht gefunden.");
@@ -299,6 +309,7 @@
       },
       loeschen: async function (tabelle, id) {
         await warte();
+        if (tabelle === "baustellen_chat") throw Fehler("Chat-Nachrichten sind unveränderlich.");
         if (tabelle === "kasse") throw Fehler("Kassenbuchungen können nicht gelöscht werden. Bitte stornieren.");
         var r = T(tabelle).filter(function (x) { return x.id === id; })[0];
         if (!r || !darf(tabelle, r, "loeschen")) throw Fehler("Löschen ist nur für Geschäftsführung und Büro erlaubt.");

@@ -401,4 +401,29 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 
 ### Testergebnis
 - Noch kein CI-Ergebnis für Punkt 8. Keine Supabase-Änderung wurde eingespielt.
-- Nächster Punkt: 9 – Baustellen-Chat.
+- Danach folgt Punkt 9 – Baustellen-Chat; dessen Status steht im folgenden Abschnitt.
+
+
+
+---
+
+## Arbeitspaket – Punkt 9: Baustellen-Chat (04.12.2026)
+
+### Umgesetzt, aber noch nicht als fertig bestätigt
+- Jeder Auftrag hat einen internen Textchat. Aktive Mitglieder des Betriebs können Nachrichten lesen und senden; Auftrag und Betrieb werden in der Datenbank verknüpft.
+- Absender und Zeitstempel setzt die Datenbank. Nachrichten sind unveränderlich, auf 4.000 Zeichen begrenzt und haben keine Anhänge. Ein Auftrag mit Chatverlauf kann nicht gelöscht werden.
+- Der Chat aktualisiert sich auf Knopfdruck; es gibt weder einen kostenpflichtigen Dienst noch Benachrichtigungen oder automatische Echtzeit-Aktualisierung.
+- Fehlt das Supabase-Update, zeigt die App einen Hinweis mit Link statt zu scheitern. Datenbank- und synthetischer Browser-Test sind ergänzt.
+
+### Offen / Risiko
+- Punkt 9 ist noch nicht durch CI bestätigt; lokal wurden keine Tests ausgeführt.
+- Aufbewahrungsdauer und Benachrichtigungen sind in E-084 offen.
+- Die CI für Punkt 8 (`1d6f7d7`) und Punkt 7 (`4cb46ba`) ist noch nicht bestätigt; bei der letzten Abfrage liefen die Browser-Tests.
+- Frühere ZUGFeRD- und Punkt-6-Browserfehler bleiben offen; die konkreten Assertions waren in den verfügbaren Logs nicht sichtbar.
+
+### Was Dominik tun muss
+- Keine automatische Datenbankänderung. In Supabase der Reihe nach ausführen: `supabase/Kundario_Update_019.sql` (falls noch nicht vorhanden), dann `supabase/Kundario_Update_020.sql`, `supabase/Kundario_Update_021.sql` und zuletzt `supabase/Kundario_Update_022.sql`.
+- Aufbewahrungsdauer und gewünschte Benachrichtigungen für Chat-Nachrichten festlegen.
+
+### Testergebnis
+- Noch kein CI-Ergebnis für Punkt 9. Die Änderung ist lokal nicht ausgeführt oder getestet.
