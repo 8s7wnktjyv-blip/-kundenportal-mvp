@@ -446,3 +446,42 @@ Jede Datei kann gefahrlos wiederholt werden. Ohne 020, 021 und 022 bleiben Bauta
 ### Nächster Schritt
 - Auf `claude/auftragsassistent-website-jpkcpg` übertragen, sobald dieser Commit `162ea90` grün ist (er ist grün).
 - Danach als Nächstes die Website auf den Stand der App bringen: Punkte 7 bis 9 sind in der App fertig, auf der Website noch als „Pilot“/„geplant“ gekennzeichnet.
+
+
+
+---
+
+## Sitzungsbericht 01.12.2026 – UX-Auftrag 1 bis 9 umgesetzt
+
+**Branch:** `app-entwicklung` · **Abnahmeliste:** `docs/AUFTRAG-UX.md` · **Letzter Push:** `df4f9dd`
+
+### Fertig umgesetzt (mit Commit)
+| Punkt | Was | Wo | Commit |
+|---|---|---|---|
+| 1 | Anbieter-Check empfiehlt Kundario nur mit Handwerk + Büro und ab 150 €/Monat, sonst passende Alternative; 119 € nur als Wettbewerberpreis | `js/preisrechner.js`, `preise.html`, `vergleich.html`, `css/style.css` | `5fcff8d` |
+| 2 | Kundenanrede (Herr, Frau, Familie, Firma, Keine Angabe): Angebotseinleitung, Druck/PDF und Kundenportal mit derselben Anrede; Portal-RPC liefert Anrede und Ansprechpartner; Feld bleibt bis Update 023 deaktiviert und erklärt den Grund | `app/js/kern.js`, `app/js/ui.js`, `app/js/portal.js`, `app/js/db.js`, `app/js/app.js`, `supabase/migrations/023_kunden_anrede.sql`, `supabase/Kundario_Update_023.sql`, `supabase/tests/24_kunden_anrede_test.sql` | `5fcff8d`, `b8c7da9` |
+| 3 | Je Status genau eine Hauptaktion; Drucken, Export, Link und Löschen unter „Mehr …“; Speichern als Nebenaktion; kein zusätzlicher „Zum Angebot“-Knopf in der Ablauffolge | `app/js/kern.js`, `app/js/geld.js`, `app/js/uebergabe_app.js`, `app/app.css` | `3ee438e` |
+| 4 | Assistent nicht mehr in der unteren Leiste, Kalender für Geschäftsführung und Außendienst, Rechnungen fürs Büro; Rollenrechte unverändert | `app/js/app.js` | `5fcff8d` |
+| 5 | Anfrage-, Angebots-, Auftrags- und Rechnungsliste: Kunde und Titel/Art groß, Vorgangsnummer klein, fehlende Kundendaten als „Kunde fehlt“ | `app/js/kern.js`, `app/js/geld.js` | `3ee438e`, `e16c0b8` |
+| 6 | Anfragen am Handy (bis 860 px) standardmäßig als Liste, gespeicherte Wahl hat Vorrang; Kennzahlen ohne Daten ausgeblendet; Einzahl/Mehrzahl richtig („1 wartet auf Sie“, „2 warten auf Sie“) | `app/js/planung.js`, `app/js/kern.js` | `5fcff8d`, `9fcc3d6` |
+| 7 | Einstellungen in Betrieb, Rechnung & Steuer, Team, Anbindungen, Abo; Speichern einer Unterseite ändert nur deren Felder; Anfrage-Link und Rechnungsprogramm nur unter Anbindungen | `app/js/mehr.js`, `app/js/anfragelink.js`, `app/js/uebergabe_app.js`, `app/js/app.js` | `5fcff8d`, `d3ef529` |
+| 8 | Nur eine Toast-Meldung gleichzeitig; Dialog schließt bei echtem Routenwechsel, nicht beim Neuzeichnen; neuer Dialog schließt den vorigen | `app/js/ui.js`, `app/js/app.js` | `5fcff8d` |
+| 9 | Beispieldaten passen zum eingestellten Gewerk (Fenster, Elektro, SHK, Dach, Maler, Fliesen, Garten, Reinigung, Solar, Bau, Hausverwaltung), sind als „Beispiel“ gekennzeichnet, Kunden mit Anrede und nur example.org-Adressen | `app/js/ausbau.js` | `df4f9dd` |
+| – | Abnahmekriterien zu 1–9 mit Datum 1. Dezember 2026 | `docs/AUFTRAG-UX.md` | `3f97f7b` |
+
+### Tests
+- Für 1–9 wurden Browser-Prüfungen in `tools/e2e_ux.js` ergänzt: Anrede im Portal, eine Hauptaktion je Status, „Mehr …“, Listenhierarchie, benannte fehlende Kundendaten, Kennzahlen in Einzahl und Mehrzahl, Einstellungen und Anbindungen, Toast und Dialog. Dazu Datenbanktests in `supabase/tests/24_kunden_anrede_test.sql` (Anredewerte, Constraint, Portal-RPC).
+- **Nicht ausgeführt:** `sh supabase/tests/lauf.sh` und `sh tools/alle_tests.sh` liefen in dieser Sitzung nicht (kein Terminal, kein Postgres, kein Browser). Damit ist kein Punkt als „getestet“ bestätigt – offen bis zum CI-Lauf zu `d13e9b7`. Der CI-Lauf wurde bewusst nicht abgewartet.
+- Beim Durchsehen gefunden und behoben: Beim Umbau der Kennzahlen war der Helfer `kpi` in `app/js/kern.js` verloren gegangen. Die Übersicht hätte dadurch keine Kennzahlen gezeichnet, sondern wäre mit einem Skriptfehler abgebrochen (`d13e9b7`).
+
+### Supabase-Datei, die Dominik einspielen muss
+1. `supabase/Kundario_Update_023.sql` – fügt die Spalte `anrede` mit Werteprüfung hinzu und erweitert den Portal-RPC um Anrede und Ansprechpartner. Mehrfach ausführbar.
+
+Bis dahin läuft die App weiter: Das Anredefeld ist deaktiviert und erklärt, warum; das Kundenportal zeigt in dieser Zeit die neutrale Anrede.
+
+### Was Dominik entscheiden muss
+- Nichts Neues. Die Preise aus `AGENTS.md` (249 €/Monat, 119 € nur als Wettbewerberpreis) sind unverändert.
+
+### Nächster Schritt
+- CI zu `df4f9dd` ablesen. Ist sie grün, ist der UX-Auftrag 1–9 auch formal bestätigt; dann auf `claude/auftragsassistent-website-jpkcpg` übertragen.
+- Danach `docs/AUFTRAG-UX.md` als erledigt kennzeichnen und die Website auf denselben Stand bringen.
