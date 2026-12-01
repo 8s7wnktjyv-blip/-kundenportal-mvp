@@ -36,6 +36,16 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await page.click('.mehr-aktionen summary'); await wait();
   ok(await page.locator('.mehr-aktionen').evaluate(el => el.open), 'Mehr-Aktionen-Menü lässt sich öffnen');
 
+  const invoiceDraft = await page.evaluate(async (kundeId) => K.neu('rechnungen', Object.assign(K.reStandard(), { nr: 'ENTWURF-UX-01', kunde_id: kundeId, status: 'entwurf', datum: U.isoTag(), positionen: [{ id: U.uuid(), typ: 'pos', text: 'Elektroprüfung', menge: 1, einheit: 'pausch.', preis: 100 }], netto: 100, brutto: 119 })), customer.id);
+  await page.goto(BASIS + '?testmodus#/rechnungen/' + invoiceDraft.id); await wait();
+  ok(await page.locator('.kopf-knoepfe > [data-a=rechnungStellen].btn-signal').count() === 1, 'Rechnungsentwurf hat nur „Rechnung stellen“ als Hauptaktion');
+  ok(await page.locator('.mehr-aktionen-menu [data-a=rechnungDruck]').count() === 1 && await page.locator('.mehr-aktionen-menu [data-a=rechnungLoeschen]').count() === 1, 'Vorschau und Löschen stehen bei Rechnungsentwürfen unter „Mehr …“');
+  ok(await page.locator('#re-form button[type=submit].btn-outline').count() === 1, 'Entwurf speichern ist eine Nebenaktion');
+  const invoiceSent = await page.evaluate(async (kundeId) => K.neu('rechnungen', Object.assign(K.reStandard(), { nr: 'RE-UX-01', kunde_id: kundeId, status: 'gestellt', datum: U.isoTag(), faellig: U.plusTage(null, 14), portal_token: U.uuid(), portal_aktiv: true, positionen: [{ id: U.uuid(), typ: 'pos', text: 'Elektroprüfung', menge: 1, einheit: 'pausch.', preis: 100 }], netto: 100, brutto: 119 })), customer.id);
+  await page.goto(BASIS + '?testmodus#/rechnungen/' + invoiceSent.id); await wait();
+  ok(await page.locator('.kopf-knoepfe > [data-a=zahlung].btn-signal').count() === 1, 'Offene Rechnung hat „Zahlung erfassen“ als einzige Hauptaktion');
+  ok(await page.locator('.mehr-aktionen-menu [data-a=rechnungUebergeben]').count() === 1, 'Übergabe ans Rechnungsprogramm ist unter „Mehr …“');
+
   await page.goto(BASIS + '?testmodus#/anfragen'); await wait();
   ok(await page.locator('.pipeline').count() === 0, 'Anfragen öffnen am Handy als Liste');
   const toastOne = await page.evaluate(() => { U.toast('Erste Meldung'); U.toast('Zweite Meldung'); return document.querySelectorAll('#toasts .toast').length; });

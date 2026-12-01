@@ -68,6 +68,11 @@ button { font: inherit; }
 .kopf-knoepfe, .knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
 .knoepfe { justify-content: flex-end; margin-top: 14px; align-items: center; } .knoepfe.links { justify-content: flex-start; margin-top: 8px; }
 .knoepfe .still { margin-right: auto; font-size: 13px; }
+.mehr-aktionen { position: relative; }
+.mehr-aktionen > summary { list-style: none; cursor: pointer; }
+.mehr-aktionen > summary::-webkit-details-marker { display: none; }
+.mehr-aktionen-menu { position: absolute; z-index: 25; top: calc(100% + 6px); right: 0; display: grid; gap: 6px; min-width: 220px; max-width: min(320px, calc(100vw - 32px)); padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.mehr-aktionen-menu > .btn { width: 100%; justify-content: flex-start; white-space: normal; text-align: left; }
 .karte { background: var(--surface); border-radius: 18px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(28, 31, 34, .04), 0 6px 20px rgba(28, 31, 34, .05); margin-bottom: 16px; min-width: 0; }
 .karten { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-bottom: 16px; } .karten .karte { margin: 0; }
 .raster-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; } .raster-2 .karte { margin: 0; } .raster-2 + * { margin-top: 16px; }
@@ -467,3 +472,13 @@ tr.nk-drueber td:nth-child(4) { color: var(--rot); font-weight: 700; }
 .chat-meta time { color: var(--muted); }
 .chat-text { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .baustellen-chat form { border-top: 1px solid var(--line); padding-top: 12px; }
+
+
+
+/* Vorgangsaktionen und kompakte Hierarchie in den Listen */
+.mehr-aktionen-menu { white-space: normal; }
+.tabelle td.vorgang-cell { white-space: normal; }
+.vorgang-haupt, .vorgang-titel, .vorgang-nr { display: block; }
+.vorgang-haupt { font-size: 15px; }
+.vorgang-titel { color: var(--muted); font-size: 13px; font-weight: 500; }
+.vorgang-nr { color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 2px; }

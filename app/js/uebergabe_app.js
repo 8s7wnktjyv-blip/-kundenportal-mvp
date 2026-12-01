@@ -9,11 +9,11 @@
   var altDanach = V.rechnungen.danach;
   V.rechnungen.danach = async function (id, extra) {
     if (altDanach) altDanach(id, extra);
-    var r = K._rechnung; if (!id || !r || r.status === "entwurf" || !K.darf("rechnungen")) return;
-    var k = document.querySelector("#inhalt .kopf-knoepfe"); if (!k || k.querySelector("[data-a=rechnungUebergeben]")) return;
-    k.insertAdjacentHTML("beforeend", '<button class="btn btn-outline" data-a="rechnungUebergeben" data-id="' + h(id) + '" title="Als Entwurf an Ihr Rechnungsprogramm">An Lexware/sevDesk</button>');
+    var r = K._rechnung; if (!id || !r || r.status === "entwurf" || r.status === "storniert" || !K.darf("rechnungen")) return;
+    var kopf = document.querySelector("#inhalt .kopf-knoepfe"), menue = kopf && kopf.querySelector(".mehr-aktionen-menu"); if (!kopf || !menue || kopf.querySelector("[data-a=rechnungUebergeben]")) return;
+    menue.insertAdjacentHTML("beforeend", '<button class="btn btn-outline" data-a="rechnungUebergeben" data-id="' + h(id) + '" title="Als Entwurf an Ihr Rechnungsprogramm">An Lexware/sevDesk</button>');
     var l = await K.liste("uebergaben", { wo: { rechnung_id: id }, sortiere: "created_at.desc" }).catch(function () { return []; });
-    if (l.length) k.closest(".seite-kopf").insertAdjacentHTML("afterend", '<p class="hinweis-zeile"><span class="pill ok">übergeben</span> ' + l.map(function (u) { return h(NAME[u.anbieter] || "Datei") + " am " + U.datumZeit(u.created_at) + (u.extern_id && u.extern_id !== "Testmodus" ? " (Nr. dort: " + h(u.extern_id) + ")" : ""); }).join(" · ") + "</p>");
+    if (l.length && kopf.closest(".seite-kopf")) kopf.closest(".seite-kopf").insertAdjacentHTML("afterend", '<p class="hinweis-zeile"><span class="pill ok">übergeben</span> ' + l.map(function (u) { return h(NAME[u.anbieter] || "Datei") + " am " + U.datumZeit(u.created_at) + (u.extern_id && u.extern_id !== "Testmodus" ? " (Nr. dort: " + h(u.extern_id) + ")" : ""); }).join(" · ") + "</p>");
   };
 
   K.aktion.rechnungUebergeben = async function (el) {
