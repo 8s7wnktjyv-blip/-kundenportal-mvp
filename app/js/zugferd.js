@@ -32,7 +32,7 @@
     var tax = (p.ust_id ? '<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">' + esc(p.ust_id) + '</ram:ID></ram:SpecifiedTaxRegistration>' : '') +
       (seller && p.steuernummer ? '<ram:SpecifiedTaxRegistration><ram:ID schemeID="FC">' + esc(p.steuernummer) + '</ram:ID></ram:SpecifiedTaxRegistration>' : '');
     var tag = seller ? "SellerTradeParty" : "BuyerTradeParty";
-    return '<ram:' + tag + '><ram:Name>' + esc(p.name) + '</ram:Name>' + contact + legal + address + email + tax + '</ram:' + tag + '>';
+    return '<ram:' + tag + '><ram:Name>' + esc(p.name) + '</ram:Name>' + legal + contact + address + email + tax + '</ram:' + tag + '>';
   };
   K.zugferdXml = function (r, kundeAktuell) {
     var d = r.dokument || {}, b = d.absender || K.ctx.betrieb, k = d.empfaenger || kundeAktuell || {};
