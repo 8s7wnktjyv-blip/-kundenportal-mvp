@@ -62,6 +62,23 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   const nachher = await p.evaluate(async (id) => (await KDB.eins('angebote', id)).positionen.filter(x => x.typ === 'pos' && String(x.text).trim()).length, entwurf.id);
   ok(nachher > vorher, 'C3: Ein Tipp übernimmt die Vorlage (' + vorher + ' → ' + nachher + ' Positionen)');
 
+  // C4: Abschlag und Schlussrechnung aus dem Auftrag mit einem Tipp
+  await p.evaluate(async (kid) => {
+    await KDB.aendern('betriebe', K.bid(), { strasse: 'Werkstr. 1', plz: '91054', ort: 'Erlangen', steuernummer: '216/000/00000', iban: 'DE02120300000000202051' });
+    await KDB.aendern('kunden', kid, { strasse: 'Gartenweg 3', plz: '91054', ort: 'Erlangen' });
+  }, ids.kunde);
+  const auftrag = await p.evaluate(async (kid) => K.neu('auftraege', { nr: await K.nr('AU'), kunde_id: kid, titel: 'Steckdosen Küche', wert_netto: 1000, status: 'in_arbeit', start: U.isoTag() }), ids.kunde);
+  await geh('auftraege/' + auftrag.id + '/rechnungen');
+  await p.click('[data-a=rechnungAusAuftrag][data-art=abschlag]'); await warte(900);
+  const abschlag = await p.evaluate(async (aid) => (await K.liste('rechnungen', { wo: { auftrag_id: aid } })).filter(x => x.art === 'abschlag')[0], auftrag.id);
+  ok(!!abschlag && abschlag.netto === 300, 'C4: Ein Tipp legt den Abschlag über 30 % an (' + (abschlag && abschlag.netto) + ' €)');
+  await p.click('[data-a=rechnungStellen]'); await warte(700); await p.click('dialog[open] footer button[value=ok]'); await warte(900);
+  if (await p.locator('dialog[open]').count()) { await p.click('dialog[open] footer button[value=""]'); await warte(300); }
+  await geh('auftraege/' + auftrag.id + '/rechnungen');
+  await p.click('[data-a=rechnungAusAuftrag][data-art=schluss]'); await warte(900);
+  const schluss = await p.evaluate(async (aid) => (await K.liste('rechnungen', { wo: { auftrag_id: aid } })).filter(x => x.art === 'schluss')[0], auftrag.id);
+  ok(!!schluss && schluss.netto === 700 && schluss.positionen.some(p => /Abzüglich geleisteter Abschläge/.test(p.text)) && schluss.positionen.some(p => /Abschlagsrechnung/.test(p.text)), 'C4: Schlussrechnung zieht den Abschlag automatisch ab (' + (schluss && schluss.netto) + ' €)');
+
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close(); console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN'); process.exit(fehler.length ? 1 : 0);
 })();

@@ -49,7 +49,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 - [x] C2. Angebot aus Katalog: Suche mit Tippfehler-Toleranz, zuletzt genutzte
   Positionen oben.
 - [x] C3. Angebotsvorlagen je Gewerk (3 pro Startpaket), mit einem Tipp übernehmen.
-- [ ] C4. Abschlags- und Schlussrechnung aus dem Auftrag mit einem Tipp, bereits
+- [x] C4. Abschlags- und Schlussrechnung aus dem Auftrag mit einem Tipp, bereits
   gestellte Abschläge automatisch abgezogen.
 - [ ] C5. Zahlungserinnerung: Vorschlag in „Heute entscheiden“, wenn Rechnung 7 Tage
   überfällig; Text fertig, ein Tipp zum Senden per Link/E-Mail-Programm.

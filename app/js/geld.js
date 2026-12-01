@@ -207,9 +207,16 @@
     var au = await DB.eins("auftraege", el.dataset.id), art = el.dataset.art, b = K.ctx.betrieb, pos = [];
     var alte = (await K.liste("rechnungen", { wo: { auftrag_id: au.id } })).filter(function (x) { return x.status !== "storniert"; });
     if (art === "abschlag") {
-      var r = await U.dialog("Abschlagsrechnung", U.feld("prozent", "Anteil vom Auftragswert (%)", "30", { typ: "number", pflicht: true }) + "<p>Auftragswert " + U.eur(au.wert_netto) + " netto</p>"); if (!r) return;
-      var n = alte.filter(function (x) { return x.art === "abschlag"; }).length + 1;
-      pos.push({ id: U.uuid(), typ: "pos", text: n + ". Abschlag " + U.zahlText(U.zahl(r.daten.prozent)) + " % auf Auftrag " + au.nr + " – " + au.titel, menge: 1, einheit: "pausch.", preis: Math.round(au.wert_netto * U.zahl(r.daten.prozent)) / 100 });
+      // Ein Tipp: der nächste Abschlag entsteht fertig als Entwurf – Anteil und Betrag lassen sich dort ändern
+      var wert = +au.wert_netto || 0;
+      if (!(wert > 0)) throw new Error("Für einen Abschlag fehlt der Auftragswert. Bitte im Auftrag eintragen.");
+      var frueher = alte.filter(function (x) { return x.art === "abschlag"; });
+      var bisher = frueher.reduce(function (s, x) { return s + (+x.netto || 0); }, 0);
+      var rest = Math.round((wert - bisher) * 100) / 100;
+      if (!(rest > 0)) throw new Error("Alle Abschläge sind bereits gestellt. Jetzt die Schlussrechnung erstellen.");
+      var anteil = Math.min(30, Math.round(rest / wert * 100));
+      var n = frueher.length + 1;
+      pos.push({ id: U.uuid(), typ: "pos", text: n + ". Abschlag " + U.zahlText(anteil) + " % auf Auftrag " + au.nr + " – " + au.titel, menge: 1, einheit: "pausch.", preis: Math.min(Math.round(wert * anteil) / 100, rest) });
     } else {
       if (au.angebot_id) { var an = await DB.eins("angebote", au.angebot_id); if (an) pos = an.positionen.filter(function (p) { return !p.optional; }).map(function (p) { return Object.assign({}, p, { id: U.uuid() }); }); }
       else pos.push({ id: U.uuid(), typ: "pos", text: au.titel, menge: 1, einheit: "pausch.", preis: +au.wert_netto });
