@@ -79,6 +79,18 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await wait(100);
   await page.goto(BASIS + '?testmodus#/kunden'); await wait();
   ok(await page.locator('dialog[open]').count() === 0, 'Offener Dialog schließt beim Seitenwechsel');
+  await page.goto(BASIS + '?testmodus#/einstellungen/betrieb'); await wait();
+  await page.click('[data-a=beispiel]'); await wait(300);
+  await page.click('dialog[open] footer button[value=ok]'); await wait(900);
+  const beispiele = await page.evaluate(async () => ({
+    anfragen: (await K.liste('anfragen')).filter(a => /^Beispiel/.test(a.betreff)).map(a => a.betreff),
+    angebote: (await K.liste('angebote')).filter(a => /^Beispiel/.test(a.titel)).map(a => a.titel),
+    kunden: (await K.liste('kunden')).filter(k => /^Beispiel/.test(k.name)).map(k => k.name + " / " + (k.anrede || "keine")),
+    auftraege: (await K.liste('auftraege')).filter(a => /^Beispiel/.test(a.titel)).map(a => a.titel)
+  }));
+  ok(beispiele.anfragen.some(t => /Sicherungskasten/.test(t)) && beispiele.angebote.some(t => /Steckdosen/.test(t)), 'Beispielanfrage und -angebot passen zum Gewerk Elektro');
+  ok(beispiele.auftraege.some(t => /Zählerkasten/.test(t)), 'Beispielauftrag passt zum Gewerk Elektro');
+  ok(beispiele.kunden.every(k => /^Beispiel/.test(k)) && beispiele.kunden.some(k => /familie$/.test(k)), 'Beispielkunden sind gekennzeichnet und tragen eine Anrede');
   ok(errors.length === 0, 'Keine JavaScript-Fehler: ' + JSON.stringify(errors.slice(0, 3)));
   await browser.close();
   console.log(failures.length ? `\n${failures.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN');
