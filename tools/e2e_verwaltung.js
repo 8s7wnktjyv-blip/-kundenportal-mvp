@@ -4,6 +4,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
 (async () => {
   const b = await chromium.launch(); const fehler = [], ok = (bed, was) => { console.log((bed ? 'OK  ' : 'FEHLER ') + was); if (!bed) fehler.push(was); };
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } }); const p = await ctx.newPage(); const js = [];
+  await p.addInitScript(() => { window.print = () => { window.__gedruckt = (window.__gedruckt || 0) + 1; }; });
   p.on('pageerror', e => js.push(e.message)); p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   p.on('dialog', d => d.accept());
   const warte = (ms = 350) => p.waitForTimeout(ms), dlgOk = async (w = 'ok') => { await p.waitForSelector(`dialog[open] footer button[value="${w}"]`); await p.click(`dialog[open] footer button[value="${w}"]`); await warte(); };
@@ -46,6 +47,15 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   await p.fill('dialog[open] [name=name]', 'Ringstraße 10'); await p.fill('dialog[open] [name=einheiten]', '8'); await p.fill('dialog[open] [name=strasse]', 'Ringstraße 10'); await p.fill('dialog[open] [name=plz]', '90402'); await p.fill('dialog[open] [name=ort]', 'Nürnberg');
   await dlgOk(); await warte(900);
   ok((await text()).includes('Ringstraße 10') && (await text()).includes('8 Wohnungen/Einheiten'), 'Objekt angelegt, Objektseite offen');
+  await geh('meldungen');
+  ok((await text()).includes('So melden Mieter einen Schaden') && (await text()).includes('QR-Aushang für ein Objekt drucken'), 'A2: Leerer Zustand erklärt den QR-Aushang');
+  ok(await ev(() => document.querySelectorAll('#inhalt .btn-signal').length === 1), 'A2: Genau ein Hauptknopf im leeren Zustand');
+  await p.click('[data-a=qrAushang]'); await warte(400);
+  await dlgOk(); await warte(600);
+  ok(await ev(() => { const d = document.getElementById('druck'); return !!d && /Schaden melden/.test(d.innerText) && /ohne App, ohne Anmeldung/.test(d.innerText) && !!d.querySelector('.qr-aushang svg') && /Ringstraße 10/.test(d.innerText); }), 'A2: Aushang mit QR-Code, Text und Adresse gedruckt');
+  await shot('qr-aushang');
+  await ev(() => { const d = document.getElementById('druck'); if (d) d.innerHTML = ''; });
+  await geh('objekte/' + (await ev(async () => (await K.liste('objekte'))[0].id)));
   await p.click('[data-a=anlageNeu]'); await warte(400);
   await p.fill('dialog[open] [name=bezeichnung]', 'Gaskessel Keller'); await p.fill('dialog[open] [name=einbau_jahr]', '2005'); await dlgOk(); await warte(1000);
   ok((await toast()).includes('Heizungsprüfung bis 30.09.2027'), 'Anlage gespeichert: Meldung mit Frist 30.09.2027');

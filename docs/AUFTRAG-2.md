@@ -19,7 +19,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
   (offen → „Fachbetrieb anfragen“, beauftragt → „Erledigt melden“). „Beauftragt“,
   „Erledigt“, ✎ unter „Mehr …“. Objekt und Frist groß, keine Tabelle mit
   „Objekt:“/„Frist:“-Beschriftungen.
-- [ ] A2. Mieter-Meldungen, leerer Zustand: erklären, wie Mieter melden (QR am Objekt),
+- [x] A2. Mieter-Meldungen, leerer Zustand: erklären, wie Mieter melden (QR am Objekt),
   mit Hauptknopf „QR-Aushang für ein Objekt drucken“.
 - [ ] A3. Objekt-Detail am Handy: oben Adresse + nächste Frist + ein Hauptknopf; darunter
   Anlagen, Fristen, Meldungen, Dokumente als einklappbare Abschnitte.

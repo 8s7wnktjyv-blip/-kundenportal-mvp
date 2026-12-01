@@ -228,6 +228,26 @@
     for (var v = 1; v <= 10; v++) { try { var q = window.qrcode(v, "M"); q.addData(link, "Byte"); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true, alt: "QR-Code für Mieter-Meldung", title: "Mieter-Meldung" }); } catch (e) { /* nächste QR-Version */ } }
     return "";
   }
+  // A4-Aushang: großer QR-Code, kurzer Text und Objektadresse. Drucken oder als PDF speichern.
+  K.qrAushangDrucken = async function (o) {
+    if (!o) throw new Error("Bitte ein Objekt wählen.");
+    if (!String(o.mieter_melde_token || "")) throw new Error("Für dieses Objekt fehlt der Melde-Link. Bitte Supabase-Update 021 einspielen.");
+    var svg = qrSvg(K.portalLink("mieter", o.mieter_melde_token));
+    if (!svg) throw new Error("QR-Code konnte nicht erzeugt werden.");
+    U.drucken('<div class="qr-aushang"><h1>Schaden melden</h1><p class="qa-unter">ohne App, ohne Anmeldung</p>' + svg +
+      '<p class="qa-adresse">' + h(o.name || "") + (adresse(o) ? "<br>" + h(adresse(o)) : "") + '</p>' +
+      '<p class="qa-so">QR-Code mit der Handykamera scannen, das Anliegen kurz beschreiben und absenden. Die Hausverwaltung erhält die Meldung sofort.</p></div>', "QR-Aushang " + (o.name || ""));
+  };
+  K.aktion.qrAushang = async function () {
+    var ob = await K.liste("objekte", { sortiere: "name.asc" });
+    if (!ob.length) { if (await U.bestaetigen("Für den Aushang fehlt noch ein Objekt. Jetzt das erste Objekt anlegen?", "Objekt anlegen")) K.go("objekte/neu"); return; }
+    var r = await U.dialog("QR-Aushang drucken", U.feld("objekt", "Objekt", ob[0].id, { optionen: ob.map(function (o) { return [o.id, o.name]; }) }) +
+      '<p class="still">Ein A4-Blatt je Objekt: großer QR-Code, kurzer Text und Adresse. Aufhängen im Treppenhaus oder im Hausflur.</p>',
+      [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Drucken", primaer: true }]);
+    if (!r) return;
+    var o = ob.filter(function (x) { return x.id === r.daten.objekt; })[0];
+    await K.qrAushangDrucken(o);
+  };
   async function mieterQrKarte(o) {
     try { await K.liste("objekte", { select: "id,mieter_melde_token", limit: 1 }); }
     catch (e) { if (schemaFehlt(e)) return meldungUpdateHinweis(); throw e; }
@@ -237,8 +257,7 @@
       (svg ? '<div class="mieter-qr">' + svg + "</div>" : '<p class="still">QR-Code konnte nicht erzeugt werden. Nutzen Sie den Link.</p>') +
       '<label class="fld"><span>Öffentlicher Melde-Link</span><input id="mieter-link" readonly value="' + h(link) + '"></label><div class="knoepfe links"><button class="btn btn-outline klein" data-a="mieterLinkKopieren">Link kopieren</button><button class="btn btn-outline klein" data-a="mieterTokenErneuern" data-id="' + h(o.id) + '">QR-Link erneuern</button></div><p class="still klein-text">Erneuern macht alle bisher gedruckten QR-Codes ungültig.</p></section>';
   }
-  K.aktion.mieterLinkKopieren = async function () {
-    var feld = document.getElementById("mieter-link"); if (!feld) return;
+  K.aktion.mieterLinkKopieren = async function () {    var feld = document.getElementById("mieter-link"); if (!feld) return;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(feld.value);
       else { feld.focus(); feld.select(); if (!document.execCommand("copy")) throw new Error("Kopieren nicht verfügbar."); }
@@ -264,7 +283,10 @@
     return K.kopf("Mieter-Meldungen", "Meldungen aus den öffentlichen QR-Formularen.") +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Eingegangen</th><th>Objekt</th><th>Meldung</th><th>Status</th><th></th></tr></thead><tbody>' + l.map(function (m) {
         return '<tr><td>' + U.datumZeit(m.created_at) + '</td><td>' + h(obj[m.objekt_id] || "Objekt") + '</td><td><a href="#/meldungen/' + h(m.id) + '"><b>' + h(m.titel) + '</b></a>' + (m.ort ? '<br><small>' + h(m.ort) + '</small>' : "") + '</td><td>' + K.status(m.status, MELDUNGSSTATUS) + '</td><td><a class="btn btn-outline klein" href="#/meldungen/' + h(m.id) + '">Öffnen</a></td></tr>';
-      }).join("") + "</tbody></table></div>" : K.leer("Noch keine Mieter-Meldungen."));
+      }).join("") + "</tbody></table></div>"
+        : '<section class="karte"><h2>So melden Mieter einen Schaden</h2><ol class="liste schritte"><li><b>QR-Aushang drucken</b> – ein A4-Blatt je Objekt.</li><li><b>Aufhängen</b> im Treppenhaus oder im Hausflur.</li><li><b>Mieter scannt</b> den Code, beschreibt das Anliegen und sendet ab – ohne App und ohne Anmeldung.</li><li><b>Meldung landet hier</b>, mit Objekt, Ort und Zeitpunkt.</li></ol>' +
+          '<p class="knoepfe links"><button class="btn btn-signal" data-a="qrAushang">QR-Aushang für ein Objekt drucken</button></p>' +
+          '<p class="still klein-text">Es werden keine Mieternamen und keine Kontaktdaten gespeichert. Der Link ist öffentlich; wer ihn hat, kann eine Meldung senden. Mit „QR-Link erneuern“ im Objekt werden alte Aushänge ungültig.</p></section>');
   };
   K.aktion.mieterMeldungStatus = async function (el) {
     if (!Object.prototype.hasOwnProperty.call(MELDUNGSSTATUS, el.value)) throw new Error("Unbekannter Meldungsstatus.");
