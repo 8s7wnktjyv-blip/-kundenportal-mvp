@@ -90,6 +90,7 @@
     var wart = K.wartungenFaellig ? await K.wartungenFaellig() : [], knapp = K.lagerKnapp && K.darf("material") ? await K.lagerKnapp() : [];
     var ueber = re.filter(function (x) { return x.faellig && x.faellig < heute; });
     var anzahlText = function (n, einzahl, mehrzahl) { return n + " " + (n === 1 ? einzahl : mehrzahl); };
+    var kpi = function (titel, zahl, text, ziel, farbe) { return '<a class="kpi farbig ' + (farbe || "") + '" href="#/' + ziel + '"><span>' + h(titel) + '</span><b data-zaehl>' + zahl + "</b><small>" + h(text) + "</small></a>"; };
     var kpis = [];
     if (K.darf("anfragen") && anf.length) kpis.push(kpi("Neue Anfragen", anf.length, anzahlText(anf.length, "wartet auf Sie", "warten auf Sie"), "anfragen", "k-blau"));
     if (vertr && faellig.length) kpis.push(kpi("Nachfassen fällig", faellig.length, anzahlText(faellig.length, "Angebot ohne Antwort", "Angebote ohne Antwort"), "nachfassen", "k-orange"));
