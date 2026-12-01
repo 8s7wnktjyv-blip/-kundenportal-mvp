@@ -115,12 +115,19 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
     return au.id;
   });
   if (new Date().getDay() === 0) await ev(() => sessionStorage.setItem('pt-woche', '1')); else await ev(() => sessionStorage.removeItem('pt-woche'));
+  await ev(() => sessionStorage.setItem('pt-modus', '0'));   // Verschieben-Modus sicher aus, damit der Klick ihn einschaltet
   await geh('plantafel');
   ok(new Date().getDay() === 0 || await ev(() => document.querySelectorAll('.pt-t.pt-konf').length === 2), 'Plantafel: Überschneidung wird markiert');
   ok((await text()).includes('Noch nicht eingeplant') && (await text()).includes('Fassade'), 'Plantafel: Aufträge ohne Termin werden angezeigt');
-  await p.click('[data-a=ptModus]'); await warte(500); await p.click('.pt-auftraege li[data-au]'); await warte(500);
-  const zielTag = await ev(() => document.querySelectorAll('td[data-drop]')[1].dataset.tag);
-  await p.click('td[data-drop] >> nth=1'); await warte(800);
+  await p.click('[data-a=ptModus]'); await warte(500);
+  ok(await ev(() => sessionStorage.getItem('pt-modus') === '1' && !!document.querySelector('.plantafel.pt-modus')), 'Plantafel: Verschieben-Modus eingeschaltet');
+  await p.click('.pt-auftraege li:has-text("Fassade")'); await warte(400);
+  ok(await ev(() => !!(K._ptWahl && K._ptWahl.au)), 'Plantafel: Auftrag zum Einplanen ausgewählt');
+  // Ein freies Feld wählen: In einem Feld mit Termin wählt der Tipp den Termin aus, statt den Auftrag einzuplanen
+  const zielIdx = await ev(() => Array.prototype.findIndex.call(document.querySelectorAll('td[data-drop]'), td => !td.querySelector('.pt-t, .pt-weg')));
+  ok(zielIdx > -1, 'Plantafel: freies Feld für die Einplanung gefunden');
+  const zielTag = await ev((i) => document.querySelectorAll('td[data-drop]')[i].dataset.tag, zielIdx);
+  await p.click('td[data-drop] >> nth=' + zielIdx); await warte(900);
   ok(await ev(async (id) => (await K.liste('termine')).some(t => t.auftrag_id === id && (t.mitarbeiter || []).length === 1), pt), 'Plantafel: Auftrag per Tippen eingeplant (Handy-tauglich)');
   ok(await ev(async (tag) => (await K.liste('termine')).some(t => t.titel === 'Fassade' && U.isoTag(t.beginn) === tag), zielTag), 'Plantafel: am gewählten Tag');
   await p.click('[data-a=ptModus]'); await warte(400);
