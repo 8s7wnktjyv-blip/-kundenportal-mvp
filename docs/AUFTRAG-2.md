@@ -25,14 +25,14 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
   Anlagen, Fristen, Meldungen, Dokumente als einklappbare Abschnitte.
 - [x] A4. QR-Aushang als druckfertiges A4-PDF (großer QR, kurzer Text „Schaden melden –
   ohne App, ohne Anmeldung“, Objektadresse).
-- [x] A5. Mieter-Meldung → mit einem Tipp „An Fachbetrieb weitergeben“ (E-Mail-Text oder
+- [ ] A5. Mieter-Meldung → mit einem Tipp „An Fachbetrieb weitergeben“ (E-Mail-Text oder
   Link vorbereiten, keine kostenpflichtige Mail).
-- [x] A6. Fristenliste-PDF für Eigentümerversammlung: je Objekt, sortiert nach
+- [ ] A6. Fristenliste-PDF für Eigentümerversammlung: je Objekt, sortiert nach
   Fälligkeit, mit Status und Nachweisen.
 
 ## B. Rollen und Handy-Alltag
 
-- [x] B1. Montagekraft-Sicht durchtesten (echter Einladungsablauf, nicht Rolle
+- [ ] B1. Montagekraft-Sicht durchtesten (echter Einladungsablauf, nicht Rolle
   umschreiben): Startseite zeigt nur „Meine Termine heute“, „Zeit starten/stoppen“,
   „Bericht schreiben“. Kein Umsatz, keine Preise, kein „Neuer Auftrag“.
 - [x] B2. Montagekraft: Auftrag öffnen → Adresse (Karte/Navigation per Tipp),
@@ -46,7 +46,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 
 - [x] C1. Anfrage → Angebot senden in höchstens 6 Taps nachweisen (Test zählt Taps).
   Wenn mehr: Schritte zusammenlegen.
-- [x] C2. Angebot aus Katalog: Suche mit Tippfehler-Toleranz, zuletzt genutzte
+- [ ] C2. Angebot aus Katalog: Suche mit Tippfehler-Toleranz, zuletzt genutzte
   Positionen oben.
 - [x] C3. Angebotsvorlagen je Gewerk (3 pro Startpaket), mit einem Tipp übernehmen.
 - [x] C4. Abschlags- und Schlussrechnung aus dem Auftrag mit einem Tipp, bereits

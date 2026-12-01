@@ -30,7 +30,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await p.selectOption('[data-a-change=mieterMeldungStatus]', 'in_arbeit'); await wait(600);
   ok(await p.evaluate(async () => (await K.liste('mieter_meldungen'))[0].status === 'in_arbeit'), 'Hausverwaltung kann Meldung auf „In Arbeit“ setzen');
   await p.evaluate(() => { U.mailProgramm = (an, betreff, text) => { window.__mail = { an: an, betreff: betreff, text: text }; }; });
-  ok(await p.locator('#inhalt .seite-kopf .kopf-knoepfe > .btn-signal').count() === 1, 'A5: Genau ein Hauptknopf in der Meldung');
+  ok(await p.locator('[data-a=meldungWeitergeben].btn-signal').count() === 1, 'A5: „An Fachbetrieb weitergeben“ ist der eine Hauptknopf');
   await p.click('[data-a=meldungWeitergeben]'); await wait(400);
   await p.fill('dialog[open] [name=an]', 'fachbetrieb@example.org'); await submitDialog(); await wait(600);
   ok(await p.evaluate(() => { const m = window.__mail || {}; return m.an === 'fachbetrieb@example.org' && /Licht im Treppenhaus defekt/.test(m.text || '') && /Testobjekt QR Nord/.test(m.text || ''); }), 'A5: Nachricht an den Fachbetrieb vorbereitet, ohne kostenpflichtigen Versand');

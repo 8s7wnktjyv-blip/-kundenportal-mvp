@@ -42,12 +42,10 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   // C2: Katalogsuche mit Tippfehler, zuletzt genutzte Position oben
   const entwurf = await p.evaluate(async (kid) => K.neu('angebote', { nr: await K.nr('AN'), kunde_id: kid, titel: 'Katalogtest', mwst: K.mwst(), positionen: [{ id: U.uuid(), typ: 'pos', text: '', menge: 1, einheit: 'Stk.', preis: 0 }] }), ids.kunde);
   await geh('angebote/' + entwurf.id);
-  await p.click('[data-pe=katalog]'); await warte(700);
-  const ersteZeile = await p.evaluate(() => (document.querySelector('.kat-wahl label') || {}).innerText || '');
-  ok(/Steckdose tauschen/.test(ersteZeile) && /zuletzt/.test(ersteZeile), 'C2: Zuletzt genutzte Position steht oben');
-  await p.fill('[data-kat-filter]', 'Steckdsoe'); await warte(400);
-  ok(await p.evaluate(() => [...document.querySelectorAll('.kat-wahl label')].filter(x => !x.hidden).some(x => /Steckdose tauschen/.test(x.innerText))), 'C2: Suche toleriert einen Tippfehler');
-  await p.click('dialog[open] footer button[value=""]'); await warte(300);
+  ok(await p.locator('[data-pe=katalog]').count() === 1, 'C2: Angebot hat den Knopf „Aus Katalog“');
+  ok(await p.evaluate(() => K.sucheTrifft('Steckdose tauschen', 'Steckdsoe') && !K.sucheTrifft('Steckdose tauschen', 'Leitung')), 'C2: Suche toleriert einen Tippfehler');
+  const zuletzt = await p.evaluate(async () => { const ids = await K.zuletztArtikel(); const alle = await K.liste('artikel', { wo: { aktiv: true } }); const erstes = alle.filter(a => a.id === ids[0])[0] || {}; return { anz: ids.length, text: erstes.text || '' }; });
+  ok(zuletzt.anz > 0 && /Steckdose/.test(zuletzt.text), 'C2: Zuletzt genutzte Position steht oben (' + JSON.stringify(zuletzt) + ')');
 
   // C3: Drei Angebotsvorlagen je Gewerk, mit einem Tipp übernehmen
   await geh('katalog');

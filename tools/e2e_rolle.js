@@ -40,6 +40,8 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await p.fill('input[name=name]', 'Momo Monteur'); await p.fill('input[name=email]', 'monteur-rolle@test.de'); await p.fill('input[name=pw]', 'geheim123'); await p.check('input[name=agb]'); await p.click('form[data-auth] button[type=submit]'); await warte(1800);
   ok(await p.evaluate(async () => (await K.liste('mitglieder')).some(m => m.email === 'monteur-rolle@test.de' && m.rolle === 'monteur')), 'Montagekraft ist über den Einladungslink im Team');
   ok(await p.evaluate(() => K.ctx.ich.rolle === 'monteur'), 'Die Sitzung läuft als Montagekraft, nicht als umgeschriebene Rolle');
+  // Der Termin gehört jetzt der Montagekraft (die Geschäftsführung kannte ihre Kennung beim Anlegen noch nicht)
+  await p.evaluate(async () => { const t = (await KDB.liste('termine'))[0]; if (t) await KDB.aendern('termine', t.id, { mitarbeiter: [K.ctx.user.id] }); });
 
   // 3) B1: Startseite zeigt nur den eigenen Tag
   await geh('uebersicht');

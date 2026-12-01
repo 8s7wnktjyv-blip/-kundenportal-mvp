@@ -21,7 +21,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await p.goto(BASIS + '?testmodus'); await p.evaluate(() => localStorage.clear());
   await konto('Hans Heizung', 'shk@test.de', 'Heizungsbau Muster', 'SHK');
   ok(await ev(() => K.tokenAusLink('https://x.de/app/portal.html?testmodus#anfrage=' + 'a'.repeat(36) + '&betreff=x') === 'a'.repeat(36) && K.tokenAusLink('quatsch') === ''), 'Token aus eingefügtem Link gelesen');
-  await geh('einstellungen'); await warte(500);
+  await geh('einstellungen/anbindungen'); await warte(800);
   const link = await ev(() => { const i = document.querySelector('#anfrage-link input'); return i ? i.value : ''; });
   ok(/portal\.html\?testmodus#anfrage=[0-9a-f]{36}$/.test(link), 'Einstellungen: eigener Anfrage-Link');
   ok(await ev(() => document.getElementById('anfrage-link').textContent.includes('Jetzt Anfrage senden')), 'Code für den Website-Knopf angezeigt');

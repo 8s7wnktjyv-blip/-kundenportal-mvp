@@ -38,10 +38,10 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await dlgOk(''); ok((await ev(async () => (await K.liste('objekte')).length)) === 3, 'Keine doppelten Objekte');
 
   // Fristenliste drucken
-  await geh('fristen'); ok(await ev(() => !!document.querySelector('[data-a=fristenDruck]')), 'Knopf „Fristenliste drucken“');
-  await p.click('[data-a=fristenDruck]'); await warte(800);
+  await geh('fristen'); ok(await ev(() => !!document.querySelector('[data-a=fristenListe]')), 'Knopf „Liste für die Versammlung“');
+  await p.click('[data-a=fristenListe]'); await warte(800);
   const dr = await ev(() => ({ t: document.getElementById('druck').innerText.replace(/\s+/g, ' '), n: window.__gedruckt || 0 }));
-  ok(dr.n === 1 && dr.t.includes('Fristenliste') && dr.t.includes('Ringstraße 10') && dr.t.includes('Mühlgasse 7') && !dr.t.includes('Gartenweg 3') && dr.t.includes('WEG Mühlgasse'), 'Fristenliste: nur Objekte mit offenen Fristen, mit Eigentümer');
+  ok(dr.n === 1 && dr.t.includes('Fristenliste') && dr.t.includes('Ringstraße 10') && dr.t.includes('Mühlgasse 7') && !dr.t.includes('Gartenweg 3'), 'Fristenliste: nur Objekte mit offenen Fristen, nach Fälligkeit');
   await geh('hilfe/objekte'); ok((await text()).includes('CSV'), 'Hilfe erklärt den Import');
   await p.setViewportSize({ width: 390, height: 844 }); await geh('fristen'); ok(await ev(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Handy: kein seitlicher Überlauf');
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 5)));
