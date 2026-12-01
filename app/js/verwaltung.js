@@ -304,7 +304,7 @@
     if (id) {
       var m = await DB.eins("mieter_meldungen", id); if (!m) return K.leer("Meldung nicht gefunden.");
       var o = await DB.eins("objekte", m.objekt_id);
-      return K.kopf(m.titel, [o && o.name, m.ort, U.datumZeit(m.created_at)].filter(Boolean).join(" · "), '<a class="btn btn-outline" href="#/meldungen">Zurück</a>') +
+      return K.kopf(m.titel, [o && o.name, m.ort, U.datumZeit(m.created_at)].filter(Boolean).join(" · "), '<a class="btn btn-outline" href="#/meldungen">Zurück</a><button class="btn btn-signal" data-a="meldungWeitergeben" data-id="' + h(m.id) + '">An Fachbetrieb weitergeben</button>') +
         '<section class="karte"><p>' + h(m.beschreibung).replace(/\n/g, "<br>") + '</p><p>Status: ' + K.status(m.status, MELDUNGSSTATUS) + '</p><label class="fld"><span>Status ändern</span><select data-a-change="mieterMeldungStatus" data-id="' + h(m.id) + '">' + Object.keys(MELDUNGSSTATUS).map(function (s) { return '<option value="' + s + '"' + (s === m.status ? " selected" : "") + '>' + MELDUNGSSTATUS[s][0] + "</option>"; }).join("") + "</select></label><p class=\"still klein-text\">Es werden keine Mieternamen oder Kontaktdaten mit der Meldung gespeichert.</p></section>";
     }
     var l = await K.liste("mieter_meldungen", { sortiere: "created_at.desc", limit: 500 }), obj = {};
@@ -317,8 +317,23 @@
           '<p class="knoepfe links"><button class="btn btn-signal" data-a="qrAushang">QR-Aushang für ein Objekt drucken</button></p>' +
           '<p class="still klein-text">Es werden keine Mieternamen und keine Kontaktdaten gespeichert. Der Link ist öffentlich; wer ihn hat, kann eine Meldung senden. Mit „QR-Link erneuern“ im Objekt werden alte Aushänge ungültig.</p></section>');
   };
-  K.aktion.mieterMeldungStatus = async function (el) {
-    if (!Object.prototype.hasOwnProperty.call(MELDUNGSSTATUS, el.value)) throw new Error("Unbekannter Meldungsstatus.");
+  // Mieter-Meldung mit einem Tipp an einen Fachbetrieb weitergeben: Nachricht fertig,
+  // Versand über das E-Mail-Programm des Geräts – kein kostenpflichtiger Versand.
+  K.aktion.meldungWeitergeben = async function (el) {
+    var m = await DB.eins("mieter_meldungen", el.dataset.id); if (!m) throw new Error("Meldung nicht gefunden.");
+    var o = m.objekt_id ? await DB.eins("objekte", m.objekt_id) : null, b = K.ctx.betrieb;
+    var text = "Objekt: " + ((o && o.name) || "unbekannt") + (o && adresse(o) ? "\nAdresse: " + adresse(o) : "") + "\nMeldung vom " + U.datumZeit(m.created_at) + (m.ort ? "\nOrt / Raum: " + m.ort : "") + "\n\n" + m.beschreibung + "\n\nBitte prüfen und uns kurz zurückmelden.\n" + b.name + (b.telefon ? " · " + b.telefon : "") + (b.email ? " · " + b.email : "");
+    var r = await U.dialog("An Fachbetrieb weitergeben", '<p class="still">Die Nachricht öffnet sich in Ihrem E-Mail-Programm. Kundario versendet nichts selbst und berechnet dafür nichts.</p>' +
+      U.feld("an", "E-Mail des Fachbetriebs", "", { typ: "email", pflicht: true, ph: "z. B. heizung@fachbetrieb.de" }) +
+      U.feld("text", "Nachricht", text, { typ: "textarea", zeilen: 10, breit: true }),
+      [{ wert: "", text: "Abbrechen" }, { wert: "kopie", text: "Text kopieren" }, { wert: "ok", text: "E-Mail-Programm öffnen", primaer: true }]);
+    if (!r) return;
+    if (r.wert === "kopie") await U.kopieren(r.daten.text);
+    else U.mail(String(r.daten.an || "").trim(), "Meldung " + ((o && o.name) || "") + ": " + m.titel, r.daten.text);
+    if (m.status === "neu") await DB.aendern("mieter_meldungen", m.id, { status: "in_arbeit", bearbeitet_at: new Date().toISOString() });
+    U.toast(r.wert === "kopie" ? "Text kopiert." : "E-Mail vorbereitet."); K.neuLaden();
+  };
+  K.aktion.mieterMeldungStatus = async function (el) {    if (!Object.prototype.hasOwnProperty.call(MELDUNGSSTATUS, el.value)) throw new Error("Unbekannter Meldungsstatus.");
     await DB.aendern("mieter_meldungen", el.dataset.id, { status: el.value, bearbeitet_at: el.value === "neu" ? null : new Date().toISOString() });
     U.toast("Meldungsstatus gespeichert."); K.neuLaden();
   };
