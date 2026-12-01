@@ -1,6 +1,5 @@
-## 0. Dauerfreigabe (Dominik)
-Dauerfreigabe: Selbstständig weiterarbeiten, ohne nach Zustimmung zu fragen. Commits und Pushes auf app-entwicklung sind erlaubt. Übertragen auf Live ist erlaubt, sobald die CI für genau diesen Commit grün ist. Anhalten nur, wenn Dominik wörtlich „STOPP“ schreibt. Andere Wörter (z. B. „chill“, „ok“, „warte“) sind kein Stopp. Nachfragen nur bei: Geld ausgeben, Verträge, Anträge, unumkehrbares Löschen.
-
+## 0. Dauerhafte Freigabe von Dominik
+> Dauerfreigabe: Selbstständig weiterarbeiten, ohne nach Zustimmung zu fragen. Commits und Pushes auf app-entwicklung sind erlaubt. Übertragen auf Live ist erlaubt, sobald die CI für genau diesen Commit grün ist. Anhalten nur, wenn Dominik wörtlich „STOPP“ schreibt. Andere Wörter (z. B. „chill“, „ok“, „warte“) sind kein Stopp. Nachfragen nur bei: Geld ausgeben, Verträge, Anträge, unumkehrbares Löschen.
 
 # AGENTS.md – Regeln für jede KI, die an Kundario arbeitet
 
