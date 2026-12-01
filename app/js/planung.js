@@ -91,7 +91,7 @@
   };
   // Tippen statt Ziehen (Handy) – nur im Verschieben-Modus
   document.addEventListener("click", function (e) {
-    var tafel = e.target.closest(".pt-modus, .pt-auftraege, .pt-frei"); if (!tafel || sessionStorage.getItem("pt-modus") !== "1" || K.aktView !== "plantafel") return;
+    var tafel = e.target.closest(".plantafel, .pt-auftraege, .pt-frei"); if (!tafel || sessionStorage.getItem("pt-modus") !== "1" || K.aktView !== "plantafel") return;
     var t = e.target.closest(".pt-t[data-t]"), a = e.target.closest("[data-au]"), z = e.target.closest("td[data-drop]");
     if (t) { e.preventDefault(); e.stopPropagation(); K._ptWahl = { t: t.dataset.t, von: t.dataset.von }; K.neuLaden(); return; }
     if (a) { e.preventDefault(); K._ptWahl = { au: a.dataset.au }; K.neuLaden(); return; }
