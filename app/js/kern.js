@@ -193,7 +193,7 @@
     var q = (sessionStorage.getItem("kunden-suche") || "").toLowerCase();
     var ks = await K.liste("kunden", { sortiere: "name.asc" });
     var l = ks.filter(function (k) { return !q || [k.name, k.ort, k.email, k.telefon].join(" ").toLowerCase().indexOf(q) > -1; });
-    return K.kopf("Kunden", ks.length + " Kunden in Ihrer Kartei.", K.darf("anfragen") ? '<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button><a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
+    return K.kopf("Kunden", ks.length ? ks.length + (ks.length === 1 ? " Kunde" : " Kunden") + " in Ihrer Kartei." : "Noch keine Kunden in der Kartei.", K.darf("anfragen") ? '<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button><a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
       '<input class="suche" type="search" placeholder="Suchen nach Name, Ort, Telefon …" value="' + h(q) + '" data-suche="kunden-suche">' +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage."));
   };
