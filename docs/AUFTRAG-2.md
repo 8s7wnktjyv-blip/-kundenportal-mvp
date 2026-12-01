@@ -53,7 +53,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
   gestellte Abschläge automatisch abgezogen.
 - [x] C5. Zahlungserinnerung: Vorschlag in „Heute entscheiden“, wenn Rechnung 7 Tage
   überfällig; Text fertig, ein Tipp zum Senden per Link/E-Mail-Programm.
-- [ ] C6. Belegerfassung per Foto mit Texterkennung im Browser (kostenlose Bibliothek,
+- [x] C6. Belegerfassung per Foto mit Texterkennung im Browser (kostenlose Bibliothek,
   z. B. tesseract.js, läuft lokal): Betrag, Datum, Lieferant vorschlagen, Nutzer bestätigt.
 
 ## D. Website auf App-Stand bringen

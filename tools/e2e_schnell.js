@@ -89,6 +89,12 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(/1\. Zahlungserinnerung/.test(erinnerung) && /RE-MAHN-1/.test(erinnerung), 'C5: Text ist fertig vorbereitet, ein Tipp sendet');
   await p.click('dialog[open] footer button[value=""]'); await warte(300);
 
+  // C6: Beleg per Foto – die Texterkennung schlägt Lieferant, Datum und Betrag vor
+  const erkannt = await p.evaluate(() => K.belegErkennen('Baumarkt Muster GmbH\nRechnung Nr. 4711\nDatum 14.11.2026\nGesamtbetrag 119,90 EUR\n19 % USt'));
+  ok(erkannt.lieferant === 'Baumarkt Muster GmbH' && erkannt.datum === '2026-11-14' && erkannt.brutto === 119.9, 'C6: Texterkennung schlägt Lieferant, Datum und Betrag vor (' + JSON.stringify(erkannt) + ')');
+  await geh('belege');
+  ok(await p.locator('[data-a=belegFoto]').count() >= 1, 'C6: Beleg per Foto ist auf der Belegseite erreichbar');
+
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close(); console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN'); process.exit(fehler.length ? 1 : 0);
 })();

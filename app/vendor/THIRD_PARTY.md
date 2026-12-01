@@ -7,6 +7,8 @@ All assets are served locally by Kundario; invoice content is not sent to a thir
 - `sRGB2014.icc` — ICC sRGB v4 profile from the ICC Registry. ICC permits copying, distributing and embedding the unmodified profile without restriction.
 - `../fonts/Figtree-Regular.ttf` — static Figtree Regular typeface used in exported PDFs, SIL Open Font License 1.1; source: https://github.com/erikdkennedy/figtree/tree/master/fonts/ttf; see `../../fonts/Figtree-OFL.txt`.
 - `../fonts/figtree.woff2` — Figtree typeface used by the app UI, SIL Open Font License 1.1; see `../../fonts/Figtree-OFL.txt`.
+- `tesseract-5.1.1.min.js`, `tesseract-worker-5.1.1.min.js`, `tesseract-core-simd-5.1.0.wasm.js` — Tesseract.js 5.1.1 and tesseract.js-core 5.1.0, Apache License 2.0; source: https://github.com/naptha/tesseract.js (npm packages `tesseract.js@5.1.1` and `tesseract.js-core@5.1.0`).
+- `deu.traineddata.gz` — German language data from tessdata_fast (Tesseract 4.0.0), Apache License 2.0; source: https://github.com/tesseract-ocr/tessdata_fast. It is loaded only when a receipt photo is read; recognition runs in the browser, the photo is not uploaded.
 
 ## MIT License — pdf-lib
 

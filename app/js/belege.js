@@ -57,13 +57,13 @@
   /* ---------- Ansicht ---------- */
   V.belege = async function () {
     if (!K.darf("rechnungen")) return K.kopf("Beleg einreichen", "Tankquittung, Baumarkt-Bon oder Lieferschein fotografieren – das Büro kümmert sich um den Rest.") +
-      '<section class="karte"><button class="btn btn-signal gross" data-a="belegNeu">Beleg fotografieren</button></section>';
+      '<section class="karte"><button class="btn btn-signal gross" data-a="belegFoto">Beleg fotografieren</button></section>';
     var f = sessionStorage.getItem("beleg-filter") || "offen", l = await K.liste("belege", { sortiere: "datum.desc", limit: 500 }), heute = U.isoTag();
     var offen = l.filter(function (b) { return b.status === "offen"; }), zeige = f === "alle" ? l : l.filter(function (b) { return b.status === f; });
     var q0 = new Date(); q0 = U.isoTag(new Date(q0.getFullYear(), Math.floor(q0.getMonth() / 3) * 3, 1));
     var vst = l.filter(function (b) { return b.datum >= q0; }).reduce(function (s, b) { return s + +b.ust; }, 0), au = {}; (await K.liste("auftraege", { select: "id,nr" })).forEach(function (a) { au[a.id] = a; });
     return K.kopf("Eingangsrechnungen", "Rechnungen und Belege von Lieferanten: erfassen, bezahlen, dem Auftrag zuordnen. Die Vorsteuer fließt in die Finanzübersicht.",
-        '<button class="btn btn-outline" data-a="eRechnungEin">E-Rechnung einlesen</button><button class="btn btn-signal" data-a="belegNeu">Beleg erfassen</button>') +
+        '<button class="btn btn-outline" data-a="eRechnungEin">E-Rechnung einlesen</button><button class="btn btn-outline" data-a="belegFoto">Foto erkennen</button><button class="btn btn-signal" data-a="belegNeu">Beleg erfassen</button>') +
       '<div class="kpis"><div class="kpi farbig k-orange"><span>Offen</span><b>' + U.eur(offen.reduce(function (s, b) { return s + +b.brutto; }, 0)) + "</b><small>" + offen.length + ' Belege</small></div><div class="kpi farbig k-rot"><span>Überfällig</span><b>' + U.eur(offen.filter(function (b) { return b.faellig && b.faellig < heute; }).reduce(function (s, b) { return s + +b.brutto; }, 0)) + "</b><small>sofort zahlen</small></div>" +
         '<div class="kpi farbig k-blau"><span>Vorsteuer dieses Quartal</span><b>' + U.eur(vst) + "</b><small>seit " + U.datum(q0) + '</small></div><div class="kpi farbig k-lila"><span>Ohne Prüfung</span><b>' + l.filter(function (b) { return b.quelle === "eingereicht"; }).length + "</b><small>vom Team eingereicht</small></div></div>" +
       '<div class="tabs">' + [["offen", "Offen"], ["bezahlt", "Bezahlt"], ["alle", "Alle"]].map(function (t) { return '<button class="tab' + (f === t[0] ? " aktiv" : "") + '" data-a="belegFilter" data-f="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>" +
@@ -108,6 +108,57 @@
     return o;
   }
   K.aktion.belegNeu = async function () { var o = await belegDialog(); if (o) { U.toast(K.darf("rechnungen") ? "Beleg gespeichert." : "Danke! Das Büro hat den Beleg."); K.neuLaden(); } };
+
+  /* ---------- Beleg-Foto: Texterkennung auf dem Gerät (tesseract.js, lokal) ---------- */
+  K.tesseractLaden = function () {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (K._tess) return K._tess;
+    K._tess = new Promise(function (ok, nein) {
+      var s = document.createElement("script");
+      s.src = "vendor/tesseract-5.1.1.min.js?v=20261207-20";
+      s.onload = function () { window.Tesseract ? ok(window.Tesseract) : nein(new Error("Die Texterkennung ist nicht geladen.")); };
+      s.onerror = function () { nein(new Error("Die Texterkennung ist auf diesem Gerät nicht verfügbar. Bitte Betrag und Datum selbst eintragen.")); };
+      document.head.appendChild(s);
+    });
+    return K._tess;
+  };
+  // Lieferant, Datum und Betrag aus dem gelesenen Text vorschlagen – der Nutzer bestätigt
+  K.belegErkennen = function (text) {
+    var t = String(text || "").replace(/\u00a0/g, " "), e = { datum: U.isoTag() };
+    var mSumme = /(gesamt|summe|endbetrag|zu zahlen|zahlbetrag|betrag)\w*[^0-9]{0,24}(\d{1,3}(?:[.\s]\d{3})*,\d{2})/i.exec(t), betraege = (t.match(/\d{1,3}(?:[.\s]\d{3})*,\d{2}/g) || []).map(function (x) { return U.zahl(x); }).filter(function (x) { return x > 0; });
+    var summe = mSumme ? U.zahl(mSumme[2]) : betraege.length ? Math.max.apply(null, betraege) : null;
+    if (summe) e.brutto = Math.round(summe * 100) / 100;
+    var mDatum = /\b(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{2,4})\b/.exec(t);
+    if (mDatum) { var jahr = +mDatum[3] < 100 ? 2000 + +mDatum[3] : +mDatum[3], d = new Date(jahr, +mDatum[2] - 1, +mDatum[1]); if (!isNaN(+d) && d <= new Date()) e.datum = U.isoTag(d); }
+    var lieferant = t.split(/\r?\n/).map(function (z) { return z.trim(); }).filter(function (z) {
+      return z.length >= 3 && z.length <= 60 && /\d{1,3}(?:[.\s]\d{3})*,\d{2}/.test(z) === false && /[A-Za-zÄÖÜäöüß]/.test(z) && !/^(rechnung|beleg|kassenbon|quittung|datum|betrag|summe|mwst|ust|netto|brutto|nr)\b/i.test(z);
+    })[0] || "";
+    lieferant = lieferant.replace(/[^A-Za-zÄÖÜäöüß0-9 .,&+/-]/g, "").replace(/\s{2,}/g, " ").trim();
+    if (lieferant) e.lieferant = lieferant.slice(0, 80);
+    return e;
+  };
+  K.belegOcr = async function (datei) {
+    var T = await K.tesseractLaden(), url = URL.createObjectURL(datei), worker = null;
+    U.toast("Beleg wird auf diesem Gerät gelesen …");
+    try {
+      worker = await T.createWorker("deu", 1, { workerPath: "vendor/tesseract-worker-5.1.1.min.js", corePath: "vendor/tesseract-core-simd-5.1.0.wasm.js", langPath: "vendor", gzip: true, logger: function () {} });
+      var aus = await worker.recognize(url);
+      return K.belegErkennen((aus && aus.data && aus.data.text) || "");
+    } finally {
+      if (worker) { try { await worker.terminate(); } catch (x) { /* egal */ } }
+      URL.revokeObjectURL(url);
+    }
+  };
+  K.aktion.belegFoto = async function () {
+    var r = await U.dialog("Beleg fotografieren", "<p>Kundario liest Lieferant, Datum und Betrag <b>auf diesem Gerät</b> – das Foto verlässt das Gerät nicht.</p><input type=\"file\" name=\"foto\" accept=\"image/*\" capture=\"environment\" required>",
+      [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Erkennen", primaer: true }]);
+    if (!r) return;
+    var f = r.dlg.querySelector("input[type=file]").files[0]; if (!f) return;
+    var pfad = await dateiHoch(f).catch(function () { return null; });
+    var erkannt = await K.belegOcr(f).catch(function (x) { U.toast((x && x.message) || "Texterkennung hat nicht geklappt – bitte selbst eintragen.", "fehler"); return {}; });
+    var o = await belegDialog(null, Object.assign({ quelle: "foto", datei: pfad }, erkannt));
+    if (o) { U.toast("Beleg gespeichert – bitte Lieferant, Datum und Betrag geprüft."); K.neuLaden(); }
+  };
   K.aktion.belegBearb = async function (el) { var o = await belegDialog(await DB.eins("belege", el.dataset.id)); if (o) K.neuLaden(); };
   K.aktion.belegBezahlt = async function (el) {
     var r = await U.dialog("Als bezahlt markieren", U.feld("am", "Bezahlt am", U.isoTag(), { typ: "date", pflicht: true })); if (!r) return;
