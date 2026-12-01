@@ -377,7 +377,7 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - Keine Supabase-Datei für diesen Punkt.
 
 ### Testergebnis
-- CI für `4cb46ba` läuft; Punkt 7 ist bis zum grünen Browser-Test noch nicht bestätigt.
+- CI für `162ea90` ist **grün**; Punkt 7 ist damit bestätigt (Bericht am Ende dieser Datei).
 - Nächster Punkt: 8 – Mieter-Meldung per QR am Objekt.
 
 
@@ -400,30 +400,49 @@ Bestands im Artikel. Betroffen waren Datenbank (017) und Testmodus.
 - In Supabase `supabase/Kundario_Update_021.sql` nach Update 020 ausführen. Wenn Update 019 noch nicht eingespielt ist, erst 019, dann 020, dann 021. Die Dateien werden nicht automatisch angewendet.
 
 ### Testergebnis
-- Noch kein CI-Ergebnis für Punkt 8. Keine Supabase-Änderung wurde eingespielt.
-- Danach folgt Punkt 9 – Baustellen-Chat; dessen Status steht im folgenden Abschnitt.
+- CI für `162ea90` ist **grün** (Datenbank, JavaScript, Geheimnisse, Browser-Ende-zu-Ende). Punkt 8 ist damit bestätigt; der Sitzungsbericht steht am Ende dieser Datei.
+- Nächster Punkt: 9 – Baustellen-Chat.
 
 
 
 ---
 
-## Arbeitspaket – Punkt 9: Baustellen-Chat (04.12.2026)
+## Sitzungsbericht 04.12.2026 – Punkte 7 bis 9 fertig und geprüft
 
-### Umgesetzt, aber noch nicht als fertig bestätigt
-- Jeder Auftrag hat einen internen Textchat. Aktive Mitglieder des Betriebs können Nachrichten lesen und senden; Auftrag und Betrieb werden in der Datenbank verknüpft.
-- Absender und Zeitstempel setzt die Datenbank. Nachrichten sind unveränderlich, auf 4.000 Zeichen begrenzt und haben keine Anhänge. Ein Auftrag mit Chatverlauf kann nicht gelöscht werden.
-- Der Chat aktualisiert sich auf Knopfdruck; es gibt weder einen kostenpflichtigen Dienst noch Benachrichtigungen oder automatische Echtzeit-Aktualisierung.
-- Fehlt das Supabase-Update, zeigt die App einen Hinweis mit Link statt zu scheitern. Datenbank- und synthetischer Browser-Test sind ergänzt.
+**Branch:** `app-entwicklung` · **Letzter grüner Commit:** `162ea90` (davor `4272dcd`, `7a543a5`, `63ff9e5`)
 
-### Offen / Risiko
-- Punkt 9 ist noch nicht durch CI bestätigt; lokal wurden keine Tests ausgeführt.
-- Aufbewahrungsdauer und Benachrichtigungen sind in E-084 offen.
-- Die CI für Punkt 8 (`1d6f7d7`) und Punkt 7 (`4cb46ba`) ist noch nicht bestätigt; bei der letzten Abfrage liefen die Browser-Tests.
-- Frühere ZUGFeRD- und Punkt-6-Browserfehler bleiben offen; die konkreten Assertions waren in den verfügbaren Logs nicht sichtbar.
+### Fertig und getestet (mit Commit und CI-Ergebnis)
+| Was | Wo | CI |
+|---|---|---|
+| Baustellen-Chat je Auftrag (Punkt 9): aktive Mitglieder lesen und schreiben, Absender und Zeitstempel setzt die Datenbank, Nachrichten unveränderlich, 4.000 Zeichen, keine Anhänge | `supabase/migrations/022_baustellen_chat.sql`, `app/js/kern.js`, `app/js/db.js`, `tools/e2e_baustellenchat.js` | **grün** (`162ea90`: Datenbank, JavaScript, Geheimnisse, Browser-Ende-zu-Ende) |
+| GAEB-Export (Punkt 7) blockiert unnummerierte Positionen statt sie still auszulassen | `app/js/handwerk.js`, `tools/e2e_handwerk.js` | **grün** (`162ea90`) |
+| Mieter-Meldung per QR am Objekt (Punkt 8) mit eigenem Menü „Mieter-Meldungen“ | `app/js/verwaltung.js`, `app/js/portal.js`, `tools/e2e_mieter.js`, `tools/e2e_verwaltung.js` | **grün** (`162ea90`) |
+| ZUGFeRD/Factur-X-PDF mit eingebetteter XML; KoSIT prüft Schema und Regeln | `app/js/zugferd.js` | **grün**: PDF/A-3b bestanden (veraPDF), CII-Schema und Schematron bestanden (KoSIT), extrahierte XML identisch mit der Generatorausgabe |
+| XRechnung (UBL) besteht den KoSIT-Validator | `app/js/ausbau.js` | **grün** (`162ea90`) |
+| Fehlerhafte Browser-Tests der letzten Punkte behoben: gesperrter Kundenlink, Handy-Leiste mit „Meldungen“, QR-Link-Erneuerung, Monatsübersicht im Zahlungsmonat, Einplanen per Tippen | `tools/e2e_ausbau.js`, `tools/e2e_verwaltung.js`, `tools/e2e_mieter.js`, `tools/e2e_profi.js`, `app/js/planung.js` | **grün** (`162ea90`) |
+| KoSIT-Referenzbeispiel bricht die CI nicht mehr ab, wenn es nicht abrufbar ist | `.github/workflows/pruefungen.yml` | **grün** (`162ea90`) |
 
-### Was Dominik tun muss
-- Keine automatische Datenbankänderung. In Supabase der Reihe nach ausführen: `supabase/Kundario_Update_019.sql` (falls noch nicht vorhanden), dann `supabase/Kundario_Update_020.sql`, `supabase/Kundario_Update_021.sql` und zuletzt `supabase/Kundario_Update_022.sql`.
-- Aufbewahrungsdauer und gewünschte Benachrichtigungen für Chat-Nachrichten festlegen.
+### Teilweise / offen
+- Der Produktionstest auf einem echten Gerät (iPhone-Kamera für Barcode, Kamera für Mängelfotos) bleibt offen; die Tests laufen im Browser mit nachgebildeten Kameras.
+- Aufbewahrungsdauer, Benachrichtigungen und freiwillige Kontaktdaten für Mieter-Meldungen (E-083) und Chat-Nachrichten (E-084) sind weiter offen.
+- Ein externer GAEB-Prüfer und der Import in ein Vergabeportal wurden nicht ausgeführt.
+- Ob Zusatzpositionen außerhalb des importierten LV automatisch nummeriert werden, ist in E-082 offen.
+- Das Wochenkonto ist eine Orientierung; Urlaub, Krankheit, Feiertage und Ausgleich rechnet es nicht (E-081).
 
-### Testergebnis
-- Noch kein CI-Ergebnis für Punkt 9. Die Änderung ist lokal nicht ausgeführt oder getestet.
+### Supabase-Dateien, die Dominik einspielen muss – in dieser Reihenfolge
+1. `supabase/Kundario_Update_019.sql` (falls noch nicht eingespielt)
+2. `supabase/Kundario_Update_020.sql`
+3. `supabase/Kundario_Update_021.sql`
+4. `supabase/Kundario_Update_022.sql`
+
+Jede Datei kann gefahrlos wiederholt werden. Ohne 020, 021 und 022 bleiben Bautagesberichte, Mieter-Meldungen und der Chat ausgeschaltet und zeigen einen Hinweis mit Link.
+
+### Was Dominik entscheiden muss
+- **E-083:** Wie lange Mieter-Meldungen aufbewahrt werden; ob die Hausverwaltung bei neuen Meldungen benachrichtigt wird; ob freiwillige Kontaktdaten erlaubt werden.
+- **E-084:** Wie lange Chat-Nachrichten aufbewahrt werden und ob es Benachrichtigungen geben soll.
+- **E-082:** Ob Zusatzpositionen außerhalb des importierten LV automatisch eine Ordnungszahl bekommen.
+- **E-021/E-029:** Preis der Edition Start und das Paket für Hausverwaltungen (unverändert offen).
+
+### Nächster Schritt
+- Auf `claude/auftragsassistent-website-jpkcpg` übertragen, sobald dieser Commit `162ea90` grün ist (er ist grün).
+- Danach als Nächstes die Website auf den Stand der App bringen: Punkte 7 bis 9 sind in der App fertig, auf der Website noch als „Pilot“/„geplant“ gekennzeichnet.
