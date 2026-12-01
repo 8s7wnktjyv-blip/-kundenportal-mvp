@@ -23,7 +23,7 @@ const BILD = process.argv[2] || '';
   ok(await p.evaluate(() => document.documentElement.dataset.theme === 'light'), 'Helles Design ist Standard');
   await p.reload(); await warte(800); ok(await p.locator('.nav a[data-v=anfragen]').count() === 1, 'Nach Neuladen weiter angemeldet');
   ok(await p.locator('.checkliste').count() === 1, 'Start-Checkliste auf der Übersicht');
-  ok(await p.locator('.kpi.k-blau').count() === 1, 'Farbige Kacheln');
+  ok(await p.locator('.kpis .kpi').count() === 0, 'Ohne Daten keine leeren Kacheln');
   await p.click('.hilfe-knopf'); await warte(600); ok(await p.evaluate(() => location.hash === '#/hilfe/start' && document.getElementById('h-start').open), 'Hilfe-Knopf öffnet passende Anleitung'); await shot('0_hilfe');
 
   // Einstellungen
