@@ -122,14 +122,14 @@
     var faellig = ang.filter(function (a) { return K.nachfassFaellig(a).faellig; });
     var wart = K.wartungenFaellig ? await K.wartungenFaellig() : [], knapp = K.lagerKnapp && K.darf("material") ? await K.lagerKnapp() : [];
     var ueber = re.filter(function (x) { return x.faellig && x.faellig < heute; });
-    var anzahlText = function (n, einzahl, mehrzahl) { return n + " " + (n === 1 ? einzahl : mehrzahl); };
+    var mehrzahl = function (n, einzahl, viele) { return n === 1 ? einzahl : viele; };
     var kpi = function (titel, zahl, text, ziel, farbe) { return '<a class="kpi farbig ' + (farbe || "") + '" href="#/' + ziel + '"><span>' + h(titel) + '</span><b data-zaehl>' + zahl + "</b><small>" + h(text) + "</small></a>"; };
     var kpis = [];
-    if (K.darf("anfragen") && anf.length) kpis.push(kpi("Neue Anfragen", anf.length, anzahlText(anf.length, "wartet auf Sie", "warten auf Sie"), "anfragen", "k-blau"));
-    if (vertr && faellig.length) kpis.push(kpi("Nachfassen fällig", faellig.length, anzahlText(faellig.length, "Angebot ohne Antwort", "Angebote ohne Antwort"), "nachfassen", "k-orange"));
+    if (K.darf("anfragen") && anf.length) kpis.push(kpi("Neue Anfragen", anf.length, mehrzahl(anf.length, "wartet auf Sie", "warten auf Sie"), "anfragen", "k-blau"));
+    if (vertr && faellig.length) kpis.push(kpi("Nachfassen fällig", faellig.length, mehrzahl(faellig.length, "Angebot ohne Antwort", "Angebote ohne Antwort"), "nachfassen", "k-orange"));
     if (vertr && ang.length) {
       var offenWert = ang.reduce(function (s, a) { return s + (+a.netto || 0); }, 0);
-      kpis.push(kpi("Offene Angebote", offenWert > 0 ? U.eur(offenWert) : ang.length, anzahlText(ang.length, "gesendetes Angebot", "gesendete Angebote") + (offenWert > 0 ? ", netto" : " ohne Wert"), "angebote", "k-lila"));
+      kpis.push(kpi("Offene Angebote", offenWert > 0 ? U.eur(offenWert) : ang.length, mehrzahl(ang.length, "gesendetes Angebot", "gesendete Angebote") + (offenWert > 0 ? ", netto" : " ohne Wert"), "angebote", "k-lila"));
     }
     if (au.length) {
       var auftragsWert = au.reduce(function (s, a) { return s + (+a.wert_netto || 0); }, 0);
@@ -137,7 +137,7 @@
     }
     if (fin && ueber.length) {
       var ueberWert = ueber.reduce(function (s, x) { return s + (+x.brutto || 0); }, 0);
-      kpis.push(kpi("Überfällig", ueber.length, ueberWert > 0 ? U.eur(ueberWert) + " · " + anzahlText(ueber.length, "Rechnung", "Rechnungen") : anzahlText(ueber.length, "Rechnung", "Rechnungen"), "rechnungen", "k-rot"));
+      kpis.push(kpi("Überfällig", ueber.length, ueberWert > 0 ? U.eur(ueberWert) + " · " + mehrzahl(ueber.length, "Rechnung", "Rechnungen") : mehrzahl(ueber.length, "Rechnung", "Rechnungen"), "rechnungen", "k-rot"));
     }
     var gruss = new Date().getHours() < 11 ? "Guten Morgen" : new Date().getHours() < 18 ? "Guten Tag" : "Guten Abend";
     return K.kopf(gruss + ", " + c.ich.name.split(" ")[0], "Das steht heute an – " + new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + ".") + (K.startCheckliste ? await K.startCheckliste() : "") +
