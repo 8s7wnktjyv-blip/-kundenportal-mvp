@@ -293,7 +293,9 @@ const BILD = process.argv[2] || '';
   await dlgOk(); await warte(800); await dlgOk(); await warte(800);
   ok(await p.evaluate(async (id) => { const r = await KDB.eins('rechnungen', id); const z = (await K.liste('zahlungen')).filter(x => x.rechnung_id === id); return r.status === 'bezahlt' && z.length === 1 && z[0].betrag === 154 && z[0].datum === '2026-11-14' && /Max Muster/.test(z[0].notiz) && /Rechnung/.test(z[0].notiz); }, reId), 'CAMT.053: Zahlung über Rechnungsreferenz zugeordnet, bestätigt und gespeichert');
 
-  await geh('finanzen'); await p.click('[data-a=monatsPdf]'); await warte(); await p.selectOption('dialog[open] [name=monat]', { index: 0 }); await dlgOk(); await warte(400);
+  // Den Monat der eingelesenen Zahlung wählen, nicht „diesen Monat“ – sonst hängt der Test am Kalender.
+  const zahlMonat = await p.evaluate(async () => (await K.liste('zahlungen'))[0].datum.slice(0, 7));
+  await geh('finanzen'); await p.click('[data-a=monatsPdf]'); await warte(); await p.selectOption('dialog[open] [name=monat]', zahlMonat); await dlgOk(); await warte(400);
   ok(await p.evaluate(() => /Monatsübersicht/.test(document.getElementById('druck').innerText) && /Zahlungseingänge \(1\)/.test(document.getElementById('druck').innerText)), 'Finanzen: Monatsübersicht als PDF mit Zahlungseingang');
   // Export für den Steuerberater und Kalenderdatei
   await geh('einstellungen'); await p.click('[data-a=steuerExport]'); await warte(); await p.fill('dialog[open] [name=von]', '2026-01-01'); await p.fill('dialog[open] [name=bis]', '2026-12-31');
