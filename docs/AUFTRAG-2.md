@@ -21,7 +21,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
   „Objekt:“/„Frist:“-Beschriftungen.
 - [x] A2. Mieter-Meldungen, leerer Zustand: erklären, wie Mieter melden (QR am Objekt),
   mit Hauptknopf „QR-Aushang für ein Objekt drucken“.
-- [ ] A3. Objekt-Detail am Handy: oben Adresse + nächste Frist + ein Hauptknopf; darunter
+- [x] A3. Objekt-Detail am Handy: oben Adresse + nächste Frist + ein Hauptknopf; darunter
   Anlagen, Fristen, Meldungen, Dokumente als einklappbare Abschnitte.
 - [ ] A4. QR-Aushang als druckfertiges A4-PDF (großer QR, kurzer Text „Schaden melden –
   ohne App, ohne Anmeldung“, Objektadresse).

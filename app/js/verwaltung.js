@@ -109,16 +109,42 @@
   async function objektSeite(id) {
     var o = await DB.eins("objekte", id); if (!o) return K.leer("Objekt nicht gefunden.");
     var an = await K.liste("anlagen", { wo: { objekt_id: id }, sortiere: "created_at.asc" }), fr = await K.liste("fristen", { wo: { objekt_id: id }, sortiere: "faellig.asc" }), om = {}; om[o.id] = o;
-    return K.kopf(o.name, [adresse(o), o.einheiten + " Wohnungen/Einheiten", o.eigentuemer].filter(Boolean).join(" · "), '<a class="btn btn-outline" href="#/objekte">Zurück</a><button class="btn btn-outline" data-a="objektBearb" data-id="' + id + '">Bearbeiten</button>') +
-      '<section class="karte"><h2>Anlagen</h2>' + (an.length ? '<div class="tabelle"><table class="anlagen"><thead><tr><th>Anlage</th><th>Einbau</th><th>Heizungsprüfung § 60b</th><th></th></tr></thead><tbody>' + an.map(function (a) {
-        var r = K.frist60b(o, a);
-        return "<tr><td><b>" + h(ART_NAME[a.art]) + "</b>" + (a.bezeichnung ? "<br><small>" + h(a.bezeichnung) + "</small>" : "") + (a.hersteller ? "<br><small>" + h(a.hersteller) + "</small>" : "") + "</td><td>" + (a.einbau_jahr ? (a.einbau_monat ? ("0" + a.einbau_monat).slice(-2) + "/" : "") + a.einbau_jahr : '<span class="pill warn">fehlt</span>') + "</td><td>" +
-          (r.betroffen ? '<span class="pill ' + (r.faellig && r.faellig < heute() ? "rot" : "warn") + '">betroffen</span> ' : '<span class="pill aus">nicht betroffen</span> ') + "<small>" + h(r.grund) + "</small></td>" +
-          '<td class="r"><button class="mini" data-a="anlageBearb" data-id="' + a.id + '" aria-label="Anlage bearbeiten">✎</button></td></tr>';
-      }).join("") + "</tbody></table></div>" : "<p>Noch keine Anlage. Erfassen Sie die Heizung, dann rechnet Kundario die Frist.</p>") +
-      '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="anlageNeu" data-id="' + id + '">+ Anlage</button></div></section>' +
-      '<section class="karte"><h2>Fristen</h2>' + (fr.length ? fristTabelle(fr, om, false) : "<p>Noch keine Fristen.</p>") +
-      '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="fristNeu" data-id="' + id + '">+ Eigene Frist</button></div><p class="still klein-text">Eigene Fristen (z. B. Wartung, Begehung) legen Sie mit eigenem Abstand an. Kundario behauptet dafür keine Rechtslage.</p></section>' + HINWEIS + await mieterQrKarte(o);
+    var meld = await K.liste("mieter_meldungen", { wo: { objekt_id: id }, sortiere: "created_at.desc" }).catch(function () { return []; });
+    var fristIds = fr.map(function (f) { return f.id; });
+    var nach = fristIds.length ? await K.liste("frist_nachweise", { wo: { frist_id: fristIds }, sortiere: "created_at.desc" }).catch(function () { return []; }) : [];
+    var naechste = fr.filter(function (f) { return f.status !== "erledigt"; })[0], lage = naechste ? K.fristLage(naechste) : null;
+    // Ein Hauptknopf: der nächste Schritt zur nächsten Frist.
+    var primaer = naechste ? (naechste.status === "offen" ? '<button class="btn btn-signal" data-a="fristAnfrage" data-id="' + naechste.id + '">Fachbetrieb anfragen</button>' : '<button class="btn btn-signal" data-a="fristErledigt" data-id="' + naechste.id + '">Erledigt melden</button>')
+      : '<button class="btn btn-signal" data-a="anlageNeu" data-id="' + id + '">Heizung erfassen</button>';
+    var mehr = '<button class="btn btn-outline klein" data-a="objektBearb" data-id="' + id + '">Objekt bearbeiten</button><button class="btn btn-outline klein" data-a="qrAushang">QR-Aushang drucken</button>';
+    var kopf = K.kopf(o.name, [adresse(o), o.einheiten + " Wohnungen/Einheiten", o.eigentuemer].filter(Boolean).join(" · ") +
+      (naechste ? " · Nächste Frist: " + naechste.titel + ", " + U.datum(naechste.faellig) + (lage ? " (" + lage.text + ")" : "") : " · Keine offene Frist"),
+      '<a class="btn btn-outline" href="#/objekte">Zurück</a>' + primaer + K.mehrAktionen(mehr));
+    var abschnitt = function (titel, zusatz, inhalt, offen) {
+      return '<details class="karte abschnitt"' + (offen ? " open" : "") + '><summary><h2>' + h(titel) + "</h2><small>" + h(zusatz) + "</small></summary>" + inhalt + "</details>";
+    };
+    var anlagen = (an.length ? '<div class="tabelle"><table class="anlagen"><thead><tr><th>Anlage</th><th>Einbau</th><th>Heizungsprüfung § 60b</th><th></th></tr></thead><tbody>' + an.map(function (a) {
+      var r = K.frist60b(o, a);
+      return "<tr><td><b>" + h(ART_NAME[a.art]) + "</b>" + (a.bezeichnung ? "<br><small>" + h(a.bezeichnung) + "</small>" : "") + (a.hersteller ? "<br><small>" + h(a.hersteller) + "</small>" : "") + "</td><td>" + (a.einbau_jahr ? (a.einbau_monat ? ("0" + a.einbau_monat).slice(-2) + "/" : "") + a.einbau_jahr : '<span class="pill warn">fehlt</span>') + "</td><td>" +
+        (r.betroffen ? '<span class="pill ' + (r.faellig && r.faellig < heute() ? "rot" : "warn") + '">betroffen</span> ' : '<span class="pill aus">nicht betroffen</span> ') + "<small>" + h(r.grund) + "</small></td>" +
+        '<td class="r"><button class="mini" data-a="anlageBearb" data-id="' + a.id + '" aria-label="Anlage bearbeiten">✎</button></td></tr>';
+    }).join("") + '</tbody></table></div>' : "<p>Noch keine Anlage. Erfassen Sie die Heizung, dann rechnet Kundario die Frist.</p>") +
+      '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="anlageNeu" data-id="' + id + '">+ Anlage</button></div>';
+    var fristen = (fr.length ? fristTabelle(fr, om, false) : "<p>Noch keine Fristen.</p>") +
+      '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="fristNeu" data-id="' + id + '">+ Eigene Frist</button></div><p class="still klein-text">Eigene Fristen (z. B. Wartung, Begehung) legen Sie mit eigenem Abstand an. Kundario behauptet dafür keine Rechtslage.</p>';
+    var meldungen = (meld.length ? '<ul class="liste">' + meld.map(function (m) {
+      return '<li><a href="#/meldungen/' + h(m.id) + '"><b>' + h(m.titel) + '</b></a> <small>' + h(U.relativ(m.created_at)) + (m.ort ? " · " + h(m.ort) : "") + " · " + (MELDUNGSSTATUS[m.status] || [m.status])[0] + "</small></li>";
+    }).join("") + "</ul>" : '<p>Noch keine Meldung. Hängen Sie den QR-Aushang im Treppenhaus auf, dann melden Mieter direkt zu diesem Objekt.</p>') +
+      '<div class="knoepfe links"><button class="btn btn-outline klein" data-a="qrAushang">QR-Aushang drucken</button> <a class="btn btn-outline klein" href="#/meldungen">Alle Meldungen</a></div>';
+    var dokumente = (nach.length ? '<ul class="liste">' + nach.map(function (n) {
+      return "<li><b>" + h(n.name || "Nachweis") + "</b> <small>" + h(U.datum(n.created_at)) + '</small> <button class="btn btn-outline klein" data-a="fristNachweis" data-id="' + h(n.frist_id) + '">Öffnen</button></li>';
+    }).join("") + "</ul>" : "<p>Noch kein Nachweis. Prüfberichte und Fotos hängen an der Frist, wenn sie erledigt gemeldet wird.</p>");
+    return kopf +
+      abschnitt("Anlagen", an.length + (an.length === 1 ? " Anlage" : " Anlagen"), anlagen, true) +
+      abschnitt("Fristen", fr.filter(function (f) { return f.status !== "erledigt"; }).length + " offen · " + fr.length + " gesamt", fristen, true) +
+      abschnitt("Meldungen", String(meld.length), meldungen, false) +
+      abschnitt("Dokumente", nach.length + (nach.length === 1 ? " Nachweis" : " Nachweise"), dokumente, false) +
+      HINWEIS + await mieterQrKarte(o);
   }
   async function objektDialog(o) {
     o = o || { einheiten: "" };

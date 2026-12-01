@@ -70,11 +70,11 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   const oid = await ev(async () => (await K.liste('objekte'))[0].id);
 
   // Einheiten ändern → Fristen werden angepasst
-  await p.click('[data-a=objektBearb]'); await warte(400); await p.fill('dialog[open] [name=einheiten]', '4'); await dlgOk(); await warte(1000);
+  await p.click('#inhalt .mehr-aktionen > summary'); await p.click('[data-a=objektBearb]'); await warte(400); await p.fill('dialog[open] [name=einheiten]', '4'); await dlgOk(); await warte(1000);
   ok((await ev(async () => (await K.liste('fristen')).length)) === 0, 'Unter 6 Einheiten: offene § 60b-Fristen entfernt');
-  await p.click('[data-a=objektBearb]'); await warte(400); await p.fill('dialog[open] [name=einheiten]', '8'); await dlgOk(); await warte(1000);
+  await p.click('#inhalt .mehr-aktionen > summary'); await p.click('[data-a=objektBearb]'); await warte(400); await p.fill('dialog[open] [name=einheiten]', '8'); await dlgOk(); await warte(1000);
   ok((await ev(async () => (await K.liste('fristen')).length)) === 2, 'Wieder 8 Einheiten: Fristen wieder da');
-  await p.click('[data-a=objektBearb]'); await warte(400); await p.fill('dialog[open] [name=einheiten]', '0'); await dlgOk(); await warte(500);
+  await p.click('#inhalt .mehr-aktionen > summary'); await p.click('[data-a=objektBearb]'); await warte(400); await p.fill('dialog[open] [name=einheiten]', '0'); await dlgOk(); await warte(500);
   ok((await toast()).includes('mindestens 1'), 'Ungültige Einheiten werden abgelehnt');
   if (await ev(() => !!document.querySelector('dialog[open]'))) await dlgOk('');
 
@@ -135,6 +135,11 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   await p.setViewportSize({ width: 390, height: 844 });
   for (const v of ['uebersicht', 'objekte', 'objekte/' + oid, 'fristen/alle']) { await geh(v); ok(await ev(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Handy ' + v.split('/')[0] + ': kein seitlicher Überlauf'); ok(!/undefined|NaN/.test(await text()), 'Ansicht ' + v + ' ohne undefined/NaN'); }
   ok(await ev(() => [...document.querySelectorAll('.unten a')].map(a => a.dataset.v).join() === 'uebersicht,objekte,fristen,meldungen'), 'Handy-Leiste: Heute, Objekte, Fristen, Meldungen');
+  await geh('objekte/' + oid);
+  ok(await ev(() => { const k = document.querySelector('#inhalt .seite-kopf'); return !!k && /Ringstraße 10, 90402 Nürnberg/.test(k.innerText.replace(/\s+/g, ' ')) && /Nächste Frist/.test(k.innerText); }), 'A3: Objektseite oben mit Adresse und nächster Frist');
+  ok(await ev(() => document.querySelectorAll('#inhalt .seite-kopf .kopf-knoepfe > .btn-signal').length === 1), 'A3: Genau ein Hauptknopf oben');
+  ok(await ev(() => ['Anlagen', 'Fristen', 'Meldungen', 'Dokumente'].every(t => [...document.querySelectorAll('#inhalt details.abschnitt > summary h2')].some(h => h.textContent.trim() === t))), 'A3: Anlagen, Fristen, Meldungen, Dokumente sind einklappbar');
+  await shot('handy-objekt');
   await shot('handy');
 
   // Handwerksbetrieb sieht den Fristen-Service nicht

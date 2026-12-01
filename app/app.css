@@ -149,6 +149,15 @@ table.pos td small { color: var(--muted); }
 .schritte li { counter-increment: schritt; position: relative; padding: 4px 0 4px 30px; }
 .schritte li::before { content: counter(schritt); position: absolute; left: 0; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 
+/* Objekt-Detail: einklappbare Abschnitte */
+.abschnitt > summary { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; cursor: pointer; list-style: none; min-height: 44px; }
+.abschnitt > summary::-webkit-details-marker { display: none; }
+.abschnitt > summary h2 { margin: 0; }
+.abschnitt > summary small { color: var(--muted); font-size: 13px; }
+.abschnitt > summary::after { content: "▾"; color: var(--muted); margin-left: auto; }
+.abschnitt[open] > summary::after { content: "▴"; }
+.abschnitt > *:not(summary) { margin-top: 12px; }
+
 /* Kalender */
 .kalender { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .kal-tag { background: var(--surface); border-radius: 12px; min-height: 120px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
