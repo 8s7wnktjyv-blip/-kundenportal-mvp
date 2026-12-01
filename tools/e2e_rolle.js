@@ -69,6 +69,20 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await p.click('.tabs a[href$="/berichte"]'); await warte(700);
   ok(/Bericht/.test(await text()), 'B2: Berichte und Fotos am Auftrag');
 
+  // 6) B4: Offline erfassen, Hinweis zeigen, bei Netz nachsenden
+  await p.click('.tabs a[href$="/berichte"]'); await warte(400);
+  await p.click('a[href*="/berichte/neu/"]'); await warte(700);
+  await p.fill('#ber-form [name=stunden]', '1'); await p.fill('#ber-form [name=taetigkeit]', 'Steckdosen geprüft');
+  await p.click('#ber-form button[type=submit]'); await warte(800);
+  const bericht = await p.evaluate(async () => (await K.liste('berichte'))[0].id);
+  ok(!!bericht, 'B4: Bericht auf der Baustelle erfasst');
+  await p.context().setOffline(true); await warte(600);
+  ok(await p.evaluate(() => { const b = document.getElementById('offline-band'); return !!b && /Offline/.test(b.innerText) && /wird später gesendet/.test(b.innerText); }), 'B4: Hinweis „Offline – wird später gesendet“');
+  await p.evaluate(async (id) => { K.inWarteschlange({ art: 'bericht', id: id, daten: { taetigkeit: 'Offline nachgetragen', stunden: 1 } }); }, bericht);
+  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('kundario-warteschlange')) || []).length === 1), 'B4: Eintrag liegt offline auf dem Gerät');
+  await p.context().setOffline(false); await warte(2000);
+  ok(await p.evaluate(async (id) => { const b = await KDB.eins('berichte', id); const q = JSON.parse(localStorage.getItem('kundario-warteschlange')) || []; return b.taetigkeit === 'Offline nachgetragen' && q.length === 0; }, bericht), 'B4: Bei Netz wird der Eintrag nachgesendet');
+
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close(); console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN'); process.exit(fehler.length ? 1 : 0);
 })();

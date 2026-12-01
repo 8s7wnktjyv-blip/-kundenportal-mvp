@@ -39,7 +39,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
   Ansprechpartner (Anruf per Tipp), Aufgaben, Fotos hochladen.
 - [x] B3. Zeiterfassung: großer Start/Stopp-Knopf auf der Startseite der Montagekraft;
   Pause; am Tagesende Zusammenfassung.
-- [ ] B4. Offline: Auftrag, Bericht und Fotos ohne Netz erfassbar, Abgleich bei Netz,
+- [x] B4. Offline: Auftrag, Bericht und Fotos ohne Netz erfassbar, Abgleich bei Netz,
   sichtbarer Hinweis „offline – wird später gesendet“.
 
 ## C. Angebot und Rechnung schneller als die Konkurrenz

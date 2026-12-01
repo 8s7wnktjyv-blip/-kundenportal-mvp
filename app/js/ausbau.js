@@ -483,7 +483,7 @@
   K.offlineBand = function () {
     var m = document.getElementById("inhalt"); if (!m) return; var alt = document.getElementById("offline-band"); if (alt) alt.remove();
     var off = DB.offline || navigator.onLine === false, n = wsLesen().length; if (!off && !n) return;
-    m.insertAdjacentHTML("afterbegin", '<p id="offline-band" class="offline-band">' + (off ? "<b>Offline.</b> Sie sehen den zuletzt geladenen Stand. Regieberichte, Fotos und Unterschriften können Sie trotzdem speichern." : "") + (n ? " " + n + (n === 1 ? " Eintrag wartet" : " Einträge warten") + " auf Versand." + (off ? "" : ' <button class="btn btn-outline klein" data-a="wsSenden">Jetzt senden</button>') : "") + "</p>");
+    m.insertAdjacentHTML("afterbegin", '<p id="offline-band" class="offline-band">' + (off ? "<b>Offline – wird später gesendet.</b> Sie sehen den zuletzt geladenen Stand. Berichte, Fotos und Unterschriften speichert dieses Gerät und sendet sie, sobald wieder Netz da ist." : "") + (n ? " " + n + (n === 1 ? " Eintrag wartet" : " Einträge warten") + " auf Versand." + (off ? "" : ' <button class="btn btn-outline klein" data-a="wsSenden">Jetzt senden</button>') : "") + "</p>");
   };
   K.aktion.wsSenden = function () { return K.warteschlangeSenden(); };
   window.addEventListener("online", function () { DB.offline = false; K.warteschlangeSenden(); K.offlineBand(); });

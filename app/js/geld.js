@@ -120,7 +120,7 @@
     catch (e) {
       if (!K.istOffline(e)) throw e;
       if (!K.inWarteschlange({ art: "bericht", id: f.dataset.id || null, daten: x })) throw new Error("Der Speicher auf dem Gerät ist voll.");
-      U.toast("Kein Netz: Bericht ist auf diesem Gerät gesichert und wird automatisch gesendet, sobald wieder Netz da ist.");
+      U.toast("Offline gespeichert – wird später gesendet, sobald wieder Netz da ist.");
       if (!f.dataset.id) K.go("berichte");
     }
   };
@@ -144,7 +144,7 @@
         if (!K.istOffline(x)) throw x;
         var daten = await new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.readAsDataURL(klein); });
         if (!K.inWarteschlange({ art: "foto", id: b.id, daten: daten })) throw new Error("Der Speicher auf dem Gerät ist voll. Bitte das Foto später aufnehmen, wenn wieder Netz da ist.");
-        inp.value = ""; return U.toast("Kein Netz: Foto ist auf dem Gerät gesichert und wird gesendet, sobald wieder Netz da ist.");
+        inp.value = ""; return U.toast("Offline gespeichert – das Foto wird später gesendet.");
       }
       await DB.aendern("berichte", b.id, { fotos: (b.fotos || []).concat([pfad]) }); U.toast("Foto gespeichert."); K.neuLaden();
     } catch (x) { U.fehler(x); }
@@ -170,7 +170,7 @@
     catch (x) {
       if (!K.istOffline(x)) throw x;
       if (!K.inWarteschlange({ art: "unterschrift", id: b.id, daten: patch, nr: b.nr, auftrag_id: b.auftrag_id })) throw new Error("Der Speicher auf dem Gerät ist voll.");
-      return U.toast("Kein Netz: Unterschrift ist auf dem Gerät gesichert und wird gesendet, sobald wieder Netz da ist.");
+      return U.toast("Offline gespeichert – die Unterschrift wird später gesendet.");
     }
     await K.verlauf("auftrag", b.auftrag_id, "Regiebericht " + b.nr + " vom Kunden unterschrieben (" + r.daten.name + ")"); U.toast("Unterschrieben."); K.neuLaden();
   };
