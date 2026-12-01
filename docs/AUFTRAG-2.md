@@ -32,12 +32,12 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 
 ## B. Rollen und Handy-Alltag
 
-- [ ] B1. Montagekraft-Sicht durchtesten (echter Einladungsablauf, nicht Rolle
+- [x] B1. Montagekraft-Sicht durchtesten (echter Einladungsablauf, nicht Rolle
   umschreiben): Startseite zeigt nur „Meine Termine heute“, „Zeit starten/stoppen“,
   „Bericht schreiben“. Kein Umsatz, keine Preise, kein „Neuer Auftrag“.
-- [ ] B2. Montagekraft: Auftrag öffnen → Adresse (Karte/Navigation per Tipp),
+- [x] B2. Montagekraft: Auftrag öffnen → Adresse (Karte/Navigation per Tipp),
   Ansprechpartner (Anruf per Tipp), Aufgaben, Fotos hochladen.
-- [ ] B3. Zeiterfassung: großer Start/Stopp-Knopf auf der Startseite der Montagekraft;
+- [x] B3. Zeiterfassung: großer Start/Stopp-Knopf auf der Startseite der Montagekraft;
   Pause; am Tagesende Zusammenfassung.
 - [ ] B4. Offline: Auftrag, Bericht und Fotos ohne Netz erfassbar, Abgleich bei Netz,
   sichtbarer Hinweis „offline – wird später gesendet“.

@@ -73,8 +73,41 @@
   }
 
   /* ---------- Übersicht ---------- */
+  // Montagekraft: nur der eigene Tag – Zeit, Termine, Bericht. Keine Preise, kein Umsatz.
+  async function monteurStart(c) {
+    var heute = U.isoTag();
+    var r = await Promise.all([
+      K.liste("zeiten", { wo: { user_id: c.user.id }, sortiere: "beginn.desc", limit: 20 }),
+      K.liste("termine", { sortiere: "beginn.asc" }),
+      K.kundenMap()
+    ]);
+    var z = r[0], km = r[2];
+    var dauer = function (x) { return Math.max(0, Math.round(((x.ende ? new Date(x.ende) : new Date()) - new Date(x.beginn)) / 6e4) - (+x.pause_min || 0)); };
+    var std = function (m) { return Math.floor(m / 60) + ":" + ("0" + (m % 60)).slice(-2) + " Std."; };
+    var laeuft = z.filter(function (x) { return !x.ende; })[0];
+    var heuteZeiten = z.filter(function (x) { return U.isoTag(x.beginn) === heute; }), summe = heuteZeiten.reduce(function (s, x) { return s + dauer(x); }, 0);
+    var termine = r[1].filter(function (t) { return U.isoTag(t.beginn) === heute && (t.mitarbeiter || []).indexOf(c.user.id) > -1; });
+    var terminKarte = '<section class="karte"><h2>Meine Termine heute</h2>' + (termine.length ? '<ul class="liste mt-termine">' + termine.map(function (t) {
+      var kk = km[t.kunde_id], ort = t.ort || (kk ? [kk.strasse, kk.plz, kk.ort].filter(Boolean).join(" ") : "");
+      return '<li class="mt-termin"><a href="#/kalender/' + t.id + '"><b>' + U.zeit(t.beginn) + " · " + h(t.titel) + "</b>" + (kk ? "<span>" + h(kk.name) + "</span>" : "") + (ort ? "<small>" + h(ort) + "</small>" : "") + "</a>" +
+        (ort ? '<a class="btn btn-outline klein" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(ort) + '">Route</a>' : "") + "</li>";
+    }).join("") + "</ul>" : '<p class="still">Keine Termine heute. Die Woche finden Sie im Kalender.</p>') + "</section>";
+    var stempel = laeuft
+      ? '<section class="karte stempel laeuft"><p>Sie sind seit <b>' + U.zeit(laeuft.beginn) + '</b> Uhr auf Arbeit (' + std(summe) + " heute).</p>" +
+        '<div class="knoepfe"><button class="btn btn-signal" data-a="gehen" data-id="' + laeuft.id + '">Zeit stoppen</button></div></section>'
+      : '<section class="karte stempel"><p class="still">Zeit starten, wenn Sie auf der Baustelle ankommen. Am Tagesende wieder stoppen – dann kommt die Pause-Abfrage.</p>' +
+        '<div class="knoepfe"><button class="btn btn-signal" data-a="zeitStart">Zeit starten</button></div></section>';
+    var zusammenfassung = '<section class="karte"><h2>Zeiten heute</h2><p><b>' + std(summe) + "</b> heute erfasst.</p>" +
+      (heuteZeiten.length ? '<ul class="liste">' + heuteZeiten.map(function (x) { return "<li>" + U.zeit(x.beginn) + "–" + (x.ende ? U.zeit(x.ende) : "läuft") + " · " + h(x.notiz || (x.art === "fahrt" ? "Fahrt" : "Arbeit")) + " · <b>" + std(dauer(x)) + "</b></li>"; }).join("") + "</ul>" : '<p class="still">Noch keine Zeit erfasst.</p>') + "</section>";
+    return K.kopf("Mein Tag", new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }), '<a class="btn btn-outline" href="#/berichte/neu">Bericht schreiben</a>') + terminKarte + stempel + zusammenfassung;
+  }
+  K.aktion.zeitStart = async function () {
+    await K.neu("zeiten", { user_id: K.ctx.user.id, beginn: new Date().toISOString() });
+    U.toast("Zeit läuft. Guten Start!"); K.neuLaden();
+  };
   V.uebersicht = async function () {
     var c = K.ctx, fin = K.darf("rechnungen"), vertr = K.darf("angebote");
+    if (c.ich.rolle === "monteur") return monteurStart(c);
     var heute = U.isoTag(), morgen = U.plusTage(heute, 1);
     var r = await Promise.all([
       K.darf("anfragen") ? K.liste("anfragen", { wo: { status: ["neu", "in_pruefung"] }, sortiere: "created_at.desc" }) : [],
@@ -513,7 +546,7 @@
         U.feld("status", "Status", au.status, { optionen: Object.keys(K.ST.auftrag).map(function (s) { return [s, K.ST.auftrag[s][0]]; }) }) + U.feld("start", "Start", au.start, { typ: "date" }) + U.feld("ende", "Ende", au.ende, { typ: "date" }) +
         U.feld("ort", "Ort der Arbeiten", au.ort || (k ? [k.strasse, k.plz, k.ort].filter(Boolean).join(" ") : "")) + U.feld("verantwortlich", "Verantwortlich", au.verantwortlich, { optionen: [["", "–"]].concat(K.ctx.team.map(function (m) { return [m.user_id, m.name]; })) }) +
         (K.darf("angebote") ? U.feld("wert_netto", "Auftragswert netto (€)", U.zahlText(au.wert_netto, 2), { typ: "number" }) : "") + '</div><div class="knoepfe"><button class="btn btn-signal">Speichern</button></div></form></section>' +
-      '<section class="karte"><h2>Kunde</h2>' + (k ? '<p><a href="#/kunden/' + k.id + '"><b>' + h(k.name) + "</b></a><br>" + h([k.strasse, [k.plz, k.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")) + "</p><p>" + (k.telefon ? '<a class="btn btn-outline klein" href="tel:' + h(k.telefon) + '">Anrufen</a> ' : "") + (au.ort || k.ort ? '<a class="btn btn-outline klein" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + encodeURIComponent(au.ort || [k.strasse, k.plz, k.ort].join(" ")) + '">Karte</a>' : "") + "</p>" : "<p>–</p>") +
+      '<section class="karte"><h2>Kunde</h2>' + (k ? '<p><a href="#/kunden/' + k.id + '"><b>' + h(k.name) + "</b></a><br>" + h([k.strasse, [k.plz, k.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")) + "</p>" + (k.ansprechpartner ? '<p class="mt-ansprech">Ansprechpartner: <b>' + h(k.ansprechpartner) + "</b></p>" : "") + "<p>" + (k.telefon ? '<a class="btn btn-outline klein" href="tel:' + h(k.telefon) + '">Anrufen</a> ' : "") + (au.ort || k.ort ? '<a class="btn btn-outline klein" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(au.ort || [k.strasse, k.plz, k.ort].join(" ")) + '">Route</a> ' : "") + (au.ort || k.ort ? '<a class="btn btn-outline klein" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + encodeURIComponent(au.ort || [k.strasse, k.plz, k.ort].join(" ")) + '">Karte</a>' : "") + "</p>" : "<p>Kunde fehlt</p>") +
         '<h3>Kundenportal</h3><p class="still">Über diesen Link sieht der Kunde Termine, unterschriebene Berichte und Rechnungen zu diesem Auftrag – ohne Anmeldung.</p><button class="btn btn-outline klein" data-a="auftragLink" data-id="' + id + '">Link kopieren</button> <button class="btn btn-ghost klein" data-a="portalSperren" data-t="auftraege" data-id="' + id + '">' + (au.portal_aktiv === false ? "Link freigeben" : "Link sperren") + '</button><h3>Protokolle</h3><p class="still">Prüf-, Wartungs- oder Abnahmeprotokoll zu diesem Auftrag.</p><a class="btn btn-outline klein" href="#/protokolle/neu/' + id + '">Protokoll anlegen</a></section></div>' + (K.nachtraegeHtml ? await K.nachtraegeHtml(au) : "") + (await K.verlaufHtml("auftrag", id));
     if (tab === "termine") inhalt = '<section class="karte"><div class="kopf-zeile"><h2>Termine</h2><button class="btn btn-signal klein" data-a="terminNeu" data-auftrag="' + id + '">Termin</button></div>' + (ter.length ? '<ul class="liste">' + ter.map(function (t) { return '<li><a href="#/kalender/' + t.id + '">' + h(U.datumZeit(t.beginn)) + " · " + h(t.titel) + "</a> <small>" + h((t.mitarbeiter || []).map(K.mitgliedName).join(", ")) + "</small></li>"; }).join("") + "</ul>" : '<p class="still">Noch keine Termine.</p>') + "</section>";
     if (tab === "aufgaben") inhalt = '<section class="karte"><h2>Aufgaben</h2><form class="zeile-form" data-f="aufgabe" data-auftrag="' + id + '"><input name="titel" placeholder="Neue Aufgabe …" required><input name="faellig" type="date"><select name="wer"><option value="">alle</option>' + K.ctx.team.map(function (m) { return '<option value="' + m.user_id + '">' + h(m.name) + "</option>"; }).join("") + '</select><button class="btn btn-outline klein">Hinzufügen</button></form>' +

@@ -87,6 +87,7 @@
   var alt = V.uebersicht;
   V.uebersicht = async function (id, extra) {
     var html = await alt(id, extra), block = "";
+    if (K.ctx.ich && K.ctx.ich.rolle === "monteur") return html;   // „Mein Tag“ steht auf der Montage-Startseite schon oben
     try { block = await K.heuteHtml(); } catch (e) { console.warn("Morgenbericht", e); }
     try { block = (await K.willkommenHtml()) + block; } catch (e) { /* ohne Willkommen weiter */ }
     var pos = html.indexOf('<div class="kpis">'); if (pos < 0) return html + block;
