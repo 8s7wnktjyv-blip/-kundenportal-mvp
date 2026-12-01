@@ -15,7 +15,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 
 ## A. Hausverwaltung (Alleinstellungsmerkmal – zuerst)
 
-- [ ] A1. „Jetzt kümmern“ auf der Übersicht: je Frist ein Hauptknopf passend zum Status
+- [x] A1. „Jetzt kümmern“ auf der Übersicht: je Frist ein Hauptknopf passend zum Status
   (offen → „Fachbetrieb anfragen“, beauftragt → „Erledigt melden“). „Beauftragt“,
   „Erledigt“, ✎ unter „Mehr …“. Objekt und Frist groß, keine Tabelle mit
   „Objekt:“/„Frist:“-Beschriftungen.

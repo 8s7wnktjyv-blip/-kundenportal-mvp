@@ -129,6 +129,15 @@ table.pe td { padding: 6px 6px; } table.pe td:nth-child(1) { min-width: 240px; }
 table.pos td small { color: var(--muted); }
 .nf.faellig { border-left: 4px solid var(--signal); } .nf-kopf { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .nf p { margin: 6px 0; color: var(--muted); }
 
+/* Hausverwaltung: „Jetzt kümmern“ – eine Karte je Frist, Objekt und Frist groß */
+.frist-karte.faellig { border-left: 4px solid var(--rot); }
+.frist-kopf { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.frist-kopf > a { display: grid; gap: 2px; min-width: 0; text-decoration: none; }
+.frist-kopf b { font-size: 16px; }
+.frist-kopf > a > span { color: var(--muted); font-size: 13px; }
+.frist-karte p { margin: 6px 0; }
+.frist-karte .knoepfe { flex-wrap: wrap; }
+
 /* Kalender */
 .kalender { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .kal-tag { background: var(--surface); border-radius: 12px; min-height: 120px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }

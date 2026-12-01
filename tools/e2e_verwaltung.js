@@ -87,6 +87,18 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   await p.click(`[data-a=fristBeauftragt][data-id="${f2027}"]`); await warte(400); await p.fill('dialog[open] [name=fachbetrieb]', 'Heizungsbau Muster GmbH'); await dlgOk(); await warte(900);
   ok(await ev(async (id) => { const f = await KDB.eins('fristen', id); return f.status === 'beauftragt' && f.fachbetrieb === 'Heizungsbau Muster GmbH'; }, f2027), 'Frist als beauftragt markiert, Fachbetrieb gespeichert');
   ok((await text()).includes('Fachbetrieb: Heizungsbau Muster GmbH'), 'Fachbetrieb in der Liste sichtbar');
+  await geh('uebersicht');
+  const karten = await ev(() => [...document.querySelectorAll('#inhalt .frist-karte')].map(k => ({
+    text: k.innerText.replace(/\s+/g, ' '),
+    signal: [...k.querySelectorAll('.knoepfe > .btn-signal')].map(b => b.innerText.trim()),
+    mehr: [...k.querySelectorAll('.mehr-aktionen > summary')].map(s => s.innerText.trim())
+  })));
+  ok(karten.length >= 2 && karten.every(k => k.signal.length === 1), 'A1: Jede Frist hat genau einen Hauptknopf (' + karten.length + ' Karten)');
+  ok(karten.some(k => /Fachbetrieb anfragen/.test(k.signal[0]) && /Ringstraße 10/.test(k.text)), 'A1: Offene Frist → Hauptknopf „Fachbetrieb anfragen“, Objekt groß');
+  ok(karten.some(k => /Erledigt melden/.test(k.signal[0]) && /Gaskessel Keller/.test(k.text)), 'A1: Beauftragte Frist → Hauptknopf „Erledigt melden“');
+  ok(karten.every(k => k.mehr[0] === 'Mehr …'), 'A1: Weitere Aktionen stehen unter „Mehr …“');
+  ok(await ev(() => !document.querySelector('#inhalt table.fristen')), 'A1: Keine Tabelle mit Objekt/Frist-Beschriftungen');
+  await shot('jetzt-kuemmern');
   const fRw = await ev(async () => (await K.liste('fristen')).find(f => f.grundlage === 'eigen').id);
   const pdf = require('path').join(require('os').tmpdir(), 'pruefbericht.pdf'); require('fs').writeFileSync(pdf, '%PDF-1.4\n% Testbericht\n');
   await p.click(`[data-a=fristErledigt][data-id="${fRw}"]`); await warte(400); await p.setInputFiles('dialog[open] input[name=datei]', pdf); await dlgOk(); await warte(1200);

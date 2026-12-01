@@ -61,6 +61,21 @@
       (f.grundlage === "eigen" && f.status !== "erledigt" ? '<button class="mini" data-a="fristBearb" data-id="' + f.id + '" aria-label="Frist bearbeiten">✎</button>' : "") + "</td></tr>";
   }
   var fristTabelle = function (l, om, mitObjekt) { return '<div class="tabelle"><table class="fristen"><thead><tr><th>Fällig</th>' + (mitObjekt ? "<th>Objekt</th>" : "") + "<th>Frist</th><th>Status</th><th></th></tr></thead><tbody>" + l.map(function (f) { return fristZeile(f, om, mitObjekt); }).join("") + "</tbody></table></div>"; };
+  // „Jetzt kümmern“: je Frist eine Karte mit genau einem Hauptknopf passend zum Status.
+  // „Beauftragt“, „Erledigt“ und ✎ stehen unter „Mehr …“. Objekt und Frist stehen groß.
+  function fristKarte(f, om) {
+    var l = K.fristLage(f), o = om[f.objekt_id] || {};
+    var primaer = f.status === "offen" ? '<button class="btn btn-signal klein" data-a="fristAnfrage" data-id="' + f.id + '">Fachbetrieb anfragen</button>'
+      : '<button class="btn btn-signal klein" data-a="fristErledigt" data-id="' + f.id + '">Erledigt melden</button>';
+    var mehr = [];
+    if (f.status !== "beauftragt") mehr.push('<button class="btn btn-outline klein" data-a="fristBeauftragt" data-id="' + f.id + '">Beauftragt</button>');
+    if (f.status !== "erledigt") mehr.push('<button class="btn btn-outline klein" data-a="fristErledigt" data-id="' + f.id + '">Erledigt</button>');
+    if (f.grundlage === "eigen") mehr.push('<button class="btn btn-outline klein" data-a="fristBearb" data-id="' + f.id + '">Frist bearbeiten</button>');
+    var neben = [o.ort ? h(o.ort) : "", f.fachbetrieb ? "Fachbetrieb: " + h(f.fachbetrieb) : "", "fällig " + U.datum(f.faellig)].filter(Boolean).join(" · ");
+    return '<article class="karte frist-karte' + (l.klasse === "rot" ? " faellig" : "") + '"><div class="frist-kopf"><a href="#/objekte/' + f.objekt_id + '"><b>' + h(o.name || "Objekt") + '</b><span>' + h(f.titel) + '</span></a><span class="pill ' + l.klasse + '">' + h(l.text) + "</span></div>" +
+      '<p class="still">' + neben + "</p>" +
+      '<div class="knoepfe links">' + primaer + (mehr.length ? K.mehrAktionen(mehr.join("")) : "") + "</div></article>";
+  }
   var HINWEIS = '<p class="still klein-text">§ 60b: Heizkessel in Gebäuden ab 6 Wohnungen oder Einheiten. Eingebaut vor dem 01.10.2009: Prüfung bis 30.09.2027; ab dem 01.10.2009: innerhalb eines Jahres, nachdem die Heizung 15 Jahre alt ist. Optimierungen aus der Prüfung sind innerhalb eines Jahres umzusetzen. Stand November 2026, keine Rechtsberatung – im Einzelfall gelten Ausnahmen.</p>';
 
   /* ---------- Übersicht ---------- */
@@ -72,9 +87,9 @@
     var p60 = offen.filter(function (f) { return f.grundlage === "60b"; });
     if (!ob.length) return K.kopf("Willkommen, " + K.ctx.betrieb.name, "Fristen für Ihre Objekte im Blick – angefangen mit der Heizungsprüfung nach § 60b.") +
       '<section class="karte"><h2>So starten Sie</h2><ol><li>Objekt anlegen (Adresse, Anzahl Wohnungen/Einheiten).</li><li>Heizung als Anlage erfassen (Art, Einbaujahr).</li><li>Kundario rechnet die Frist und erinnert Sie rechtzeitig.</li></ol><a class="btn btn-signal" href="#/objekte/neu">Erstes Objekt anlegen</a>' + HINWEIS + "</section>";
-    return K.kopf("Übersicht", "Was bald fällig ist – und was schon überfällig ist.", '<a class="btn btn-signal" href="#/objekte/neu">Neues Objekt</a>') +
+    return K.kopf("Übersicht", "Was bald fällig ist – und was schon überfällig ist.", '<a class="btn btn-outline" href="#/objekte/neu">Neues Objekt</a>') +
       '<div class="kpis"><div class="kpi k-blau"><span>Objekte</span><b data-zaehl>' + ob.length + '</b></div><div class="kpi k-rot"><span>Überfällig</span><b data-zaehl>' + ueber.length + '</b></div><div class="kpi k-orange"><span>In 90 Tagen fällig</span><b data-zaehl>' + bald.length + '</b></div><div class="kpi k-gruen"><span>Heizungsprüfungen offen</span><b data-zaehl>' + p60.length + "</b></div></div>" +
-      (ueber.length || bald.length ? '<section class="karte"><h2>Jetzt kümmern</h2>' + fristTabelle(ueber.concat(bald), om, true) + "</section>" : '<section class="karte"><h2>Alles im grünen Bereich</h2><p>In den nächsten 90 Tagen ist nichts fällig.</p></section>') +
+      (ueber.length || bald.length ? '<h2 class="ueb-zwischen">Jetzt kümmern</h2><div class="karten">' + ueber.concat(bald).map(function (f) { return fristKarte(f, om); }).join("") + "</div>" : '<section class="karte"><h2>Alles im grünen Bereich</h2><p>In den nächsten 90 Tagen ist nichts fällig.</p></section>') +
       '<section class="karte"><h2>Heizungsprüfung § 60b</h2>' + (p60.length ? "<p>" + p60.length + " Prüfung" + (p60.length === 1 ? "" : "en") + " offen, die nächste bis " + U.datum(p60[0].faellig) + '.</p><a class="btn btn-outline klein" href="#/fristen">Alle Fristen</a>' : "<p>Keine offene Heizungsprüfung.</p>") + HINWEIS + "</section>";
   };
 
