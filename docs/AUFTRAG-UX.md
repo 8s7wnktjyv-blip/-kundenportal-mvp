@@ -1,6 +1,6 @@
 # Kundario – UX-Auftrag 1–9
 
-Stand: 6. Dezember 2026. Dieses Dokument beschreibt die vereinbarten Änderungen für Website, App und Beispieldaten. Es ist die fachliche Abnahmeliste; ein Eintrag gilt erst nach Umsetzung und erfolgreicher Prüfung als fertig.
+Stand: 1. Dezember 2026. Dieses Dokument beschreibt die vereinbarten Änderungen für Website, App und Beispieldaten. Es ist die fachliche Abnahmeliste; ein Eintrag gilt erst nach Umsetzung und erfolgreicher Prüfung als fertig.
 
 ## Auftrag und Abnahmekriterien
 
