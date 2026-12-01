@@ -482,3 +482,9 @@ tr.nk-drueber td:nth-child(4) { color: var(--rot); font-weight: 700; }
 .vorgang-haupt { font-size: 15px; }
 .vorgang-titel { color: var(--muted); font-size: 13px; font-weight: 500; }
 .vorgang-nr { color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 2px; }
+
+
+
+.anbindung { padding-top: 14px; }
+.anbindung + .anbindung { margin-top: 16px; border-top: 1px solid var(--line); }
+.anbindung h3 { margin-top: 0; }

@@ -208,7 +208,8 @@
       var html = await K.views[view](id, extra);
       if (nr !== laeuft) return;
       if (typeof html === "string") m.innerHTML = html;
-      if (K.views[view].danach) K.views[view].danach(id, extra);
+      if (K.views[view].danach) await K.views[view].danach(id, extra);
+      if (nr !== laeuft) return;
       K.zaehlen(m); K.handyTabellen(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
       document.querySelectorAll(".unten a").forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("data-v") === view); });
       m.focus({ preventScroll: true }); window.scrollTo(0, 0);

@@ -46,11 +46,12 @@
   var altEinstDanach = V.einstellungen.danach;
   V.einstellungen.danach = async function (id, extra) {
     if (altEinstDanach) await altEinstDanach(id, extra);
-    if (K.istVerwaltung() || K.ctx.ich.rolle !== "gf" || document.getElementById("re-programm")) return;
-    var ziel = document.querySelector("#inhalt .seite-kopf"); if (!ziel) return;
+    if (id !== "anbindungen" || K.istVerwaltung() || K.ctx.ich.rolle !== "gf" || !location.hash.startsWith("#/einstellungen/anbindungen")) return;
+    var ziel = document.getElementById("anbindungen-liste"); if (!ziel || document.getElementById("re-programm")) return;
     var status = testmodus() ? [] : await DB.rpc("schnittstellen_status", { p_betrieb: K.bid() }).catch(function () { return []; });
+    if (K.aktView !== "einstellungen" || !location.hash.startsWith("#/einstellungen/anbindungen")) return;
     var zeile = function (an) { var s = (status || []).filter(function (x) { return x.anbieter === an; })[0]; return "<li><b>" + NAME[an] + "</b> · " + (s ? '<span class="pill ok">verbunden</span> Schlüssel …' + h(s.ende) : '<span class="pill aus">nicht verbunden</span>') + ' <button type="button" class="btn btn-outline klein" data-a="reProgramm" data-an="' + an + '">' + (s ? "Ändern" : "Verbinden") + "</button></li>"; };
-    ziel.insertAdjacentHTML("afterend", '<section class="karte" id="re-programm"><h2>Rechnungsprogramm</h2><p>Gestellte Rechnungen als Entwurf an Lexware Office oder sevDesk übergeben – dort abschließen, buchen, an den Steuerberater.</p>' +
+    ziel.insertAdjacentHTML("beforeend", '<section class="anbindung" id="re-programm"><h3>Rechnungsprogramm</h3><p>Gestellte Rechnungen als Entwurf an Lexware Office oder sevDesk übergeben – dort abschließen, buchen, an den Steuerberater.</p>' +
       (testmodus() ? '<p class="still">Im Testmodus wird nichts verbunden; „An Lexware/sevDesk“ zeigt eine Vorschau.</p>' : '<ul class="liste">' + zeile("lexware") + zeile("sevdesk") + "</ul>") + "</section>");
   };
   K.aktion.reProgramm = async function (el) {

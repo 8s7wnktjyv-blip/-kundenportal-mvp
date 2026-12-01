@@ -16,11 +16,11 @@
   /* ---------- Einstellungen: Link anzeigen ---------- */
   var altEinst = V.einstellungen, altEinstDanach = altEinst.danach;
   V.einstellungen.danach = async function (id, extra) {
-    if (altEinstDanach) altEinstDanach(id, extra);
-    if (K.istVerwaltung() || K.ctx.ich.rolle !== "gf") return;
-    var link = await K.anfrageLink(); if (!link || document.getElementById("anfrage-link")) return;
-    var ziel = document.querySelector("#inhalt .seite-kopf"); if (!ziel) return;
-    ziel.insertAdjacentHTML("afterend", '<section class="karte" id="anfrage-link"><h2>Ihr Anfrage-Link</h2><p>Für Ihre Website, die E-Mail-Signatur oder einen QR-Code auf der Visitenkarte. Wer ihn öffnet, schickt Ihnen eine Anfrage; sie landet unter <a href="#/anfragen">Anfragen</a>. Hausverwaltungen mit Kundario beauftragen Sie darüber mit allen Objektdaten.</p>' +
+    if (altEinstDanach) await altEinstDanach(id, extra);
+    if (id !== "anbindungen" || K.istVerwaltung() || K.ctx.ich.rolle !== "gf" || !location.hash.startsWith("#/einstellungen/anbindungen")) return;
+    var link = await K.anfrageLink(); if (!link || K.aktView !== "einstellungen" || !location.hash.startsWith("#/einstellungen/anbindungen") || document.getElementById("anfrage-link")) return;
+    var ziel = document.getElementById("anbindungen-liste"); if (!ziel) return;
+    ziel.insertAdjacentHTML("beforeend", '<section class="anbindung" id="anfrage-link"><h3>Ihr Anfrage-Link</h3><p>Für Website, E-Mail-Signatur oder QR-Code. Eingehende Nachrichten landen unter <a href="#/anfragen">Anfragen</a>. Hausverwaltungen können Kundario-Betriebe damit samt Objektdaten beauftragen.</p>' +
       '<p class="link-zeile"><input readonly value="' + h(link) + '" aria-label="Anfrage-Link"><button type="button" class="btn btn-outline klein" data-a="anfrageLinkKopieren">Kopieren</button></p>' +
       '<details><summary>Knopf für Ihre Website</summary><p class="still">Diesen Code in Ihre Website einfügen (z. B. bei WordPress als „HTML“-Block):</p><pre class="btp-bsp">' + h('<a href="' + link + '" target="_blank" rel="noopener">Jetzt Anfrage senden</a>') + "</pre></details></section>");
   };
