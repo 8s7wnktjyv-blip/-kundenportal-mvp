@@ -51,7 +51,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 - [x] C3. Angebotsvorlagen je Gewerk (3 pro Startpaket), mit einem Tipp übernehmen.
 - [x] C4. Abschlags- und Schlussrechnung aus dem Auftrag mit einem Tipp, bereits
   gestellte Abschläge automatisch abgezogen.
-- [ ] C5. Zahlungserinnerung: Vorschlag in „Heute entscheiden“, wenn Rechnung 7 Tage
+- [x] C5. Zahlungserinnerung: Vorschlag in „Heute entscheiden“, wenn Rechnung 7 Tage
   überfällig; Text fertig, ein Tipp zum Senden per Link/E-Mail-Programm.
 - [ ] C6. Belegerfassung per Foto mit Texterkennung im Browser (kostenlose Bibliothek,
   z. B. tesseract.js, läuft lokal): Betrag, Datum, Lieferant vorschlagen, Nutzer bestätigt.

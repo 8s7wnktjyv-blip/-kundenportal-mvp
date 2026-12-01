@@ -79,6 +79,16 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   const schluss = await p.evaluate(async (aid) => (await K.liste('rechnungen', { wo: { auftrag_id: aid } })).filter(x => x.art === 'schluss')[0], auftrag.id);
   ok(!!schluss && schluss.netto === 700 && schluss.positionen.some(p => /Abzüglich geleisteter Abschläge/.test(p.text)) && schluss.positionen.some(p => /Abschlagsrechnung/.test(p.text)), 'C4: Schlussrechnung zieht den Abschlag automatisch ab (' + (schluss && schluss.netto) + ' €)');
 
+  // C5: Zahlungserinnerung als Vorschlag in „Heute entscheiden“
+  await p.evaluate(async (kid) => K.neu('rechnungen', Object.assign(K.reStandard(), { nr: 'RE-MAHN-1', kunde_id: kid, status: 'gestellt', datum: U.plusTage(null, -30), faellig: U.plusTage(null, -8), positionen: [{ id: U.uuid(), typ: 'pos', text: 'Steckdose tauschen', menge: 1, einheit: 'Stk.', preis: 100 }], netto: 100, brutto: 119 })), ids.kunde);
+  await geh('uebersicht');
+  const heuteText = await p.evaluate(() => ((document.getElementById('heute') || {}).innerText || '').replace(/\s+/g, ' '));
+  ok(/Zahlungserinnerung senden/.test(heuteText) && /RE-MAHN-1/.test(heuteText) && /8 Tage überfällig/.test(heuteText), 'C5: Zahlungserinnerung steht als Vorschlag in „Heute entscheiden“');
+  await p.locator('#heute [data-a=mahnen]').first().click(); await warte(800);
+  const erinnerung = await p.evaluate(() => (document.querySelector('dialog[open]') || {}).innerText || '');
+  ok(/1\. Zahlungserinnerung/.test(erinnerung) && /RE-MAHN-1/.test(erinnerung), 'C5: Text ist fertig vorbereitet, ein Tipp sendet');
+  await p.click('dialog[open] footer button[value=""]'); await warte(300);
+
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close(); console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN'); process.exit(fehler.length ? 1 : 0);
 })();

@@ -19,10 +19,10 @@
       K.kundenMap()
     ]);
     var km = r[8], kn = function (id) { return km[id] ? km[id].name : ""; }, p = [];
-    // 1) Geld: überfällige Rechnungen
-    r[0].filter(function (x) { return x.faellig && x.faellig < heute; }).forEach(function (x) {
+    // 1) Geld: überfällige Rechnungen – Vorschlag ab 7 Tagen, Text ist fertig vorbereitet
+    r[0].filter(function (x) { return x.faellig && x.faellig < heute && tageZwischen(x.faellig, heute) >= 7; }).forEach(function (x) {
       var t = tageZwischen(x.faellig, heute);
-      p.push({ stufe: "kritisch", punkte: 900 + Math.min(t, 60) + (+x.brutto || 0) / 1000, verb: "Zahlung anmahnen", was: x.nr + " · " + kn(x.kunde_id), grund: t + (t === 1 ? " Tag" : " Tage") + " überfällig", betrag: +x.brutto, knopf: "Mahnen", aktion: "mahnen", id: x.id, link: "#/rechnungen/" + x.id });
+      p.push({ stufe: "kritisch", punkte: 900 + Math.min(t, 60) + (+x.brutto || 0) / 1000, verb: "Zahlungserinnerung senden", was: x.nr + " · " + kn(x.kunde_id), grund: t + (t === 1 ? " Tag" : " Tage") + " überfällig", betrag: +x.brutto, knopf: "Erinnerung", aktion: "mahnen", id: x.id, link: "#/rechnungen/" + x.id });
     });
     // 2) Neue Anfragen, die zu lange warten (Antwort binnen 24 Std. entscheidet über den Auftrag)
     r[1].forEach(function (a) {

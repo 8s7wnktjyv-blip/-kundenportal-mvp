@@ -36,7 +36,7 @@ const BASIS = (process.env.BASE || 'http://localhost:8765/') + 'app/';
   await geh('uebersicht');
   const heute = await ev(() => { const x = document.getElementById('heute'); return x ? [...x.querySelectorAll('.hz')].map(z => z.innerText.replace(/\s+/g, ' ')) : []; });
   ok(heute.length >= 3 && heute.length <= 7, '1a. Morgenbericht zeigt ' + heute.length + ' Punkte (höchstens 7)');
-  ok(/Zahlung anmahnen.*RE-41/.test(heute[0] || ''), '1b. Überfällige Rechnung steht an erster Stelle');
+  ok(/Zahlungserinnerung senden.*RE-41/.test(heute[0] || ''), '1b. Überfällige Rechnung steht an erster Stelle');
   ok(heute.some(x => /Anfrage beantworten.*Haustür/.test(x)) && heute.some(x => /Erledigen.*Glas reklamieren/.test(x)), '1c. Alte Anfrage und überfällige Aufgabe im Bericht');
   ok(await ev(() => document.querySelector('.heute-geld b').innerText.includes('4.284,00')), '1d. „Geld, das auf Sie wartet“ ohne geschätzte Anfragewerte');
   ok(await ev(() => document.querySelector('#heute').compareDocumentPosition(document.querySelector('.kpis')) & Node.DOCUMENT_POSITION_FOLLOWING), '1e. Bericht steht über den Kennzahlen');
