@@ -77,6 +77,13 @@
       d.innerHTML = '<form method="dialog" class="dlg-form"><header><h2>' + U.h(titel) + '</h2><button class="x" value="" aria-label="Schließen">×</button></header><div class="dlg-inhalt">' + inhalt + '</div><footer>' +
         (knoepfe || [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "OK", primaer: true }]).map(function (k) { return '<button class="btn ' + (k.primaer ? "btn-signal" : k.gefahr ? "btn-gefahr" : "btn-outline") + '" value="' + k.wert + '">' + U.h(k.text) + "</button>"; }).join("") + "</footer></form>";
       document.body.appendChild(d);
+      // Tipp außerhalb des Dialogs schließt ihn – wie jeder andere Schließweg
+      d.addEventListener("click", function (e) {
+        if (e.target !== d) return;
+        var f = d.querySelector("form"), r = f && f.getBoundingClientRect();
+        if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+        d.close("");
+      });
       var form = d.querySelector("form");
       form.addEventListener("submit", function (e) {
         var btn = e.submitter, wert = btn ? btn.value : "";

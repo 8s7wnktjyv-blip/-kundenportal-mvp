@@ -78,6 +78,32 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(!(await p.evaluate(() => (document.getElementById('toasts') || {}).innerText || '')).includes('ließ sich nicht laden'), 'C2c: Kein Ladefehler nach dem frühen Schließen');
   await p.evaluate(() => { if (window.__listeAlt) K.liste = window.__listeAlt; });
 
+  // C2d: Ladefehler – verständlicher Hinweis im Dialog, danach ist der Knopf wieder frei
+  await p.evaluate(() => {
+    const alt = K.liste; window.__listeAlt = alt;
+    K.liste = function (t, o) { return t === 'artikel' ? Promise.reject(new Error('Testfehler')) : alt.call(K, t, o); };
+  });
+  await p.click('[data-pe=katalog]');
+  await p.waitForSelector('dialog[open] .kat-wahl .warn-box', { timeout: 5000 });
+  ok(await p.evaluate(() => (document.querySelector('.kat-wahl .warn-box') || {}).textContent.includes('ließ sich nicht laden')), 'C2d: Ladefehler wird im Dialog verständlich gemeldet');
+  await p.click('dialog[open] footer button[value=""]'); await warte(300);
+  await p.evaluate(() => { if (window.__listeAlt) K.liste = window.__listeAlt; });
+  ok(await p.evaluate(() => document.querySelector('[data-pe=katalog]').disabled === false), 'C2d: Nach dem Ladefehler ist der Knopf wieder frei');
+
+  // C2e: Jeder Schließweg gibt „Aus Katalog“ wieder frei – Abbrechen, X, Escape, Tipp außerhalb
+  const schliesswege = async (schliessen) => {
+    await p.click('[data-pe=katalog]');
+    await p.waitForSelector('dialog[open] [data-kat-filter]', { timeout: 5000 });
+    ok(await p.evaluate(() => document.querySelector('[data-pe=katalog]').disabled === true), 'C2e: Während des Dialogs ist „Aus Katalog“ gesperrt');
+    await schliessen();
+    await p.waitForSelector('dialog[open]', { timeout: 3000, state: 'detached' }).catch(() => {});
+    ok(await p.evaluate(() => document.querySelector('[data-pe=katalog]').disabled === false), 'C2e: Nach dem Schließen ist „Aus Katalog“ wieder frei');
+  };
+  await schliesswege(() => p.click('dialog[open] footer button[value=""]'));
+  await schliesswege(() => p.click('dialog[open] header button.x'));
+  await schliesswege(() => p.keyboard.press('Escape'));
+  await schliesswege(() => p.mouse.click(5, 5));
+
   // C3: Drei Angebotsvorlagen je Gewerk, mit einem Tipp übernehmen
   await geh('katalog');
   await p.click('[data-a=startpaket]'); await warte(600);
@@ -90,6 +116,13 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await p.click('[data-a=vorlageSchnell]'); await warte(900);
   const nachher = await p.evaluate(async (id) => (await KDB.eins('angebote', id)).positionen.filter(x => x.typ === 'pos' && String(x.text).trim()).length, entwurf.id);
   ok(nachher > vorher, 'C3: Ein Tipp übernimmt die Vorlage (' + vorher + ' → ' + nachher + ' Positionen)');
+
+  // C3b: Auch „Aus Vorlage“ wird nach dem Schließen wieder frei
+  await p.click('[data-pe=vorlage]');
+  await p.waitForSelector('dialog[open] [name=v]', { timeout: 5000 });
+  ok(await p.evaluate(() => document.querySelector('[data-pe=vorlage]').disabled === true), 'C3b: „Aus Vorlage“ ist während des Dialogs gesperrt');
+  await p.click('dialog[open] footer button[value=""]'); await warte(300);
+  ok(await p.evaluate(() => document.querySelector('[data-pe=vorlage]').disabled === false), 'C3b: „Aus Vorlage“ ist nach dem Schließen wieder frei');
 
   // C4: Abschlag und Schlussrechnung aus dem Auftrag mit einem Tipp
   await p.evaluate(async (kid) => {
