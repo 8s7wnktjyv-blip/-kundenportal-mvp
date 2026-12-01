@@ -47,6 +47,26 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   const zuletzt = await p.evaluate(async () => { const ids = await K.zuletztArtikel(); const alle = await K.liste('artikel', { wo: { aktiv: true } }); const erstes = alle.filter(a => a.id === ids[0])[0] || {}; return { anz: ids.length, text: erstes.text || '' }; });
   ok(zuletzt.anz > 0 && /Steckdose/.test(zuletzt.text), 'C2: Zuletzt genutzte Position steht oben (' + JSON.stringify(zuletzt) + ')');
 
+  // C2b: Klick auf „Aus Katalog“ öffnet den Dialog sofort – auch wenn die Daten langsam kommen
+  await p.evaluate(() => {
+    const alt = K.liste; window.__listeAlt = alt;
+    K.liste = function (t, o) { const r = alt.call(K, t, o); return t === 'artikel' ? new Promise(res => setTimeout(() => res(r), 1500)) : r; };
+  });
+  const vorherZeilen = await p.locator('#ang-form tbody tr[data-i]').count();
+  const t0 = Date.now();
+  await p.click('[data-pe=katalog]');
+  await p.waitForSelector('dialog[open] [data-kat-filter]', { timeout: 5000 });
+  const offenNach = Date.now() - t0;
+  ok(offenNach < 1200, 'C2b: Dialog öffnet sofort (' + offenNach + ' ms), obwohl der Katalog 1500 ms braucht');
+  ok(await p.locator('[data-kat-laden], .kat-wahl label').count() > 0, 'C2b: Ladehinweis oder Positionen sind sichtbar');
+  await p.waitForSelector('.kat-wahl label', { timeout: 8000 });
+  await p.evaluate(() => { if (window.__listeAlt) K.liste = window.__listeAlt; });
+  ok(await p.locator('.kat-wahl label').count() > 0, 'C2b: Positionen erscheinen nach dem Laden');
+  await p.locator('.kat-wahl label').first().click();
+  await p.click('dialog[open] footer button[value=ok]'); await warte(700);
+  const nachherZeilen = await p.locator('#ang-form tbody tr[data-i]').count();
+  ok(nachherZeilen > vorherZeilen, 'C2b: Gewählte Position landet im Angebot (' + vorherZeilen + ' → ' + nachherZeilen + ' Zeilen)');
+
   // C3: Drei Angebotsvorlagen je Gewerk, mit einem Tipp übernehmen
   await geh('katalog');
   await p.click('[data-a=startpaket]'); await warte(600);

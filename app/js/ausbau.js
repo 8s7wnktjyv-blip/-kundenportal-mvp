@@ -89,20 +89,35 @@
     return ids;
   };
   // Positionseditor: Auswahl aus Katalog und Vorlagen (eingebunden in K.posBinden)
-  K.katalogWahl = async function () {
-    var zuletzt = await K.zuletztArtikel();
-    var alle = await K.liste("artikel", { wo: { aktiv: true }, sortiere: "text.asc" });
-    if (!alle.length) { if (await U.bestaetigen("Ihr Katalog ist noch leer. Jetzt Einträge anlegen? Nicht gespeicherte Änderungen gehen dabei verloren.", "Zum Katalog")) K.go("katalog"); return []; }
-    var rang = function (a) { var i = zuletzt.indexOf(a.id); return i < 0 ? 999 : i; };
-    alle = alle.slice().sort(function (x, y) { return rang(x) - rang(y) || String(x.text).localeCompare(String(y.text)); });
-    var r = await U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Suchen … (ein Tippfehler ist erlaubt)" data-kat-filter><p class="still">Zuletzt genutzte Positionen stehen oben.</p>' +
-      '<div class="kat-wahl">' + alle.map(function (a) { return '<label class="chk"><input type="checkbox" name="a_' + a.id + '"> <span><b>' + h(a.text) + "</b>" + (rang(a) < 999 ? ' <span class="pill ok">zuletzt</span>' : "") + " <small>" + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; }).join("") + "</div>",
+  // Der Dialog öffnet sofort; der Katalog wird dahinter geladen. So passiert auch auf
+  // langsamen Geräten sichtbar etwas, und ein zweiter Tipp öffnet nichts doppelt.
+  K.katalogWahl = function () {
+    var alle = [], rang = function () { return 999; };
+    var dlgP = U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Suchen … (ein Tippfehler ist erlaubt)" data-kat-filter><p class="still">Zuletzt genutzte Positionen stehen oben.</p>' +
+      '<div class="kat-wahl"><p class="still" data-kat-laden>Katalog wird geladen …</p></div>',
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einfügen", primaer: true }]);
-    if (!r) return [];
-    return alle.filter(function (a) { return r.daten["a_" + a.id]; }).map(function (a) {
-      if (a.typ === "text") return { id: U.uuid(), typ: "text", text: a.langtext || a.text };
-      var p = { id: U.uuid(), typ: "pos", text: a.text, langtext: a.langtext || "", menge: 1, einheit: a.einheit, preis: +a.preis, artikel_id: a.id };
-      if (a.typ === "lohn") p.lohn = true; if (a.typ === "material") p.lohn = false; return p;
+    var dlgAlle = document.querySelectorAll("dialog.dlg"), dlg = dlgAlle[dlgAlle.length - 1];
+    var ziel = dlg ? dlg.querySelector(".kat-wahl") : null;
+    K.zuletztArtikel().then(function (zuletzt) {
+      return K.liste("artikel", { wo: { aktiv: true }, sortiere: "text.asc" }).then(function (l) { return { zuletzt: zuletzt, liste: l }; });
+    }).then(function (d) {
+      var zuletzt = d.zuletzt;
+      rang = function (a) { var i = zuletzt.indexOf(a.id); return i < 0 ? 999 : i; };
+      alle = (d.liste || []).slice().sort(function (x, y) { return rang(x) - rang(y) || String(x.text).localeCompare(String(y.text)); });
+      if (!ziel) return;
+      ziel.innerHTML = alle.length
+        ? alle.map(function (a) { return '<label class="chk"><input type="checkbox" name="a_' + a.id + '"> <span><b>' + h(a.text) + "</b>" + (rang(a) < 999 ? ' <span class="pill ok">zuletzt</span>' : "") + " <small>" + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; }).join("")
+        : '<p class="still">Ihr Katalog ist noch leer. Legen Sie im Katalog Ihre Leistungen an.</p><p><a class="btn btn-outline klein" href="#/katalog">Zum Katalog</a></p>';
+    }).catch(function (x) {
+      if (ziel) ziel.innerHTML = '<p class="warn-box">Der Katalog ließ sich nicht laden: ' + h((x && x.message) || x) + "</p>";
+    });
+    return dlgP.then(function (r) {
+      if (!r) return [];
+      return alle.filter(function (a) { return r.daten["a_" + a.id]; }).map(function (a) {
+        if (a.typ === "text") return { id: U.uuid(), typ: "text", text: a.langtext || a.text };
+        var p = { id: U.uuid(), typ: "pos", text: a.text, langtext: a.langtext || "", menge: 1, einheit: a.einheit, preis: +a.preis, artikel_id: a.id };
+        if (a.typ === "lohn") p.lohn = true; if (a.typ === "material") p.lohn = false; return p;
+      });
     });
   };
   document.addEventListener("input", function (e) { var f = e.target.closest("[data-kat-filter]"); if (!f) return; var q = f.value; f.parentNode.querySelectorAll(".kat-wahl label").forEach(function (l) { l.hidden = !K.sucheTrifft(l.textContent, q); }); });
