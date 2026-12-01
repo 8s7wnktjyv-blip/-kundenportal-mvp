@@ -26,10 +26,13 @@
       (p.strasse ? '<ram:LineOne>' + esc(p.strasse) + '</ram:LineOne>' : '') + (p.ort ? '<ram:CityName>' + esc(p.ort) + '</ram:CityName>' : '') +
       '<ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>';
     var email = p.email ? '<ram:URIUniversalCommunication><ram:URIID schemeID="EM">' + esc(p.email) + '</ram:URIID></ram:URIUniversalCommunication>' : '';
+    // BR-CO-26: Der Verkäufer braucht eine Kennung. Ohne USt-IdNr. (BT-31) dient
+    // die Steuernummer als gesetzliche Registrierung (BT-30), wie in der XRechnung.
+    var legal = seller && !p.ust_id && p.steuernummer ? '<ram:SpecifiedLegalOrganization><ram:ID>' + esc(p.steuernummer) + '</ram:ID></ram:SpecifiedLegalOrganization>' : '';
     var tax = (p.ust_id ? '<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">' + esc(p.ust_id) + '</ram:ID></ram:SpecifiedTaxRegistration>' : '') +
       (seller && p.steuernummer ? '<ram:SpecifiedTaxRegistration><ram:ID schemeID="FC">' + esc(p.steuernummer) + '</ram:ID></ram:SpecifiedTaxRegistration>' : '');
     var tag = seller ? "SellerTradeParty" : "BuyerTradeParty";
-    return '<ram:' + tag + '><ram:Name>' + esc(p.name) + '</ram:Name>' + contact + address + email + tax + '</ram:' + tag + '>';
+    return '<ram:' + tag + '><ram:Name>' + esc(p.name) + '</ram:Name>' + contact + legal + address + email + tax + '</ram:' + tag + '>';
   };
   K.zugferdXml = function (r, kundeAktuell) {
     var d = r.dokument || {}, b = d.absender || K.ctx.betrieb, k = d.empfaenger || kundeAktuell || {};
