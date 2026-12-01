@@ -46,7 +46,7 @@ Punkt: Test, Commit, Push. Rote CI hat Vorrang; ist die CI grün, wird auf Live
 
 - [x] C1. Anfrage → Angebot senden in höchstens 6 Taps nachweisen (Test zählt Taps).
   Wenn mehr: Schritte zusammenlegen.
-- [ ] C2. Angebot aus Katalog: Suche mit Tippfehler-Toleranz, zuletzt genutzte
+- [x] C2. Angebot aus Katalog: Suche mit Tippfehler-Toleranz, zuletzt genutzte
   Positionen oben.
 - [ ] C3. Angebotsvorlagen je Gewerk (3 pro Startpaket), mit einem Tipp übernehmen.
 - [ ] C4. Abschlags- und Schlussrechnung aus dem Auftrag mit einem Tipp, bereits

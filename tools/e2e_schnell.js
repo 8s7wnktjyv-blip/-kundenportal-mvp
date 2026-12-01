@@ -39,6 +39,16 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(!!angebot && angebot.status === 'gesendet', 'C1: Angebot ist nach ' + tipps + ' Taps gesendet');
   ok(tipps <= 6, 'C1: Höchstens 6 Taps von der Anfrage bis zum gesendeten Angebot (' + tipps + ')');
 
+  // C2: Katalogsuche mit Tippfehler, zuletzt genutzte Position oben
+  const entwurf = await p.evaluate(async (kid) => K.neu('angebote', { nr: await K.nr('AN'), kunde_id: kid, titel: 'Katalogtest', mwst: K.mwst(), positionen: [{ id: U.uuid(), typ: 'pos', text: '', menge: 1, einheit: 'Stk.', preis: 0 }] }), ids.kunde);
+  await geh('angebote/' + entwurf.id);
+  await p.click('[data-pe=katalog]'); await warte(700);
+  const ersteZeile = await p.evaluate(() => (document.querySelector('.kat-wahl label') || {}).innerText || '');
+  ok(/Steckdose tauschen/.test(ersteZeile) && /zuletzt/.test(ersteZeile), 'C2: Zuletzt genutzte Position steht oben');
+  await p.fill('[data-kat-filter]', 'Steckdsoe'); await warte(400);
+  ok(await p.evaluate(() => [...document.querySelectorAll('.kat-wahl label')].filter(x => !x.hidden).some(x => /Steckdose tauschen/.test(x.innerText))), 'C2: Suche toleriert einen Tippfehler');
+  await p.click('dialog[open] footer button[value=""]'); await warte(300);
+
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close(); console.log(fehler.length ? `\n${fehler.length} FEHLER` : '\nALLE PRÜFUNGEN BESTANDEN'); process.exit(fehler.length ? 1 : 0);
 })();

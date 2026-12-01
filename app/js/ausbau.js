@@ -23,7 +23,7 @@
   var TYP = { leistung: "Leistung", material: "Material", lohn: "Lohn", text: "Textbaustein" };
   V.katalog = async function () {
     var q = (sessionStorage.getItem("kat-suche") || "").toLowerCase(), alle = await K.liste("artikel", { wo: { aktiv: true }, sortiere: "text.asc" });
-    var l = alle.filter(function (a) { return !q || [a.nr, a.text, a.kategorie].join(" ").toLowerCase().indexOf(q) > -1; });
+    var l = alle.filter(function (a) { return !q || K.sucheTrifft([a.nr, a.text, a.kategorie].join(" "), q); });
     return K.kopf("Katalog", "Ihre Leistungen, Materialien und Textbausteine – mit einem Tipp im Angebot.", '<button class="btn btn-outline" data-a="katImport">CSV importieren</button><button class="btn btn-signal" data-a="katNeu">Neuer Eintrag</button>') +
       '<input class="suche" type="search" placeholder="Suchen …" value="' + h(q) + '" data-suche="kat-suche">' +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Bezeichnung</th><th>Art</th><th>Einheit</th><th class="r">EK</th><th class="r">Zuschlag</th><th class="r">Preis</th><th></th></tr></thead><tbody>' + l.map(function (a) {
@@ -62,12 +62,41 @@
     }
     U.toast(n + " Einträge importiert."); K.neuLaden();
   };
+  /* ---------------- Suche im Katalog: ein Tippfehler ist erlaubt ---------------- */
+  K.sucheNah = function (a, b) {   // true, wenn sich a und b höchstens um ein Zeichen unterscheiden
+    a = String(a || "").toLowerCase(); b = String(b || "").toLowerCase();
+    if (!a || !b) return false;
+    if (a.indexOf(b) > -1 || b.indexOf(a) > -1) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, abweichung = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++abweichung > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return true;
+  };
+  K.sucheTrifft = function (text, q) {
+    var woerter = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!woerter.length) return true;
+    var ganz = String(text || "").toLowerCase(), teile = ganz.split(/[^a-zäöüß0-9]+/).filter(function (t) { return t.length >= 3; });
+    return woerter.every(function (w) { return ganz.indexOf(w) > -1 || teile.some(function (t) { return K.sucheNah(t, w); }); });
+  };
+  // Zuletzt genutzte Katalogpositionen: aus den jüngsten Angeboten, ohne eigene Tabelle
+  K.zuletztArtikel = async function () {
+    var an = await K.liste("angebote", { sortiere: "created_at.desc", limit: 40 }).catch(function () { return []; });
+    var ids = [];
+    an.forEach(function (x) { (x.positionen || []).forEach(function (p) { if (p.artikel_id && ids.indexOf(p.artikel_id) < 0) ids.push(p.artikel_id); }); });
+    return ids;
+  };
   // Positionseditor: Auswahl aus Katalog und Vorlagen (eingebunden in K.posBinden)
   K.katalogWahl = async function () {
+    var zuletzt = await K.zuletztArtikel();
     var alle = await K.liste("artikel", { wo: { aktiv: true }, sortiere: "text.asc" });
     if (!alle.length) { if (await U.bestaetigen("Ihr Katalog ist noch leer. Jetzt Einträge anlegen? Nicht gespeicherte Änderungen gehen dabei verloren.", "Zum Katalog")) K.go("katalog"); return []; }
-    var r = await U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Suchen …" data-kat-filter>' +
-      '<div class="kat-wahl">' + alle.map(function (a) { return '<label class="chk"><input type="checkbox" name="a_' + a.id + '"> <span><b>' + h(a.text) + "</b> <small>" + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; }).join("") + "</div>",
+    var rang = function (a) { var i = zuletzt.indexOf(a.id); return i < 0 ? 999 : i; };
+    alle = alle.slice().sort(function (x, y) { return rang(x) - rang(y) || String(x.text).localeCompare(String(y.text)); });
+    var r = await U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Suchen … (ein Tippfehler ist erlaubt)" data-kat-filter><p class="still">Zuletzt genutzte Positionen stehen oben.</p>' +
+      '<div class="kat-wahl">' + alle.map(function (a) { return '<label class="chk"><input type="checkbox" name="a_' + a.id + '"> <span><b>' + h(a.text) + "</b>" + (rang(a) < 999 ? ' <span class="pill ok">zuletzt</span>' : "") + " <small>" + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; }).join("") + "</div>",
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einfügen", primaer: true }]);
     if (!r) return [];
     return alle.filter(function (a) { return r.daten["a_" + a.id]; }).map(function (a) {
@@ -76,7 +105,7 @@
       if (a.typ === "lohn") p.lohn = true; if (a.typ === "material") p.lohn = false; return p;
     });
   };
-  document.addEventListener("input", function (e) { var f = e.target.closest("[data-kat-filter]"); if (!f) return; var q = f.value.toLowerCase(); f.parentNode.querySelectorAll(".kat-wahl label").forEach(function (l) { l.hidden = !!q && l.textContent.toLowerCase().indexOf(q) < 0; }); });
+  document.addEventListener("input", function (e) { var f = e.target.closest("[data-kat-filter]"); if (!f) return; var q = f.value; f.parentNode.querySelectorAll(".kat-wahl label").forEach(function (l) { l.hidden = !K.sucheTrifft(l.textContent, q); }); });
 
 
   /* ======================= Nachträge zum laufenden Auftrag ======================= */
