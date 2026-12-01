@@ -9,7 +9,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 
   await p.goto(BASIS + '?testmodus#registrieren'); await p.evaluate(() => localStorage.clear()); await p.goto(BASIS + '?testmodus#registrieren'); await wait(600);
   await p.fill('input[name=name]', 'Test Team'); await p.fill('input[name=email]', 'chat@test.invalid'); await p.fill('input[name=pw]', 'synthetic-test-123'); await p.check('input[name=agb]'); await p.click('form[data-auth] button[type=submit]'); await wait(500);
-  await p.fill('input[name=name]', 'Synthetischer Testbetrieb'); await p.selectOption('select[name=gewerk]', { index: 1 }); await p.click('form[data-auth] button[type=submit]'); await wait(1200);
+  await p.fill('input[name=name]', 'Synthetischer Testbetrieb'); await p.selectOption('select[name=gewerk]', { index: 1 }); await p.click('form[data-auth] button[type=submit]'); await wait(2000);
 
   const auftragId = await p.evaluate(async () => (await K.neu('auftraege', { nr: 'AU-CHAT-TEST', titel: 'Synthetischer Testauftrag' })).id);
   await go('auftraege/' + auftragId + '/chat');
