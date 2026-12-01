@@ -345,7 +345,7 @@
   K.aktion.meldungWeitergeben = async function (el) {
     var m = await DB.eins("mieter_meldungen", el.dataset.id); if (!m) throw new Error("Meldung nicht gefunden.");
     var o = m.objekt_id ? await DB.eins("objekte", m.objekt_id) : null, b = K.ctx.betrieb;
-    var text = "Objekt: " + ((o && o.name) || "unbekannt") + (o && adresse(o) ? "\nAdresse: " + adresse(o) : "") + "\nMeldung vom " + U.datumZeit(m.created_at) + (m.ort ? "\nOrt / Raum: " + m.ort : "") + "\n\n" + m.beschreibung + "\n\nBitte prüfen und uns kurz zurückmelden.\n" + b.name + (b.telefon ? " · " + b.telefon : "") + (b.email ? " · " + b.email : "");
+    var text = "Objekt: " + ((o && o.name) || "unbekannt") + (o && adresse(o) ? "\nAdresse: " + adresse(o) : "") + "\nMeldung: " + m.titel + "\nEingegangen am " + U.datumZeit(m.created_at) + (m.ort ? "\nOrt / Raum: " + m.ort : "") + "\n\n" + m.beschreibung + "\n\nBitte prüfen und uns kurz zurückmelden.\n" + b.name + (b.telefon ? " · " + b.telefon : "") + (b.email ? " · " + b.email : "");
     var r = await U.dialog("An Fachbetrieb weitergeben", '<p class="still">Die Nachricht öffnet sich in Ihrem E-Mail-Programm. Kundario versendet nichts selbst und berechnet dafür nichts.</p>' +
       U.feld("an", "E-Mail des Fachbetriebs", "", { typ: "email", pflicht: true, ph: "z. B. heizung@fachbetrieb.de" }) +
       U.feld("text", "Nachricht", text, { typ: "textarea", zeilen: 10, breit: true }),

@@ -378,7 +378,7 @@
       primaer = kopie.replace("btn-outline", "btn-signal");
       mehr.push(druck);
     }
-    if (!offen) mehr.push('<button class="btn btn-outline" data-a="alsVorlage" data-id="' + id + '">Als Vorlage speichern</button>');
+    mehr.push('<button class="btn btn-outline" data-a="alsVorlage" data-id="' + id + '">Als Vorlage speichern</button>');
     if (a.positionen.some(function (p) { return p.gaeb; })) mehr.push('<button class="btn btn-outline" data-a="gaebExport" data-id="' + id + '">GAEB-Angebot (.x84)</button>');
     if (a.status !== "entwurf") mehr.push('<button class="btn btn-outline" data-a="portalSperren" data-t="angebote" data-id="' + id + '">' + (a.portal_aktiv === false ? "Kundenlink freigeben" : "Kundenlink sperren") + "</button>");
     if (!offen && a.status !== "angenommen") mehr.push(kopie);

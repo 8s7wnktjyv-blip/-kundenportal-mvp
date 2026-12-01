@@ -79,20 +79,42 @@
     if (a.ek != null || a.material_ek != null) p.ek = a.typ === "leistung" ? rund(+a.material_ek || 0) : +a.ek;
     return p;
   };
+  // Katalogauswahl im Positionseditor. Der Dialog öffnet sofort mit „Katalog wird geladen …“;
+  // Positionen kommen danach. Zuletzt genutzte stehen oben, die Suche fragt die Datenbank
+  // (auch Artikelnummer/EAN) und erlaubt bei keinem Treffer einen Tippfehler.
+  // Wird der Dialog vor dem Laden geschlossen, wird nichts mehr eingetragen.
   K.katalogWahl = async function () {
-    var gewaehlt = {};
-    var suche = async function (q) { return K.liste("artikel", { wo: { aktiv: true }, suche: { q: q, felder: FELDER }, sortiere: "text.asc", limit: 60 }); };
-    var zeile = function (a) { return '<label class="chk"><input type="checkbox" data-kat-id="' + a.id + '"' + (gewaehlt[a.id] ? " checked" : "") + "> <span><b>" + h(a.text) + "</b> <small>" + (a.nr ? h(a.nr) + " · " : "") + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + (a.lieferant ? " · " + h(a.lieferant) : "") + "</small></span></label>"; };
-    var start = await suche("");
-    if (!start.length) { if (await U.bestaetigen("Ihr Katalog ist noch leer. Jetzt Einträge anlegen? Nicht gespeicherte Änderungen gehen dabei verloren.", "Zum Katalog")) K.go("katalog"); return []; }
-    var cache = {}; start.forEach(function (a) { cache[a.id] = a; });
-    var p = U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Bezeichnung, Artikelnummer oder EAN …" data-kat-q><div class="kat-wahl" data-kat-liste>' + start.map(zeile).join("") + "</div><p class=\"still\" data-kat-info></p>", [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einfügen", primaer: true }]);
-    setTimeout(function () {
-      var dlg = document.querySelector("dialog[open]"); if (!dlg) return; var inp = dlg.querySelector("[data-kat-q]"), liste = dlg.querySelector("[data-kat-liste]"), t;
-      liste.addEventListener("change", function (e) { var c = e.target.closest("[data-kat-id]"); if (c) gewaehlt[c.dataset.katId] = c.checked; dlg.querySelector("[data-kat-info]").textContent = Object.keys(gewaehlt).filter(function (k) { return gewaehlt[k]; }).length + " ausgewählt"; });
-      inp.addEventListener("input", function () { clearTimeout(t); t = setTimeout(async function () { var l = await suche(inp.value); l.forEach(function (a) { cache[a.id] = a; }); liste.innerHTML = l.length ? l.map(zeile).join("") : '<p class="still">Nichts gefunden.</p>'; }, 250); });
-      inp.focus();
-    }, 30);
+    var gewaehlt = {}, cache = {}, zuletzt = [];
+    var rang = function (a) { var i = zuletzt.indexOf(a.id); return i < 0 ? 999 : i; };
+    var suche = function (q) { return K.liste("artikel", { wo: { aktiv: true }, suche: { q: q, felder: FELDER }, sortiere: "text.asc", limit: 60 }); };
+    var zeile = function (a) { return '<label class="chk"><input type="checkbox" data-kat-id="' + a.id + '"' + (gewaehlt[a.id] ? " checked" : "") + "> <span><b>" + h(a.text) + "</b>" + (rang(a) < 999 ? ' <span class="pill ok">zuletzt</span>' : "") + " <small>" + (a.nr ? h(a.nr) + " · " : "") + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; };
+    var p = U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Bezeichnung, Artikelnummer oder EAN … (ein Tippfehler ist erlaubt)" data-kat-q data-kat-filter>' +
+      '<div class="kat-wahl" data-kat-liste><p class="still" data-kat-laden>Katalog wird geladen …</p></div><p class="still" data-kat-info>Zuletzt genutzte Positionen stehen oben.</p>',
+      [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einfügen", primaer: true }]);
+    var alleDlg = document.querySelectorAll("dialog.dlg"), dlg = alleDlg[alleDlg.length - 1];
+    var liste = dlg && dlg.querySelector("[data-kat-liste]"), inp = dlg && dlg.querySelector("[data-kat-q]"), info = dlg && dlg.querySelector("[data-kat-info]");
+    var nochOffen = function () { return !!(dlg && dlg.open && liste && document.body.contains(liste)); };
+    var zeige = function (l, q) {
+      if (!nochOffen()) return;
+      l.forEach(function (a) { cache[a.id] = a; });
+      if (!l.length && q) l = Object.keys(cache).map(function (k) { return cache[k]; }).filter(function (a) { return K.sucheTrifft([a.text, a.nr, a.ean].filter(Boolean).join(" "), q); });
+      l = l.slice().sort(function (x, y) { return rang(x) - rang(y) || String(x.text).localeCompare(String(y.text)); });
+      liste.innerHTML = l.length ? l.map(zeile).join("") : '<p class="still">Nichts gefunden.</p>';
+    };
+    var fehler = function (x) { if (nochOffen()) liste.innerHTML = '<p class="warn-box">Der Katalog ließ sich nicht laden: ' + h((x && x.message) || x) + "</p>"; };
+    if (liste) {
+      liste.addEventListener("change", function (e) { var c = e.target.closest("[data-kat-id]"); if (c) gewaehlt[c.dataset.katId] = c.checked; info.textContent = Object.keys(gewaehlt).filter(function (k) { return gewaehlt[k]; }).length + " ausgewählt"; });
+      var t; inp.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { var q = inp.value.trim(); suche(q).then(function (l) { if (inp.value.trim() === q) zeige(l, q); }).catch(fehler); }, 250); });
+      Promise.all([K.zuletztArtikel ? K.zuletztArtikel().catch(function () { return []; }) : [], suche("")]).then(function (r) {
+        zuletzt = r[0] || []; var start = r[1] || [];
+        if (!nochOffen()) return;
+        if (!start.length) { liste.innerHTML = '<p class="still">Ihr Katalog ist noch leer. Legen Sie im Katalog Ihre Leistungen an.</p><p><a class="btn btn-outline klein" href="#/katalog">Zum Katalog</a></p>'; return; }
+        // Zuletzt genutzte, die nicht unter den ersten 60 sind, zusätzlich holen
+        var fehlt = zuletzt.slice(0, 10).filter(function (id) { return !start.some(function (a) { return a.id === id; }); });
+        var mehr = fehlt.length ? Promise.all(fehlt.map(function (id) { return DB.eins("artikel", id).catch(function () { return null; }); })) : Promise.resolve([]);
+        return mehr.then(function (m) { zeige(start.concat(m.filter(function (a) { return a && a.aktiv !== false; })), inp.value.trim()); });
+      }).catch(fehler);
+    }
     var r = await p; if (!r) return [];
     return Object.keys(gewaehlt).filter(function (k) { return gewaehlt[k] && cache[k]; }).map(function (k) { return K.katalogPos(cache[k]); });
   };

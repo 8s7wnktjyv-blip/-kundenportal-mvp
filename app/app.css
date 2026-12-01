@@ -69,6 +69,8 @@ button { font: inherit; }
 .knoepfe { justify-content: flex-end; margin-top: 14px; align-items: center; } .knoepfe.links { justify-content: flex-start; margin-top: 8px; }
 .knoepfe .still { margin-right: auto; font-size: 13px; }
 .mehr-aktionen { position: relative; }
+/* Der Seitenkopf liegt über dem Inhalt darunter, sonst verdecken animierte Karten das geöffnete „Mehr …“-Menü */
+.seite-kopf { position: relative; z-index: 30; }
 .mehr-aktionen > summary { list-style: none; cursor: pointer; }
 .mehr-aktionen > summary::-webkit-details-marker { display: none; }
 .mehr-aktionen-menu { position: absolute; z-index: 25; top: calc(100% + 6px); right: 0; display: grid; gap: 6px; min-width: 220px; max-width: min(320px, calc(100vw - 32px)); padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
