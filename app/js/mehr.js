@@ -235,7 +235,7 @@
   /* ---------- Einstellungen ---------- */
   V.einstellungen = async function (abschnitt) {
     var b = K.ctx.betrieb = await DB.eins("betriebe", K.bid()), sektion = ["betrieb", "rechnung", "team", "anbindungen", "abo", "bereiche"].indexOf(abschnitt) > -1 ? abschnitt : "betrieb";
-    var nav = [["betrieb", "Betrieb"], ["rechnung", "Rechnung & Steuer"], ["team", "Team"], ["anbindungen", "Anbindungen"], ["abo", "Paket"], ["bereiche", "Bereiche"]];
+    var nav = [["betrieb", "Betrieb"], ["rechnung", "Rechnung & Steuer"], ["team", "Team"], ["anbindungen", "Anbindungen"], ["abo", "Abo"], ["bereiche", "Bereiche"]];
     var reiter = '<nav class="tabs einst-reiter" aria-label="Einstellungen">' + nav.map(function (x) { return '<a href="#/einstellungen/' + x[0] + '" aria-pressed="' + (x[0] === sektion) + '">' + x[1] + '</a>'; }).join("") + "</nav>";
     var inhalt = "";
     var ds = Object.assign({ aufbewahrung_monate: 24, benachrichtigung: "app" }, (b.kalkulation || {}).datenschutz || {});

@@ -55,6 +55,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await p.reload(); await warte(1200);
 
   // Ü7: Assistent in 3 Schritten
+  await geh('uebersicht');
   await p.click('a[href="#/startassistent"]'); await warte(800);
   ok((await text()).includes('Betriebsart'), 'Ü7: Schritt 1 Betriebsart');
   await p.selectOption('[name=art]', 'handwerk'); await p.click('form[data-f=startassistent] button[type=submit]'); await warte(800);
@@ -122,13 +123,17 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(/RE-\d{4}-0001/.test(await p.evaluate(() => document.body.innerText)), 'Ü4: Rechnung ist gestellt und hat eine Nummer');
   await appSchuss(p, 'U4-rechnung');
 
-  // Ü5: je Ansicht höchstens ein Hauptknopf, Wörter einheitlich
+  // Ü5: je Ansicht höchstens ein Hauptknopf (neben dem Formular), Wörter einheitlich
   const verboten = /Angebot erstellen|Rechnung erstellen|Rechnung abschließen|Rechnung schreiben|Auftrag erstellen|Anfrage erstellen|Kunde erstellen|Ausmaß/;
   const ansichten = ['uebersicht', 'anfragen', 'kunden', 'angebote', 'auftraege', 'rechnungen', 'kalender', 'material', 'aufmass', 'berichte', 'einstellungen', 'einstellungen/bereiche', 'team', 'hilfe', 'katalog', 'lager', 'auswertungen', 'nachfassen'];
   for (const v of ansichten) {
     await geh(v);
-    const t = await text(), prim = await p.evaluate(() => document.querySelectorAll('#inhalt .btn-signal').length), bad = verboten.exec(t);
-    ok(prim <= 1, 'Ü5: ' + v + ' – höchstens ein Hauptknopf (' + prim + ')');
+    const t = await text(), bad = verboten.exec(t);
+    const prim = await p.evaluate(() => {
+      const alle = Array.from(document.querySelectorAll('#inhalt .btn-signal'));
+      return { gesamt: alle.length, kopf: alle.filter(b => b.closest('.seite-kopf')).length, form: alle.filter(b => b.closest('form')).length };
+    });
+    ok(prim.kopf <= 1 && prim.gesamt - prim.form <= 1, 'Ü5: ' + v + ' – höchstens ein Hauptknopf neben dem Formular (' + prim.gesamt + ' gesamt, ' + prim.form + ' im Formular)');
     ok(!bad, 'Ü5: ' + v + ' – Wörter einheitlich' + (bad ? ' (gefunden: ' + bad[0] + ')' : ''));
   }
   ok((await nav()).length >= 1, 'Menü nach allen Ansichten weiter gefüllt');

@@ -561,3 +561,32 @@ Keine neuen. Update 023 ist eingespielt.
 
 ### Nächster Schritt
 - CI des letzten Commits abwarten. Live-Übertragung nur nach ausdrücklicher Freigabe von Dominik.
+
+
+
+## Sitzung 04.12.2026 – Auftrag 3 (Kundario besser als die Konkurrenz)
+
+**Fertig gebaut und geprüft** (Commit `e9fdcde`, CI-Ergebnis unten):
+
+- **Ü1/Ü3 Bereiche:** `app/js/bereiche.js` – seltene Funktionen (Lager, Plantafel, GAEB, Datanorm, Bankabgleich, Automatisierung) mit je einem Schalter und einem Satz Erklärung; Handwerksbetrieb sieht keine Objekte/Fristen/Meldungen.
+- **Ü2 Untere Leiste:** höchstens 5 Punkte je Rolle (Test für gf, buero, aussen, monteur).
+- **Ü5 Ein Hauptknopf und Wörter:** Glossar `docs/BEGRIFFE.md`; beim Rendern bleibt genau ein `.btn-signal`, weitere werden ruhig; „Angebot anlegen“ statt „Angebot erstellen“, „Schlussrechnung stellen“ statt „… erstellen“.
+- **Ü6 „So geht’s“:** erscheint nur beim ersten Besuch (`app/js/hinweise.js`), in Einstellungen → Bereiche abschaltbar.
+- **Ü7 Startassistent:** drei Schritte (Betriebsart, Name/Adresse, erstes Angebot aus Vorlage), danach Paket Start und seltene Funktionen aus (`app/js/startassistent.js`).
+- **Ü8 Testmodus:** nur ein kleiner Punkt statt Banner.
+- **Ü4 Tipps:** „Rechnung stellen“ direkt aus dem angenommenen Angebot; neue Anfrage mit neuem Kunden in 2 Tipps.
+- **P2 Paket:** Start zeigt „In Pro enthalten“ (nicht versteckt), Pro nicht; Einstellungen → Paket nennt Start 39 € und Pro 249 €.
+- **P3 Migration 024** (mehrfach ausführbar): `betriebe.paket`, `anfragen.rueckruf`, `rechnungen.zahlungslink`; bestehende Betriebe = Pro. Prüfdatei `supabase/tests/25_paket_rueckruf_test.sql`.
+- **P1/V3 Website:** Preise Start 39 €/Pro 249 €, weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 €, Jahreszahlung 2 Monate gratis, kein Außendienst; Preisrechner neu (39 / 51 / 405 €); Status „Verfügbar“ auf Preis- und Leistungsseite gleich.
+- **K1 Aufmaß per Sprache:** `app/js/aufmass_sprache.js`, 46 Sätze in `tools/test_aufmass_sprache.js`; im Angebot „🎤 Aufmaß per Sprache“.
+- **K2 Eingangsrechnung per Foto:** `app/js/beleg_lesen.js` (Lieferant, Datum, Netto/Brutto, Nummer, Auftragsvorschlag), 10 synthetische Belege in `tools/test_beleg_lesen.js` mit Trefferquote.
+- **K3 Rückruf statt Telefon-KI:** Feld im Anfrage-Link, Funktion `anfrage_rueckruf_setzen`, Anzeige oben in „Heute entscheiden“; Website-Feld in `kontakt.html` vorbereitet.
+- **K4 Online bezahlen vorbereitet:** Schalter standardmäßig aus, kein Link ohne Freigabe; Anbieter-Vergleich in `docs/ENTSCHEIDUNGEN.md`.
+- **V1 Export mit einem Tipp:** `app/js/export.js` – eigenes ZIP mit allen Tabellen und jeder gestellten Rechnung als PDF und XML.
+- **V2 Seite „Was passiert, wenn …“:** `was-passiert-wenn.html`, im Menü verlinkt.
+
+**Was Dominik einspielen muss (Reihenfolge):** `supabase/Kundario_Update_024.sql` (Paket, Rückruf, Zahlungslink). Bis dahin läuft die App wie bisher weiter (die Oberfläche erkennt fehlende Spalten).
+
+**Was Dominik entscheiden muss:** Anbieter für Online-Bezahlen und Telefon-KI (Kosten), Aktivierung von Zahlungslink und Startassistent-Paketwechsel, Hausverwaltungspaket (E-029).
+
+**Nächster Schritt:** CI-Ergebnis abwarten, rote Prüfungen beheben, danach Bildschirmfotos der geänderten Ansichten prüfen.

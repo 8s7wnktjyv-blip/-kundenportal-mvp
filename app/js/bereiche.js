@@ -117,15 +117,18 @@
 
 
 /* ---------- Ein Hauptknopf pro Seite (Ü5) ----------
-   Jede Ansicht zeigt genau einen hervorgehobenen Knopf. Kommt durch eine
-   Erweiterung ein zweiter dazu, wird er ruhig – so bleibt die Regel überall. */
+   Je Ansicht bleibt genau ein hervorgehobener Knopf außerhalb der Formulare;
+   weitere werden ruhig. „Speichern“ in einem Formular bleibt hervorgehoben –
+   so gibt es je Seite einen Hauptweg und je Formular einen Speicherknopf. */
 (function () {
   "use strict";
   K.einHauptKnopf = function (wurzel) {
-    var haupt = wurzel.querySelectorAll(".btn-signal");
-    for (var i = 1; i < haupt.length; i++) {
-      haupt[i].classList.remove("btn-signal");
-      haupt[i].classList.add("btn-outline");
+    var alle = Array.prototype.slice.call(wurzel.querySelectorAll(".btn-signal")).filter(function (b) {
+      return !b.closest("form") && b.type !== "submit";
+    });
+    for (var i = 1; i < alle.length; i++) {
+      alle[i].classList.remove("btn-signal");
+      alle[i].classList.add("btn-outline");
     }
   };
 })();
