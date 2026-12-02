@@ -98,6 +98,17 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await wait(100);
   await page.goto(BASIS + '?testmodus#/kunden'); await wait();
   ok(await page.locator('dialog[open]').count() === 0, 'Offener Dialog schließt beim Seitenwechsel');
+  const dialogZwei = await page.evaluate(async () => {
+    void U.dialog('Erster Dialog', '<p>eins</p>');
+    void U.dialog('Zweiter Dialog', '<p>zwei</p>');
+    await new Promise((r) => setTimeout(r, 80));
+    const offen = Array.from(document.querySelectorAll('dialog[open]'));
+    const titel = offen.map((d) => ((d.querySelector('h2') || {}).textContent || '').trim());
+    U.dialogSchliessen();
+    await new Promise((r) => setTimeout(r, 80));
+    return { n: offen.length, titel: titel.join('|') };
+  });
+  ok(dialogZwei.n === 1 && dialogZwei.titel === 'Zweiter Dialog', 'Beim Öffnen eines neuen Dialogs schließt der vorherige');
   await page.goto(BASIS + '?testmodus#/einstellungen/betrieb'); await wait();
   await page.click('[data-a=beispiel]'); await wait(300);
   await page.click('dialog[open] footer button[value=ok]'); await wait(900);
