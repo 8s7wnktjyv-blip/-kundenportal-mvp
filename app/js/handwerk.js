@@ -88,7 +88,7 @@
     var rang = function (a) { var i = zuletzt.indexOf(a.id); return i < 0 ? 999 : i; };
     var suche = function (q) { return K.liste("artikel", { wo: { aktiv: true }, suche: { q: q, felder: FELDER }, sortiere: "text.asc", limit: 60 }); };
     var zeile = function (a) { return '<label class="chk"><input type="checkbox" data-kat-id="' + a.id + '"' + (gewaehlt[a.id] ? " checked" : "") + "> <span><b>" + h(a.text) + "</b>" + (rang(a) < 999 ? ' <span class="pill ok">zuletzt</span>' : "") + " <small>" + (a.nr ? h(a.nr) + " · " : "") + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; };
-    var p = U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Bezeichnung, Artikelnummer oder EAN … (ein Tippfehler ist erlaubt)" data-kat-q data-kat-filter>' +
+    var p = U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Suchen: Name, Art.-Nr. oder EAN" data-kat-q data-kat-filter>' +
       '<div class="kat-wahl" data-kat-liste><p class="still" data-kat-laden>Katalog wird geladen …</p></div><p class="still" data-kat-info>Zuletzt genutzte Positionen stehen oben.</p>',
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einfügen", primaer: true }]);
     var alleDlg = document.querySelectorAll("dialog.dlg"), dlg = alleDlg[alleDlg.length - 1];

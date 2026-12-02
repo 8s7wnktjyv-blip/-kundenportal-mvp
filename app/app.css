@@ -71,6 +71,11 @@ button { font: inherit; }
 .mehr-aktionen { position: relative; }
 /* Der Seitenkopf liegt über dem Inhalt darunter, sonst verdecken animierte Karten das geöffnete „Mehr …“-Menü */
 .seite-kopf { position: relative; z-index: 30; }
+/* „Mein Tag“: Uhrzeit/Titel, Kunde und Ort untereinander, „Route“ rechts daneben */
+.mt-termin { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mt-termin > a:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: inherit; text-decoration: none; }
+.mt-termin > a:first-child small { color: var(--muted); }
+.mt-termin > .btn { flex: none; }
 .mehr-aktionen > summary { list-style: none; cursor: pointer; }
 .mehr-aktionen > summary::-webkit-details-marker { display: none; }
 .mehr-aktionen-menu { position: absolute; z-index: 25; top: calc(100% + 6px); right: 0; display: grid; gap: 6px; min-width: 220px; max-width: min(320px, calc(100vw - 32px)); padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
