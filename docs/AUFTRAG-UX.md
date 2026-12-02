@@ -63,3 +63,21 @@ Stand: 1. Dezember 2026. Dieses Dokument beschreibt die vereinbarten Änderungen
 - Browser-Ende-zu-Ende-Prüfungen decken die Abnahmekriterien 1–9 ab; Datenbanktests prüfen Update 023 und seine erlaubten Anredewerte.
 - Vor jedem Push laufen `sh supabase/tests/lauf.sh` und `sh tools/alle_tests.sh`. CI muss für den Commit grün sein, bevor Änderungen auf den Live-Branch übertragen werden.
 - Nicht ausgeführte Prüfungen gelten als offen und dürfen nicht als bestanden gemeldet werden.
+
+
+## Stand der Abnahme
+
+Alle neun Punkte sind umgesetzt und haben eine Prüfung, die in der CI läuft (Job
+„Oberfläche – Ende-zu-Ende im Browser“).
+
+| Punkt | Umsetzung | Prüfung |
+|---|---|---|
+| 1 Anbieter-Check und Preisvergleich | `vergleich.html`, `preise.html`, `js/preisrechner.js` | `tools/e2e_website_preise.js`: 249 € aus `AGENTS.md`, „Nur Rechnungen“ → zuerst ein Rechnungsprogramm, unter 150 € keine Kundario-Empfehlung, 119 € nie als Kundario-Preis |
+| 2 Kundenanrede und Angebotseinleitung | `app/js/kern.js`, `app/js/db.js`, Migration 023 | `tools/e2e_ux.js` („Kundenanrede wird gespeichert“, Portal-Anrede wie Druck und PDF), `supabase/tests/24_kunden_anrede_test.sql` |
+| 3 Angebote und Rechnungen | `app/js/kern.js`, `app/js/geld.js` | `tools/e2e_ux.js` (genau ein hervorgehobener Hauptknopf je Status, Drucken und Übergabe unter „Mehr …“, Entwurf speichern als Nebenaktion) |
+| 4 Mobile Navigation | `app/js/app.js` | `tools/e2e_ux.js` (Assistent nicht in der unteren Leiste, Geschäftsführung mit Kalender, Büro mit Rechnungen) |
+| 5 Vorgangslisten | `app/js/kern.js` | `tools/e2e_ux.js` („Anfragenliste stellt den Kunden voran“, Titel und Kunde groß, „Kunde fehlt“ statt leerem Feld) |
+| 6 Anfragen und Kennzahlen | `app/js/kern.js` | `tools/e2e_ux.js` (Einzahl und Mehrzahl, keine leeren Kennzahlen, Anfragenliste am Handy) |
+| 7 Einstellungen | `app/js/mehr.js` | `tools/e2e_ux.js` (Unterseiten Betrieb, Rechnung & Steuer, Team, Anbindungen, Abo; nur eigene Felder gespeichert; Anbindungen nur dort) |
+| 8 Meldungen und Dialoge | `app/js/ui.js` | `tools/e2e_ux.js` (höchstens eine Toast-Meldung, Dialog schließt beim Routenwechsel, neuer Dialog schließt den vorherigen) |
+| 9 Beispieldaten | `app/js/ausbau.js`, `app/js/startpaket.js` | `tools/e2e_ux.js` (Beispielkunden mit Anrede, Beispiele passend zum Gewerk Elektro) |

@@ -45,6 +45,12 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
     ok((await page.locator('#vk-ergebnis b').first().innerText()) === 'Kundario', 'Empfehlung: integriertes Handwerk und Büro ab 150 € → Kundario');
     await page.check('input[name="budget"][value="unter150"]'); await warte();
     ok((await page.locator('#vk-ergebnis b').first().innerText()) !== 'Kundario', 'Empfehlung: Budget unter 150 € → keine Kundario-Empfehlung');
+    await page.check('input[name="schwer"][value="rechnungen"]'); await page.check('input[name="budget"][value="offen"]'); await warte();
+    const nurRechnungen = await page.evaluate(() => (document.getElementById('vk-ergebnis') || {}).innerHTML || '');
+    ok(/Rechnungsprogramm/.test(nurRechnungen) && /Lexware Office/.test(nurRechnungen) && !/<b>Kundario<\/b>/.test(nurRechnungen), 'Empfehlung: „Nur Rechnungen und Buchhaltung“ → zuerst ein Rechnungsprogramm, nicht Kundario');
+    await page.check('input[name="schwer"][value="baustelle"]'); await page.check('input[name="budget"][value="ab150"]'); await warte();
+    const mitKundario = await page.evaluate(() => (document.getElementById('vk-ergebnis') || {}).innerHTML || '');
+    ok(/249\s*€/.test(mitKundario) && !/119\s*€/.test(mitKundario), 'Empfehlung: Kundario nennt 249 € aus AGENTS.md und nicht 119 €');
   } catch (e) {
     ok(false, 'Ablauf abgebrochen: ' + (e && e.message ? e.message.split('\n')[0] : e));
   }
