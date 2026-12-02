@@ -26,7 +26,8 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
     ok(t.includes('39 € / Monat') && t.includes('12 € / Monat'), 'Preise: weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 €');
     ok(t.includes('2 Monate gratis'), 'Preise: bei Jahreszahlung zwei Monate gratis');
     ok(t.includes('Selbsteinrichtung mit Assistent') && t.includes('750 € einmalig'), 'Preise: kostenlose Selbsteinrichtung und Partner-Einrichtung');
-    ok(!t.includes('59 € / Monat') && !t.includes('49 € / Monat') && !t.includes('19 € / Monat'), 'Preise: alter Tarif (Außendienst 59 €, 49 €, 19 €) entfernt');
+    // Ganze Zahlen prüfen: „49 € / Monat“ steckt sonst auch in „249 € / Monat“
+    ok(!/(^|[^\d,])(59|49|19) € \/ Monat/.test(t), 'Preise: alter Tarif (Außendienst 59 €, 49 €, 19 €) entfernt');
     ok(!t.includes('Kundario Software') && !t.includes('119 €') && !t.includes('129 € / Monat'), 'Preise: alte Funktionsmodule entfernt');
     ok(t.includes('Verfügbar fertig und im Alltag nutzbar') && !t.includes('zurzeit noch kein Bereich'), 'V3: Preisseite und Leistungsseite sagen denselben Status');
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Preise: kein seitlicher Überlauf bei 390 px');

@@ -72,7 +72,7 @@
     m[f] = !!el.checked;
     K.ctx.betrieb = await DB.aendern("betriebe", K.bid(), { kalkulation: Object.assign({}, k, { bereiche: m }) });
     U.toast(el.checked ? "Bereich eingeschaltet." : "Bereich ausgeblendet – die Daten bleiben.");
-    K.neuLaden();
+    if (K.rahmenNeu) K.rahmenNeu(); else K.neuLaden();
   };
   K.aktion.hinweise = function (el) { K.hinweiseSetzen(!!el.checked); U.toast(el.checked ? "Hinweise erscheinen wieder." : "Hinweise ausgeblendet."); };
 

@@ -12,6 +12,10 @@ function pruef(text, menge, einheit, name) {
 
 // Flächen: Zahlwörter, „mal“, „komma“, Meter
 pruef('Wand Küche drei zwanzig mal zwei fünfzig', 8, 'm²', 'Wandfläche Küche');
+// „drei Meter zwanzig“ – Meter und Zentimeter getrennt gesprochen
+pruef('Wand Küche drei Meter zwanzig mal zwei Meter fünfzig', 8, 'm²', 'Wandfläche Küche');
+pruef('drei Meter zwanzig mal zwei Meter fünfzig', 8, 'm²');
+pruef('Sockelleiste vier Meter fünfzig', 4.5, 'm');
 pruef('Decke Bad zwei mal drei', 6, 'm²', 'Deckenfläche Bad');
 pruef('Boden Wohnzimmer vier mal fünf', 20, 'm²', 'Bodenfläche Wohnzimmer');
 pruef('drei mal vier', 12, 'm²');

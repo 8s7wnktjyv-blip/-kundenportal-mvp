@@ -75,6 +75,7 @@
   K.nr = function (art) { return DB.rpc("naechste_nr", { p_betrieb: K.bid(), p_art: art }); };
   K.go = function (pfad) { if (location.hash === "#/" + pfad) zeigen(); else location.hash = "#/" + pfad; };
   K.neuLaden = function () { zeigen(); };
+  K.rahmenNeu = function () { rahmen(); zeigen(); };   // Menü neu aufbauen, z. B. nach dem Ein- oder Ausblenden von Bereichen
   K.kopf = function (titel, text, knoepfe) {
     return '<div class="seite-kopf"><div><h1>' + h(titel) + "</h1>" + (text ? "<p>" + h(text) + "</p>" : "") + "</div>" + (knoepfe ? '<div class="kopf-knoepfe">' + knoepfe + "</div>" : "") + "</div>";
   };

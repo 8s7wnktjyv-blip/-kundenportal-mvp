@@ -45,14 +45,17 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(await p.locator('[data-a-change=hinweise]').count() === 1, 'Ü6: Hinweise lassen sich in den Einstellungen abschalten');
 
   // Ü2: höchstens 5 Punkte in der unteren Leiste, je Rolle
+  // Die eigene Rolle darf die App nur als Geschäftsführung ändern – nach dem Wechsel auf „buero“ ginge es
+  // nicht mehr zurück. Deshalb setzt der Test die Rolle direkt in den Testdaten und lädt neu.
+  const rolleSetzen = (rolle) => p.evaluate((r) => { const d = JSON.parse(localStorage.getItem('kundario-testdaten')); const m = d.tabellen.mitglieder.find(x => x.betrieb_id === K.bid() && x.user_id === K.ctx.user.id); m.rolle = r; localStorage.setItem('kundario-testdaten', JSON.stringify(d)); }, rolle);
   const rollen = ['gf', 'buero', 'aussen', 'monteur'];
   for (const r of rollen) {
-    await p.evaluate(async (rolle) => { await KDB.mitgliedAendern(K.bid(), K.ctx.user.id, { rolle: rolle }); }, r);
+    await rolleSetzen(r);
     await p.reload(); await warte(1200);
     const unten = await p.evaluate(() => document.querySelectorAll('.unten a, .unten button').length);
     ok(unten > 0 && unten <= 5, 'Ü2: Untere Leiste als ' + r + ' hat höchstens 5 Punkte (' + unten + ')');
   }
-  await p.evaluate(async () => { await KDB.mitgliedAendern(K.bid(), K.ctx.user.id, { rolle: 'gf' }); });
+  await rolleSetzen('gf');
   await p.reload(); await warte(1200);
 
   // Ü7: Assistent in 3 Schritten
@@ -115,9 +118,12 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await appSchuss(p, 'U4-angebot');
 
   // Ü4: Angebot → Rechnung gestellt höchstens 4 Tipps
+  // Für eine gültige Rechnung braucht der Betrieb Steuernummer und IBAN (fragt der Startassistent bewusst nicht ab)
+  await p.evaluate(async () => { await KDB.aendern('betriebe', K.bid(), { steuernummer: '216/123/45678', iban: 'DE89370400440532013000', bank: 'Sparkasse' }); });
   const angId = await p.evaluate(async () => (await K.liste('angebote', { wo: { status: 'gesendet' } }))[0].id);
   await p.evaluate(async (id) => { await KDB.aendern('angebote', id, { status: 'angenommen', angenommen_at: new Date().toISOString(), angenommen_name: 'Familie Tipp' }); }, angId);
-  await p.goto(BASIS + '?testmodus#/angebote/' + angId); await warte(1000);
+  // Die Angebotsseite ist schon offen; dieselbe Adresse zeichnet nichts neu – neu laden wie beim späteren Öffnen
+  await p.goto(BASIS + '?testmodus#/angebote/' + angId); await p.reload(); await p.waitForSelector('[data-a=rechnungAusAngebot]', { timeout: 8000 }).catch(() => {}); await warte(400);
   tipps = 1; await p.click('[data-a=rechnungAusAngebot]'); await warte(1200);
   await p.click('[data-a=rechnungStellen]'); tipps++; await warte(600); await dlgOk(); tipps++;
   ok(tipps <= 4, 'Ü4: Angebot → Rechnung gestellt in ' + tipps + ' Tipps (höchstens 4)');

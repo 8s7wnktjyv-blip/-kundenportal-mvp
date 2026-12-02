@@ -125,33 +125,29 @@
           <!-- 3. Was es kostet (Kostenrechner wie auf der Preisseite) -->
           <section class="rr-box rr-breit" id="kosten" aria-labelledby="rr-3">
             <h2 id="rr-3"><span class="rr-nr">3</span> Was es kostet</h2>
-            <p class="rr-hilfe">Stellen Sie Ihr Team und Ihre Module zusammen – der Preis fließt direkt in „Unterm Strich“ ein. Alles netto zzgl. USt., unverbindlich.</p>
+            <p class="rr-hilfe">Stellen Sie Ihr Paket und Ihr Team zusammen – der Preis fließt direkt in „Unterm Strich“ ein. Alles netto zzgl. USt., unverbindlich.</p>
         <div class="pr" id="pr">
           <form class="pr-eingabe" onsubmit="return false">
-            <div class="pr-zeile"><div><b>Büro-Nutzer</b><small>der erste im Grundpreis, jeder weitere 99 €</small></div><div class="pr-zahl"><button type="button" data-pr="buero" data-d="-1" aria-label="weniger">−</button><output id="pr-buero">1</output><button type="button" data-pr="buero" data-d="1" aria-label="mehr">+</button></div></div>
-            <div class="pr-zeile"><div><b>Außendienst</b><small>Vertrieb und Bauleitung unterwegs · 59 €</small></div><div class="pr-zahl"><button type="button" data-pr="aussen" data-d="-1" aria-label="weniger">−</button><output id="pr-aussen">0</output><button type="button" data-pr="aussen" data-d="1" aria-label="mehr">+</button></div></div>
-            <div class="pr-zeile"><div><b>Montagekräfte</b><small>Handy-App · die ersten 2 kostenlos, dann 19 €</small></div><div class="pr-zahl"><button type="button" data-pr="monteur" data-d="-1" aria-label="weniger">−</button><output id="pr-monteur">2</output><button type="button" data-pr="monteur" data-d="1" aria-label="mehr">+</button></div></div>
-            <fieldset class="pr-module"><legend>Module · je 129 € (sobald verfügbar)</legend>
-              <label><input type="checkbox" value="Kundengewinnung"> Kundengewinnung</label>
-              <label><input type="checkbox" value="Ausschreibungsradar"> Ausschreibungsradar</label>
-              <label><input type="checkbox" value="Telefonassistent"> Telefonassistent</label>
-              <label><input type="checkbox" value="Auftraggeber"> Auftraggeber (Hausverwaltung)</label>
-              <label><input type="checkbox" value="Finanz-Cockpit"> Finanz-Cockpit</label>
-              <label><input type="checkbox" value="Personal finden"> Personal finden</label>
-              <label><input type="checkbox" value="Pflichten & Fristen"> Pflichten &amp; Fristen</label>
-              <label><input type="checkbox" value="Material & Bestellung"> Material &amp; Bestellung</label>
+            <fieldset class="pr-module"><legend>Paket</legend>
+              <label><input type="radio" name="pr-paket" value="start" checked> Start · 39 € (1 Büro-Nutzer, 2 Montagekräfte)</label>
+              <label><input type="radio" name="pr-paket" value="pro"> Pro · 249 € (3 Büro-Nutzer, 10 Montagekräfte, alle Funktionen)</label>
             </fieldset>
-            <fieldset class="pr-module"><legend>Marketing</legend>
-              <label><input type="checkbox" value="Marketing Plus" data-preis="99"> Marketing Plus · 99 €</label>
+            <div class="pr-zeile"><div><b>Büro-Nutzer</b><small>Start: 1 enthalten · Pro: 3 enthalten · je 39 €</small></div><div class="pr-zahl"><button type="button" data-pr="buero" data-d="-1" aria-label="weniger">−</button><output id="pr-buero">1</output><button type="button" data-pr="buero" data-d="1" aria-label="mehr">+</button></div></div>
+            <div class="pr-zeile"><div><b>Montagekräfte</b><small>Start: 2 enthalten · Pro: 10 enthalten · je 12 €</small></div><div class="pr-zahl"><button type="button" data-pr="monteur" data-d="-1" aria-label="weniger">−</button><output id="pr-monteur">2</output><button type="button" data-pr="monteur" data-d="1" aria-label="mehr">+</button></div></div>
+            <div class="pr-zeile"><div><b>Fristen-Service</b><small>5 € je Objekt · ab 10 Objekten (50 €)</small></div><div class="pr-zahl"><button type="button" data-pr="fristen" data-d="-1" aria-label="Fristen-Service verringern">−</button><output id="pr-fristen">0</output><button type="button" data-pr="fristen" data-d="1" aria-label="Fristen-Service hinzufügen">+</button></div></div>
+            <fieldset class="pr-module"><legend>Einrichtung</legend>
+              <label><input type="radio" name="pr-einrichtung" value="selbst" checked> Selbsteinrichtung mit Assistent · kostenlos</label>
+              <label><input type="radio" name="pr-einrichtung" value="partner"> Einrichtung über Vertriebspartner · 750 € einmalig</label>
             </fieldset>
+            <p class="pr-klein">Start 39 €, Pro 249 €. Jeder weitere Büro-Nutzer 39 €, jede weitere Montagekraft 12 €. Der Fristen-Service kostet zusätzlich 5 € je Objekt und Monat, mindestens 10 Objekte. Bei Jahreszahlung entfallen zwei Monatsbeiträge.</p>
           </form>
           <div class="pr-ergebnis" aria-live="polite">
             <p class="pr-label">Ihr Monatspreis</p>
-            <p class="pr-preis"><span id="pr-monat">249 €</span><small> / Monat</small></p>
+            <p class="pr-preis"><span id="pr-monat">39 €</span><small> / Monat</small></p>
             <ul class="pr-liste" id="pr-liste"></ul>
-            <p class="pr-klein" id="pr-einmal">+ 750 € einmalige Einrichtung · 12 Monate Laufzeit</p>
+            <p class="pr-klein" id="pr-einmal">Selbsteinrichtung: kostenlos · 12 Monate Laufzeit</p>
             <div class="pr-foerder"><b>Digitalbonus Bayern</b><span>Förderung von bis zu 50 % der förderfähigen Ausgaben möglich (Sitz in Bayern, ab 4.000 € förderfähigen Ausgaben, Programm bis Ende 2027).</span><small>Ob und in welcher Höhe Ihr Paket gefördert wird, entscheidet die Förderstelle. Den Antrag stellen Sie vor der Beauftragung – wir prüfen das gemeinsam im Angebots-Check.</small></div>
-            
+            <a class="btn btn-signal" href="kontakt.html#termin">Angebots-Check mit diesem Paket</a>
           </div>
         </div>
           </section>
@@ -228,7 +224,7 @@
 
   <script src="config.js?v=20261122-02"></script>
   <script src="js/main.js?v=20261122-02"></script>
-  <script src="js/preisrechner.js?v=20261122-02"></script>
+  <script src="js/preisrechner.js?v=20261201-01"></script>
   <script src="js/rechner.js?v=20261122-02"></script>
 </body>
 </html>

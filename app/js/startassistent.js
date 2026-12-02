@@ -77,6 +77,7 @@
     await K.verlauf("angebot", an.id, "Mit dem Startassistenten angelegt");
     U.toast(v ? "Betrieb eingerichtet – Angebot „" + v.titel + "“ liegt als Entwurf bereit." : "Betrieb eingerichtet – das erste Angebot liegt als Entwurf bereit.");
     K.go("angebote/" + an.id);
+    if (K.rahmenNeu) K.rahmenNeu();   // ausgeblendete Bereiche verschwinden sofort aus dem Menü
   };
 
   // Karte auf der Übersicht, solange der Assistent offen ist

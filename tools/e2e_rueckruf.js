@@ -43,7 +43,9 @@ const PORTAL = process.env.PORTAL || 'http://localhost:8765/app/portal.html';
   await k.close();
 
   // Er erscheint in „Heute entscheiden“
-  await p.goto(BASIS + '?testmodus#/uebersicht'); await warte(1300);
+  // Die Übersicht ist nach der Anmeldung schon offen; ein Sprung auf dieselbe Adresse zeichnet nichts neu.
+  // Deshalb einmal neu laden – so wie der Betrieb die App später wieder öffnet.
+  await p.goto(BASIS + '?testmodus#/uebersicht'); await p.reload(); await p.waitForSelector('#heute', { timeout: 8000 }).catch(() => {}); await warte(800);
   const heute = await p.evaluate(() => (document.getElementById('heute') || { innerText: '' }).innerText.replace(/\s+/g, ' '));
   ok(/Rückruf vereinbaren/.test(heute) && /Rückruf gewünscht/.test(heute) && /heute 14–16 Uhr/.test(heute), 'K3: Der Rückruf-Wunsch steht in „Heute entscheiden“ (' + heute.slice(0, 120) + ')');
   await appSchuss(p, 'K3-heute-rueckruf');

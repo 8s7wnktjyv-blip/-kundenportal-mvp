@@ -52,6 +52,13 @@
       gruppen.push(w); j++;
     }
     if (!gruppen.length) return null;
+    // „drei Meter zwanzig“ = 3,20 m (so spricht man auf der Baustelle)
+    if (gruppen.length === 1 && !komma && j + 1 < t.length && /^(meter|m)$/.test(klein(t[j]))) {
+      var cm = wortZahl(klein(t[j + 1]));
+      if (cm != null && cm >= 1 && cm < 100 && Math.floor(cm) === cm && !EINHEIT[klein(t[j + 2] || "")]) {
+        return { wert: rund(gruppen[0] + cm / 100), bis: j + 2, meter: true };
+      }
+    }
     var wert;
     if (komma && gruppen.length > 1) wert = Number(gruppen[0] + "." + gruppen.slice(1).map(String).join(""));
     else if (gruppen.length === 1) wert = gruppen[0];
@@ -107,6 +114,7 @@
           if (j < t.length && istTeiler(t[j])) { var c = zahlAb(t, j + 1); if (c) { menge = rund(menge * c.wert); einheit = "m³"; j = c.bis; } }
         }
       }
+      if (!einheit && a.meter) einheit = "m";
       if (!einheit) {
         for (var k = j; k < t.length && k < j + 3; k++) {
           var e = EINHEIT[klein(t[k])];

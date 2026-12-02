@@ -49,7 +49,8 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(pos.some(x => x.einheit === 'Stk.' && x.menge === 4 && x.preis === 32), 'K1: Preis aus dem Katalog übernommen (4 × Steckdose = 32 €)');
   const summe = await p.evaluate(async (id) => { const a = await KDB.eins('angebote', id); return { netto: a.netto, brutto: a.brutto }; }, ids.an);
   ok(summe.netto > 0 && summe.brutto > summe.netto, 'K1: Summen sind neu gerechnet (' + summe.netto + ' € netto)');
-  ok(/Wandfläche Küche/.test(await p.evaluate(() => document.getElementById('inhalt').innerText)), 'K1: Positionen stehen im Angebot auf dem Bildschirm');
+  // Im Positionseditor steht der Text in Eingabefeldern (value), nicht im Fließtext der Seite
+  ok(/Wandfläche Küche/.test(await p.evaluate(() => { const i = document.getElementById('inhalt'); return i.innerText + ' ' + [...i.querySelectorAll('input, textarea')].map(x => x.value).join(' '); })), 'K1: Positionen stehen im Angebot auf dem Bildschirm');
 
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close();
