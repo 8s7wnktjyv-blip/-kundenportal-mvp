@@ -214,3 +214,12 @@ Eine Aktivierung braucht Dominiks Freigabe (Kosten, Vertrag) und einen Anbieter-
 | Synthflow | Tarif ab ca. 40 $/Monat | KI-Sprachagent |
 
 Für den Pilot reicht der Rückruf-Wunsch: er kostet nichts und braucht keinen Anbieter.
+
+
+### Nachtrag 04.12.2026 (Rückmeldung Dominik, CI rot)
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-094 | **Das Paket setzt nur der Betreiber** (Rolle `service_role`); `betrieb_paket_setzen` ist für `anon` und `authenticated` gesperrt. | Ein Betrieb darf seine Edition nicht selbst freischalten (E-049). Der Test prüft die Rechte mit `has_function_privilege`. | Recht in der Funktion prüfen (umgehbar über direkte Updates) | **umgesetzt** |
+| E-095 | **Zahlungslink je Rechnung freigeben** (`rechnungen.zahlungslink_aktiv`, Standard aus); der Schalter in Einstellungen → Bereiche setzt die Freigabe für alle Rechnungen mit Link. | Im Kundenportal kommen nur Rechnungsdaten an, keine Betriebseinstellungen – so bleibt die Freigabe dort prüfbar und „ohne Freigabe kein Link“ gilt wirklich. | Schalter am Betrieb in das Portal liefern (bräuchte eine Änderung der Portal-Funktion) | **umgesetzt** |
+| E-096 | **Live nur nach ausdrücklichem „Veröffentlichen“**; die frühere Dauerfreigabe ist gestrichen. | Dominiks Anweisung „STOPP für Live“; grüne CI allein genügt nicht. | Dauerfreigabe bei grüner CI | **umgesetzt** (AGENTS.md Abschnitt 0 und 2) |

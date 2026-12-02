@@ -46,7 +46,7 @@
 
   /* ---------- Inhalt des Exports ---------- */
   K.exportBauen = async function (mitPdf) {
-    var dateien = [], b = K.ctx.betrieb || {};
+    var dateien = [], b = (await K.liste("betriebe", { wo: { id: K.bid() } }).catch(function () { return []; }))[0] || K.ctx.betrieb || {};
     dateien.push({ name: "LESEN.txt", daten: bytes("Kundario – Ihre Daten gehören Ihnen, jederzeit mitnehmen.\n\n" +
       "Betrieb: " + (b.name || "") + "\nStand: " + U.datumZeit(new Date()) + "\n\n" +
       "In diesem ZIP:\n" +

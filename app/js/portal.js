@@ -44,7 +44,7 @@
       '<section class="karte">' + tabelle(r.positionen, r.mwst, r.steuerfall) + "</section>" +
       (offen > 0 && b.iban ? '<section class="karte"><h2>Überweisung</h2><dl class="daten"><dt>Empfänger</dt><dd>' + h(b.name) + "</dd><dt>IBAN</dt><dd>" + h(b.iban) + "</dd>" + (b.bic ? "<dt>BIC</dt><dd>" + h(b.bic) + "</dd>" : "") + "<dt>Betrag</dt><dd>" + U.eur(offen) + "</dd><dt>Verwendungszweck</dt><dd>" + h(r.nr) + "</dd></dl></section>" : "") +
       // Online bezahlen ist vorbereitet und bleibt ausgeschaltet: ohne Freigabe im Betrieb kein Link
-      (offen > 0 && r.zahlungslink && ((b.kalkulation || {}).zahlungslink || {}).aktiv === true ? '<section class="karte"><h2>Online bezahlen</h2><p>Sie können die Rechnung auch online bezahlen.</p><a class="btn btn-signal" href="' + h(r.zahlungslink) + '" target="_blank" rel="noopener">Jetzt bezahlen</a></section>' : "") +
+      (offen > 0 && r.zahlungslink && r.zahlungslink_aktiv === true ? '<section class="karte"><h2>Online bezahlen</h2><p>Sie können die Rechnung auch online bezahlen.</p><a class="btn btn-signal" href="' + h(r.zahlungslink) + '" target="_blank" rel="noopener">Jetzt bezahlen</a></section>' : "") +
       '<div class="knoepfe"><button class="btn btn-outline" id="drucken">Drucken / PDF</button></div>' + fuss(b);
     document.getElementById("drucken").onclick = function () { U.drucken(U.rechnungsDoc(r, b, d.kunde, { rechnung: "Rechnung", abschlag: "Abschlagsrechnung", schluss: "Schlussrechnung", gutschrift: "Gutschrift" }[r.art]), "Rechnung " + r.nr); };
   }

@@ -1308,3 +1308,9 @@ body.nav-offen { overflow: hidden; }
 .pc-ok { border-left: 5px solid #1f9d55; }
 .pc-info { border-left: 5px solid var(--signal); }
 .pc-warn { border-left: 5px solid #E0A400; }
+
+
+/* Preisrechner: Paketwahl und Zeilen brechen am Handy sauber um (kein Überlauf bei 390 px) */
+.pr-module label { display: block; margin: 4px 0; }
+.pr-zeile small { display: block; }
+.pr-zeile b { display: block; }

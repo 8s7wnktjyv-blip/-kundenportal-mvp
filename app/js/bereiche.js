@@ -79,9 +79,17 @@
   function zahlung() { return (((K.ctx.betrieb || {}).kalkulation) || {}).zahlungslink || {}; }
   function zahlungAktiv() { return zahlung().aktiv === true; }
   K.aktion.zahlungslink = async function (el) {
-    var b = K.ctx.betrieb || {}, k = b.kalkulation || {}, z = Object.assign({}, k.zahlungslink || {}, { aktiv: !!el.checked });
-    K.ctx.betrieb = await DB.aendern("betriebe", K.bid(), { kalkulation: Object.assign({}, k, { zahlungslink: z }) });
-    U.toast(el.checked ? "Zahlungslink eingeschaltet – nur Rechnungen mit hinterlegtem Link zeigen ihn." : "Zahlungslink ausgeschaltet.");
+    var an = !!el.checked, b = K.ctx.betrieb || {}, k = b.kalkulation || {};
+    K.ctx.betrieb = await DB.aendern("betriebe", K.bid(), { kalkulation: Object.assign({}, k, { zahlungslink: { aktiv: an } }) });
+    // Die Freigabe gilt für die Rechnungen, die einen Zahlungslink haben – kein Link ohne Freigabe.
+    var l = await K.liste("rechnungen").catch(function () { return []; }), n = 0;
+    for (var i = 0; i < l.length; i++) {
+      if (!l[i].zahlungslink) continue;
+      if (an && l[i].zahlungslink_aktiv === true) continue;
+      await DB.aendern("rechnungen", l[i].id, { zahlungslink_aktiv: an });
+      n++;
+    }
+    U.toast(an ? "Zahlungslink freigegeben" + (n ? " (" + n + (n === 1 ? " Rechnung" : " Rechnungen") + ")" : "") + "." : "Zahlungslink gesperrt – kein Link im Kundenportal.");
     K.neuLaden();
   };
 

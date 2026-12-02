@@ -1,5 +1,5 @@
-## 0. Dauerhafte Freigabe von Dominik
-> Dauerfreigabe: Selbstständig weiterarbeiten, ohne nach Zustimmung zu fragen. Commits und Pushes auf app-entwicklung sind erlaubt. Übertragen auf Live ist erlaubt, sobald die CI für genau diesen Commit grün ist. Anhalten nur, wenn Dominik wörtlich „STOPP“ schreibt. Andere Wörter (z. B. „chill“, „ok“, „warte“) sind kein Stopp. Nachfragen nur bei: Geld ausgeben, Verträge, Anträge, unumkehrbares Löschen.
+## 0. Freigabe von Dominik
+> Selbstständig weiterarbeiten, ohne nach Zustimmung zu fragen. Commits und Pushes auf app-entwicklung sind erlaubt. **Auf Live wird nur nach Dominiks ausdrücklichem Wort „Veröffentlichen“ übertragen** – eine grüne CI allein genügt nicht. Anhalten nur, wenn Dominik wörtlich „STOPP“ schreibt. Andere Wörter (z. B. „chill“, „ok“, „warte“) sind kein Stopp. Nachfragen nur bei: Geld ausgeben, Verträge, Anträge, unumkehrbares Löschen.
 
 # AGENTS.md – Regeln für jede KI, die an Kundario arbeitet
 
@@ -14,7 +14,7 @@ Inhaber: Dominik Böhm, Einzelgründer, arbeitet vom iPhone, kein Entwickler.
 
 ## 2. Branches (wichtig)
 - **Live** = `claude/auftragsassistent-website-jpkcpg` (GitHub Pages).
-- Gearbeitet wird auf `app-entwicklung`. Auf Live erst übertragen, wenn die CI für genau diesen Commit grün ist.
+- Gearbeitet wird auf `app-entwicklung`. Auf Live erst übertragen, wenn die CI für genau diesen Commit grün ist **und Dominik ausdrücklich „Veröffentlichen“ schreibt**.
 - `main` nicht benutzen. Keine Branches löschen.
 - Vor jedem Push: `git pull --rebase`.
 

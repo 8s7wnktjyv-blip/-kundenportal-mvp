@@ -64,10 +64,8 @@ const PORTAL = process.env.PORTAL || 'http://localhost:8765/app/portal.html';
   await rechnung.close();
 
   // Nach der Freigabe erscheint der Link – die Daten bleiben gleich
-  await p.evaluate(async () => {
-    const betrieb = await KDB.eins('betriebe', K.bid());
-    await KDB.aendern('betriebe', K.bid(), { kalkulation: Object.assign({}, betrieb.kalkulation || {}, { zahlungslink: { aktiv: true } }) });
-  });
+  await p.goto(BASIS + '?testmodus#/einstellungen/bereiche'); await warte(1200);
+  await p.check('[data-a-change=zahlungslink]'); await warte(1500);
   const rechnung2 = await ctx.newPage(); rechnung2.on('pageerror', e => js.push('Portal: ' + e.message));
   await rechnung2.goto(PORTAL + '?testmodus#rechnung=' + reToken); await rechnung2.waitForTimeout(1000);
   ok(await rechnung2.evaluate(() => { const a = document.querySelector('.karte a[href^="https://pay.example"]'); return !!a && /Jetzt bezahlen/.test(a.textContent); }), 'K4: Nach der Freigabe steht der Zahlungslink im Kundenportal');

@@ -41,9 +41,10 @@
   }
 
   // Zahl ab Position i: { wert, bis }. „drei zwanzig“ = 3,20 · „zwei komma fünf“ = 2,5
+  // Höchstens zwei Zahlwörter gehören zu einer Zahl – sonst würde die nächste Position mitgelesen.
   function zahlAb(t, i) {
     var j = i, gruppen = [], komma = false;
-    while (j < t.length && gruppen.length < 4) {
+    while (j < t.length && gruppen.length < 2) {
       var k = klein(t[j]);
       if (k === "komma") { komma = true; j++; continue; }
       var w = wortZahl(k);
