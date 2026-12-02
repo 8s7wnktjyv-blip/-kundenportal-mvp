@@ -26,10 +26,11 @@ App und meldet jedes verbotene Wort.
 
 ## Hauptknopf (Regel Ü5)
 
-Jede Ansicht hat **genau einen** hervorgehobenen Knopf (`.btn-signal`). Alles andere
-ist ruhig (`.btn-outline`) oder steht unter „Mehr …“. Die Ansicht zeigt die Regel
-beim Rendern durch: der erste hervorgehobene Knopf bleibt, weitere werden ruhig.
-So kann kein Bereich zwei Hauptknöpfe zeigen, auch wenn er später erweitert wird.
+Jede Ansicht hat **einen** hervorgehobenen Knopf (`.btn-signal`) oben oder im Inhalt;
+alles andere ist ruhig (`.btn-outline`) oder steht unter „Mehr …“. Formulare haben
+ihren Speicherknopf, Karten und Zeilen (z. B. je Frist) ihren eigenen Hauptknopf –
+deshalb prüft der Test je Ansicht Kopfzeile und Inhalt getrennt (höchstens einer oben,
+höchstens einer im Inhalt außerhalb von Formularen, Karten und Listen).
 
 ## „So geht's“ (Regel Ü6)
 

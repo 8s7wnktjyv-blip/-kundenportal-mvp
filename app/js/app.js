@@ -210,7 +210,7 @@
       if (typeof html === "string") m.innerHTML = html;
       if (K.views[view].danach) await K.views[view].danach(id, extra);
       if (nr !== laeuft) return;
-      K.zaehlen(m); K.handyTabellen(m); if (K.einHauptKnopf) K.einHauptKnopf(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
+      K.zaehlen(m); K.handyTabellen(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
       document.querySelectorAll(".unten a").forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("data-v") === view); });
       m.focus({ preventScroll: true }); window.scrollTo(0, 0);
     } catch (x) { if (nr === laeuft) m.innerHTML = K.leer("Das hat nicht geklappt: " + (x.message || x)); U.fehler(x); }

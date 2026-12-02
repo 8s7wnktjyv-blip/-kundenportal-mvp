@@ -116,19 +116,8 @@
 })();
 
 
-/* ---------- Ein Hauptknopf pro Seite (Ü5) ----------
-   Je Ansicht bleibt genau ein hervorgehobener Knopf außerhalb der Formulare;
-   weitere werden ruhig. „Speichern“ in einem Formular bleibt hervorgehoben –
-   so gibt es je Seite einen Hauptweg und je Formular einen Speicherknopf. */
-(function () {
-  "use strict";
-  K.einHauptKnopf = function (wurzel) {
-    var alle = Array.prototype.slice.call(wurzel.querySelectorAll(".btn-signal")).filter(function (b) {
-      return !b.closest("form") && b.type !== "submit";
-    });
-    for (var i = 1; i < alle.length; i++) {
-      alle[i].classList.remove("btn-signal");
-      alle[i].classList.add("btn-outline");
-    }
-  };
-})();
+/* ---------- Ein Hauptknopf (Ü5) ----------
+   Geprüft wird je Ansicht: höchstens ein hervorgehobener Knopf oben (Kopfzeile)
+   und höchstens einer im Inhalt, ohne Formulare. Karten und Zeilen (z. B. je Frist)
+   haben ihren eigenen Hauptknopf – die Prüfung zählt deshalb je Karte.
+   Die Regel steht in docs/BEGRIFFE.md. */

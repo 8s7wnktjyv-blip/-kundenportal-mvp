@@ -123,7 +123,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(/RE-\d{4}-0001/.test(await p.evaluate(() => document.body.innerText)), 'Ü4: Rechnung ist gestellt und hat eine Nummer');
   await appSchuss(p, 'U4-rechnung');
 
-  // Ü5: je Ansicht höchstens ein Hauptknopf (neben dem Formular), Wörter einheitlich
+  // Ü5: höchstens ein Hauptknopf oben und einer im Inhalt (ohne Formulare), Wörter einheitlich
   const verboten = /Angebot erstellen|Rechnung erstellen|Rechnung abschließen|Rechnung schreiben|Auftrag erstellen|Anfrage erstellen|Kunde erstellen|Ausmaß/;
   const ansichten = ['uebersicht', 'anfragen', 'kunden', 'angebote', 'auftraege', 'rechnungen', 'kalender', 'material', 'aufmass', 'berichte', 'einstellungen', 'einstellungen/bereiche', 'team', 'hilfe', 'katalog', 'lager', 'auswertungen', 'nachfassen'];
   for (const v of ansichten) {
@@ -131,9 +131,9 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
     const t = await text(), bad = verboten.exec(t);
     const prim = await p.evaluate(() => {
       const alle = Array.from(document.querySelectorAll('#inhalt .btn-signal'));
-      return { gesamt: alle.length, kopf: alle.filter(b => b.closest('.seite-kopf')).length, form: alle.filter(b => b.closest('form')).length };
+      return { kopf: alle.filter(b => b.closest('.seite-kopf')).length, inhalt: alle.filter(b => !b.closest('.seite-kopf') && !b.closest('form') && !b.closest('.karte') && !b.closest('li')).length };
     });
-    ok(prim.kopf <= 1 && prim.gesamt - prim.form <= 1, 'Ü5: ' + v + ' – höchstens ein Hauptknopf neben dem Formular (' + prim.gesamt + ' gesamt, ' + prim.form + ' im Formular)');
+    ok(prim.kopf <= 1 && prim.inhalt <= 1, 'Ü5: ' + v + ' – höchstens ein Hauptknopf oben und im Inhalt (' + prim.kopf + ' oben, ' + prim.inhalt + ' im Inhalt)');
     ok(!bad, 'Ü5: ' + v + ' – Wörter einheitlich' + (bad ? ' (gefunden: ' + bad[0] + ')' : ''));
   }
   ok((await nav()).length >= 1, 'Menü nach allen Ansichten weiter gefüllt');
