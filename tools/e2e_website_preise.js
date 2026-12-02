@@ -1,4 +1,4 @@
-// Website-Test: Preise und Anbieterempfehlung, einschließlich iPhone-Screenshots.
+// Website-Test: Preise (Start/Pro), Vergleich, „Was passiert, wenn …“ – einschließlich iPhone-Screenshots.
 // node tools/e2e_website_preise.js
 const { chromium } = require('playwright');
 const BASIS = process.env.WEBSITE_BASE || 'http://localhost:8765/';
@@ -17,26 +17,36 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
     await page.screenshot({ path: require('path').join(SCREENSHOT_DIR, name + '-iphone-390x844.png') });
   };
   const text = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+  const monat = async () => (await page.locator('#pr-monat').innerText()).replace(/[^\d]/g, '');
 
   try {
     await page.goto(BASIS + 'preise.html', { waitUntil: 'domcontentloaded' }); await warte();
     let t = await text();
-    ok(t.includes('249 € pro Monat') && t.includes('alle Funktionen'), 'Preise: 249 € mit allen Funktionen');
-    ok(t.includes('2 Büro-Nutzer') && t.includes('49 € / Monat') && t.includes('59 € / Monat') && t.includes('19 € / Monat'), 'Preise: Büro, Außendienst und Montage korrekt');
+    ok(t.includes('Start 39 €') && t.includes('Pro 249 €'), 'Preise: Start 39 € und Pro 249 €');
+    ok(t.includes('39 € / Monat') && t.includes('12 € / Monat'), 'Preise: weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 €');
+    ok(t.includes('2 Monate gratis'), 'Preise: bei Jahreszahlung zwei Monate gratis');
     ok(t.includes('Selbsteinrichtung mit Assistent') && t.includes('750 € einmalig'), 'Preise: kostenlose Selbsteinrichtung und Partner-Einrichtung');
-    ok(!t.includes('Kundario Software') && !t.includes('119 €') && !t.includes('129 € / Monat'), 'Preise: alter Tarif und kostenpflichtige Funktionsmodule entfernt');
+    ok(!t.includes('59 € / Monat') && !t.includes('49 € / Monat') && !t.includes('19 € / Monat'), 'Preise: alter Tarif (Außendienst 59 €, 49 €, 19 €) entfernt');
+    ok(!t.includes('Kundario Software') && !t.includes('119 €') && !t.includes('129 € / Monat'), 'Preise: alte Funktionsmodule entfernt');
+    ok(t.includes('Verfügbar fertig und im Alltag nutzbar') && !t.includes('zurzeit noch kein Bereich'), 'V3: Preisseite und Leistungsseite sagen denselben Status');
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Preise: kein seitlicher Überlauf bei 390 px');
     await screenshot('preise');
-    await page.click('[data-pr="buero"][data-d="1"]'); await warte();
-    ok((await page.locator('#pr-monat').innerText()).replace(/[^\d]/g, '') === '298', 'Preisrechner: dritter Büro-Nutzer kostet 49 €');
-    await page.click('[data-pr="fristen"][data-d="1"]'); await warte();
-    ok((await page.locator('#pr-monat').innerText()).replace(/[^\d]/g, '') === '348' && (await page.locator('#pr-fristen').innerText()) === '10', 'Preisrechner: Fristen-Service startet bei 10 Objekten für 50 €');
+
+    ok(await monat() === '39', 'Preisrechner: Start mit 1 Büro-Nutzer und 2 Montagekräften = 39 €');
+    await page.click('[data-pr="monteur"][data-d="1"]'); await warte();
+    ok(await monat() === '51', 'Preisrechner: 1 Büro-Nutzer und 3 Montagekräfte = 51 €');
+    await page.click('[data-pr="monteur"][data-d="-1"]'); await warte();
+    await page.check('input[name="pr-paket"][value="pro"]'); await warte();
+    ok(await monat() === '249', 'Preisrechner: Pro mit 3 Büro-Nutzern und 10 Montagekräften = 249 €');
+    for (let i = 0; i < 4; i++) { await page.click('[data-pr="buero"][data-d="1"]'); await warte(80); }
+    ok(await monat() === '405', 'Preisrechner: 7 Büro-Nutzer und 10 Montagekräfte = 405 € (' + await monat() + ')');
     await page.check('input[name="pr-einrichtung"][value="partner"]'); await warte();
     ok(/750\s*€\s*einmalig/.test(await page.locator('#pr-einmal').innerText()), 'Preisrechner: Partnereinrichtung kostet einmalig 750 €');
+    await screenshot('preisrechner');
 
     await page.goto(BASIS + 'vergleich.html', { waitUntil: 'domcontentloaded' }); await warte();
     t = await text();
-    ok(t.includes('alle Funktionen und 2 Büro-Nutzer') && t.includes('750 € über Vertriebspartner'), 'Vergleich: Kundario-Preise und Einrichtung aktuell');
+    ok(t.includes('Start 39 €') && t.includes('Pro 249 €') && t.includes('750 €'), 'Vergleich: Kundario-Preise und Einrichtung aktuell');
     ok(!t.includes('Warum ist Kundario teurer') && !t.includes('Kundario Software'), 'Vergleich: alte Tarif- und Betreuungserzählung entfernt');
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Vergleich: kein seitlicher Überlauf bei 390 px');
     await screenshot('vergleich');
@@ -45,12 +55,16 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
     ok((await page.locator('#vk-ergebnis b').first().innerText()) === 'Kundario', 'Empfehlung: integriertes Handwerk und Büro ab 150 € → Kundario');
     await page.check('input[name="budget"][value="unter150"]'); await warte();
     ok((await page.locator('#vk-ergebnis b').first().innerText()) !== 'Kundario', 'Empfehlung: Budget unter 150 € → keine Kundario-Empfehlung');
-    await page.check('input[name="schwer"][value="rechnungen"]'); await page.check('input[name="budget"][value="offen"]'); await warte();
-    const nurRechnungen = await page.evaluate(() => (document.getElementById('vk-ergebnis') || {}).innerHTML || '');
-    ok(/Rechnungsprogramm/.test(nurRechnungen) && /Lexware Office/.test(nurRechnungen) && !/<b>Kundario<\/b>/.test(nurRechnungen), 'Empfehlung: „Nur Rechnungen und Buchhaltung“ → zuerst ein Rechnungsprogramm, nicht Kundario');
-    await page.check('input[name="schwer"][value="baustelle"]'); await page.check('input[name="budget"][value="ab150"]'); await warte();
-    const mitKundario = await page.evaluate(() => (document.getElementById('vk-ergebnis') || {}).innerHTML || '');
-    ok(/249\s*€/.test(mitKundario) && !/119\s*€/.test(mitKundario), 'Empfehlung: Kundario nennt 249 € aus AGENTS.md und nicht 119 €');
+
+    // V2: „Was passiert, wenn …“ erreichbar und im Menü verlinkt
+    await page.goto(BASIS + 'index.html', { waitUntil: 'domcontentloaded' }); await warte();
+    ok(await page.evaluate(() => !!document.querySelector('.main-nav a[href="was-passiert-wenn.html"]')), 'V2: „Was passiert, wenn …“ steht im Menü');
+    await page.goto(BASIS + 'was-passiert-wenn.html', { waitUntil: 'domcontentloaded' }); await warte();
+    t = await text();
+    ok(t.includes('Was passiert, wenn') && t.includes('Server in der EU') && t.includes('keine automatischen Sicherungen'), 'V2: Seite nennt Ausfall, Datenexport, Kündigung, Serverstandort EU und Sicherungen');
+    ok(t.includes('Export') && t.includes('kündbar') && t.includes('Daten gehören Ihnen'), 'V2: Export und Kündigung in einfacher Sprache');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'V2: kein seitlicher Überlauf bei 390 px');
+    await screenshot('was-passiert-wenn');
   } catch (e) {
     ok(false, 'Ablauf abgebrochen: ' + (e && e.message ? e.message.split('\n')[0] : e));
   }

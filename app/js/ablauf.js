@@ -31,12 +31,12 @@
       angenommen: an && an.status === "gesendet" ? B("erinnern", an.id, "Erinnerung senden") : "",
       auftrag: angenommen && !au && an ? B("auftragAusAngebot", an.id, "Auftrag anlegen") : "",
       ausfuehrung: au && K.darf("berichte") ? L("#/berichte/neu/" + au.id, "Bericht schreiben") : "",
-      rechnung: au && !re && K.darf("rechnungen") ? B("rechnungAusAuftrag", au.id, "Schlussrechnung erstellen", ' data-art="schluss"') : re && re.status === "entwurf" ? L("#/rechnungen/" + re.id, "Zur Rechnung") : "",
+      rechnung: au && !re && K.darf("rechnungen") ? B("rechnungAusAuftrag", au.id, "Schlussrechnung stellen", ' data-art="schluss"') : re && re.status === "entwurf" ? L("#/rechnungen/" + re.id, "Zur Rechnung") : "",
       bezahlt: re && (re.status === "gestellt" || re.status === "teilbezahlt") && K.darf("rechnungen") ? B("zahlung", re.id, "Zahlung erfassen") : ""
     };
     return [
       { n: "Anfrage", fertig: !!(k.anfrage || an || au), link: k.anfrage ? "#/anfragen/" + k.anfrage.id : null },
-      { n: "Angebot", knopf: kn.angebot, fertig: !!(an && an.status !== "entwurf") || !!au, link: an ? "#/angebote/" + an.id : null, tun: k.anfrage && !an ? "Angebot erstellen" : an && an.status === "entwurf" ? "Angebot senden" : null },
+      { n: "Angebot", knopf: kn.angebot, fertig: !!(an && an.status !== "entwurf") || !!au, link: an ? "#/angebote/" + an.id : null, tun: k.anfrage && !an ? "Angebot anlegen" : an && an.status === "entwurf" ? "Angebot senden" : null },
       { n: "Angenommen", knopf: kn.angenommen, fertig: angenommen, link: an ? "#/angebote/" + an.id : null, tun: an && an.status === "gesendet" ? "Nachfassen" : null },
       { n: "Auftrag", knopf: kn.auftrag, fertig: !!au, link: au ? "#/auftraege/" + au.id : null, tun: angenommen && !au ? "Auftrag anlegen" : null },
       { n: "Ausführung", knopf: kn.ausfuehrung, fertig: !!au && (au.status === "abgeschlossen" || ber.some(function (b) { return b.status !== "entwurf"; }) || !!re), link: au ? "#/auftraege/" + au.id + (ber.length ? "/berichte" : "") : null, tun: au ? "Ausführen und Bericht unterschreiben lassen" : null },

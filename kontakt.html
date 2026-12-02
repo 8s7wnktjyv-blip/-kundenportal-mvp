@@ -140,6 +140,20 @@
             <label for="f-nachricht">Nachricht <span class="opt">(optional)</span></label>
             <textarea id="f-nachricht" name="nachricht" placeholder="z. B. Wie viele Anfragen bekommen Sie pro Woche? Wo hakt es gerade?"></textarea>
           </div>
+          <div class="form-row">
+            <label for="f-rueckruf"><input type="checkbox" id="f-rueckruf" name="rueckruf"> Rückruf gewünscht – rufen Sie mich an</label>
+          </div>
+          <div class="form-row">
+            <label for="f-zeitfenster">Zeitfenster für den Rückruf</label>
+            <select id="f-zeitfenster" name="zeitfenster">
+              <option>heute 14–16 Uhr</option>
+              <option>heute 16–18 Uhr</option>
+              <option>morgen 8–10 Uhr</option>
+              <option>morgen 14–16 Uhr</option>
+              <option>egal wann</option>
+            </select>
+            <p class="opt">Der Rückruf-Wunsch geht zusammen mit Ihrer Nachricht an mich – ich rufe im gewählten Zeitfenster an.</p>
+          </div>
           <!-- Unsichtbares Feld gegen Spam-Bots – bitte nicht entfernen -->
           <div class="hp" aria-hidden="true"><label for="f-gotcha">Nicht ausfüllen</label><input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
           <label class="consent" for="f-datenschutz">

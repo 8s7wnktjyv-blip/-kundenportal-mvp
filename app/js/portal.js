@@ -43,6 +43,8 @@
     el.innerHTML = '<header class="p-kopf"><span class="p-betrieb">' + h(b.name) + "</span><h1>Rechnung " + h(r.nr) + "</h1><p>vom " + U.datum(r.datum) + " · " + (offen > 0 ? "offen " + U.eur(offen) + ", fällig " + U.datum(r.faellig) : "bezahlt – vielen Dank") + "</p></header>" +
       '<section class="karte">' + tabelle(r.positionen, r.mwst, r.steuerfall) + "</section>" +
       (offen > 0 && b.iban ? '<section class="karte"><h2>Überweisung</h2><dl class="daten"><dt>Empfänger</dt><dd>' + h(b.name) + "</dd><dt>IBAN</dt><dd>" + h(b.iban) + "</dd>" + (b.bic ? "<dt>BIC</dt><dd>" + h(b.bic) + "</dd>" : "") + "<dt>Betrag</dt><dd>" + U.eur(offen) + "</dd><dt>Verwendungszweck</dt><dd>" + h(r.nr) + "</dd></dl></section>" : "") +
+      // Online bezahlen ist vorbereitet und bleibt ausgeschaltet: ohne Freigabe im Betrieb kein Link
+      (offen > 0 && r.zahlungslink && ((b.kalkulation || {}).zahlungslink || {}).aktiv === true ? '<section class="karte"><h2>Online bezahlen</h2><p>Sie können die Rechnung auch online bezahlen.</p><a class="btn btn-signal" href="' + h(r.zahlungslink) + '" target="_blank" rel="noopener">Jetzt bezahlen</a></section>' : "") +
       '<div class="knoepfe"><button class="btn btn-outline" id="drucken">Drucken / PDF</button></div>' + fuss(b);
     document.getElementById("drucken").onclick = function () { U.drucken(U.rechnungsDoc(r, b, d.kunde, { rechnung: "Rechnung", abschlag: "Abschlagsrechnung", schluss: "Schlussrechnung", gutschrift: "Gutschrift" }[r.art]), "Rechnung " + r.nr); };
   }
@@ -56,6 +58,8 @@
       '<div class="raster">' + U.feld("strasse", "Straße und Hausnummer", "", { max: 150 }) + U.feld("plz", "PLZ", "", { max: 5, attr: ' inputmode="numeric" pattern="\\d{5}"' }) + U.feld("ort", "Ort", q.ort || "", { max: 100 }) + "</div>" + U.feld("betreff", "Worum geht es?", q.betreff || "", { pflicht: true, max: 200, ph: "z. B. 3 Fenster tauschen" }) + U.feld("text", "Beschreibung", q.text || "", { typ: "textarea", zeilen: 5, max: 5000 }) +
       '<p class="hp" aria-hidden="true"><label>Bitte leer lassen <input name="website" tabindex="-1" autocomplete="off"></label></p>' +
       U.feld("ok", "Ich bin einverstanden, dass " + b.name + " meine Angaben zur Bearbeitung der Anfrage speichert und mich dazu kontaktiert.", false, { typ: "checkbox", attr: " required" }) +
+      U.feld("rueckruf", "Rückruf gewünscht – " + b.name + " ruft mich an", false, { typ: "checkbox" }) +
+      U.feld("zeitfenster", "Zeitfenster für den Rückruf", "heute 14–16 Uhr", { optionen: ["heute 8–10 Uhr", "heute 10–12 Uhr", "heute 14–16 Uhr", "heute 16–18 Uhr", "morgen 8–10 Uhr", "morgen 10–12 Uhr", "morgen 14–16 Uhr", "egal wann"] }) +
       '<div class="knoepfe"><button class="btn btn-signal" type="submit">Anfrage senden</button></div></form></section>' + fuss(b);
     var f = document.getElementById("anfrage");
     f.onsubmit = async function (e) {
@@ -65,6 +69,7 @@
       if (v("website")) { el.innerHTML = '<section class="karte"><h1>Danke!</h1></section>'; return; }   // Spam-Falle
       var btn = f.querySelector("button[type=submit]"); btn.disabled = true;
       try { await DB.rpc("anfrage_einreichen", { p_token: token, p_name: v("name"), p_email: v("email"), p_telefon: v("telefon"), p_ort: [v("strasse"), [v("plz"), v("ort")].filter(Boolean).join(" ")].filter(Boolean).join(", "), p_betreff: v("betreff"), p_text: v("text"), p_art: "privat" });
+        if (v("rueckruf")) await DB.rpc("anfrage_rueckruf_setzen", { p_token: token, p_rueckruf: true, p_zeitfenster: v("zeitfenster") }).catch(function () { /* freiwillig */ });
         el.innerHTML = '<section class="karte ok-box"><h1>Danke, Ihre Anfrage ist angekommen.</h1><p>' + h(b.name) + " meldet sich bei Ihnen" + (b.telefon ? ". Eilig? " + h(b.telefon) : "") + ".</p></section>" + fuss(b); }
       catch (x) { btn.disabled = false; U.fehler(x); }
     };

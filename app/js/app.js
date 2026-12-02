@@ -180,10 +180,10 @@
     var c = K.ctx;
     $("#app").innerHTML =
       '<header class="leiste"><button class="menue-knopf" data-menue aria-label="Menü">☰</button><a class="logo" href="#/uebersicht"><span class="logo-k">k.</span><span><b>Kundario</b><small>' + h(c.betrieb.name) + "</small></span></a>" +
-        (DB.modus === "lokal" ? '<span class="pill warn" title="Daten nur in diesem Browser">Testmodus</span>' : "") +
+        (DB.modus === "lokal" ? '<span class="testpunkt" role="status" title="Testmodus: Daten nur in diesem Browser" aria-label="Testmodus"></span>' : "") +
         (K.istVerwaltung() ? "" : '<form class="leiste-suche" data-f="sucheKopf" role="search"><input type="search" name="q" placeholder="Suchen …" aria-label="Suchen"></form>') + '<div class="leiste-rechts"><span class="ich">' + h(c.ich.name) + " · " + h(K.rolleName[c.ich.rolle]) + '</span><button class="btn btn-outline klein" data-abmelden>Abmelden</button></div></header>' +
       '<nav class="nav" aria-label="Bereiche">' + (K.istVerwaltung() ? "" : '<div class="nav-modus" role="group" aria-label="Menü"><button type="button" data-navmodus="einfach">Einfach</button><button type="button" data-navmodus="alle">Alle</button></div>') + (K.istVerwaltung() ? NAV_HV : NAV).map(function (g) {
-        var items = g[1].filter(function (x) { return K.darf(x[0]); }); if (!items.length) return "";
+        var items = g[1].filter(function (x) { return K.navDarf ? K.navDarf(x[0]) : K.darf(x[0]); }); if (!items.length) return "";
         var einf = function (v) { return K.istVerwaltung() || NAV_EINFACH.indexOf(v) > -1; }, voll = items.every(function (x) { return !einf(x[0]); });
         return '<div class="nav-gruppe' + (voll ? " nav-voll" : "") + '"><span>' + h(g[0]) + "</span>" + items.map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '"' + (einf(x[0]) ? "" : ' class="nav-voll"') + ">" + h(x[1]) + "</a>"; }).join("") + "</div>";
       }).join("") + '<p class="nav-fuss"><span id="nav-sonder"></span><a href="#" data-abmelden>Abmelden</a> · <a href="../datenschutz.html" target="_blank">Datenschutz</a> · <a href="../impressum.html" target="_blank">Impressum</a></p></nav>' +
@@ -210,7 +210,7 @@
       if (typeof html === "string") m.innerHTML = html;
       if (K.views[view].danach) await K.views[view].danach(id, extra);
       if (nr !== laeuft) return;
-      K.zaehlen(m); K.handyTabellen(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
+      K.zaehlen(m); K.handyTabellen(m); if (K.einHauptKnopf) K.einHauptKnopf(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
       document.querySelectorAll(".unten a").forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("data-v") === view); });
       m.focus({ preventScroll: true }); window.scrollTo(0, 0);
     } catch (x) { if (nr === laeuft) m.innerHTML = K.leer("Das hat nicht geklappt: " + (x.message || x)); U.fehler(x); }

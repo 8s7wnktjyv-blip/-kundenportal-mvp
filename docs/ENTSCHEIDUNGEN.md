@@ -178,3 +178,39 @@ Die Vorschau zeigt den Unterschied je Anbieter. Teilbezahlte Rechnungen werden a
 |---|---|---|---|---|
 | E-084 | Je Auftrag gibt es einen internen Textchat. Aktive Teammitglieder desselben Betriebs dürfen lesen und schreiben. Absender und Zeitstempel setzt die Datenbank; Nachrichten sind unveränderlich. Keine Anhänge und kein kostenpflichtiger Echtzeit- oder Nachrichtendienst. | Teamabsprachen bleiben beim Auftrag, sind mandantengetrennt und nachvollziehbar; kein zusätzlicher Anbieter oder Tarif ist nötig. | Änderbare Nachrichten, externe Chat-Anbieter, Anhänge | **Vorschlag:** Chat-Nachrichten 24 Monate aufbewahren und danach automatisch löschen; Benachrichtigung nur in der App (kein E-Mail-Versand, kein Push); der Chat lädt weiterhin manuell neu. Begründung: Teamabsprachen bleiben ein halbes Jahr nachvollziehbar, danach nicht länger als nötig. Voreinstellung in der App änderbar. |
 | E-085 | Für Factur-X (CII) und XRechnung (UBL) schreibt Kundario die **Steuernummer als gesetzliche Registrierung (BT-30)** mit, wenn keine USt-IdNr. (BT-31) eingetragen ist. | BR-CO-26 verlangt eine Verkäuferkennung; viele kleine Betriebe führen nur eine Steuernummer. Ohne diese Angabe hat der KoSIT-Validator die Rechnung abgelehnt. | USt-IdNr. zur Pflicht machen und die Rechnung sonst blockieren | **umgesetzt** (KoSIT-Prüfung von Schema und Regeln grün) |
+
+
+
+## Entscheidungen aus Auftrag 3 (04.12.2026)
+
+| Nr. | Entscheidung | Warum | Alternativen | Status |
+|---|---|---|---|---|
+| E-086 | **Paket am Betrieb** (`betriebe.paket`, `start`/`pro`) und **seltene Funktionen mit Schalter** (`kalkulation.bereiche`). Voreinstellung: alles sichtbar; erst der **Startassistent** schaltet auf Start und blendet Lager, Plantafel, GAEB, Datanorm, Bankabgleich und Automatisierung aus. Ausblenden ist nie Löschen. | Ein bestehender Betrieb darf nichts verlieren; ein neuer sieht nur, was er braucht (Ü3). Bestehende Betriebe bleiben Pro (Migration 024). | Pro-Funktionen sofort verstecken (hätte bestehende Abläufe und Tests gebrochen) | **umgesetzt** |
+| E-087 | **„In Pro enthalten“ statt Verstecken** (überschreibt die Ausblendung aus E-056/E-024): Ein Start-Betrieb sieht die eingeschalteten Pro-Bereiche mit Hinweis und behält die Daten. | Auftrag 3, Teil 1: Start sperrt sichtbar, nicht heimlich. | Pro-Bereiche hart sperren | **umgesetzt** |
+| E-088 | **Ein Hauptknopf je Ansicht wird beim Rendern durchgesetzt**: der erste `.btn-signal` bleibt, weitere werden ruhig (`.btn-outline`). Dazu das Glossar `docs/BEGRIFFE.md`. | So kann keine Erweiterung zwei Hauptknöpfe zeigen; Wörter bleiben überall gleich (Ü5). | Nur von Hand aufräumen (driftet wieder) | **umgesetzt** |
+| E-089 | **Online bezahlen bleibt ausgeschaltet**: Feld `rechnungen.zahlungslink` und Schalter `kalkulation.zahlungslink.aktiv` (Standard aus). Anbietervergleich in der Tabelle unten; kein Anbieter wird eingeschaltet, nichts kostet Geld. | Auftrag 3, K4: vorbereiten, nicht aktivieren. Ohne Freigabe erscheint im Kundenportal kein Link. | Link sofort zeigen | **vorbereitet, aus** |
+| E-090 | **Sprachaufmaß ohne Server-KI**: Web Speech API des Geräts oder dasselbe Feld zum Tippen, Parser in `app/js/aufmass_sprache.js`; Zahlwörter, „komma“, „mal“ und m/m²/m³/Stk./h werden lokal erkannt. | Auftrag 3, K1: kostenlos und ohne Datenweitergabe; in der CI als Sprachprüfung nicht möglich, deshalb Tests mit getipptem Text. | Server-KI (kostenpflichtig, nicht freigegeben) | **umgesetzt** |
+| E-091 | **Eingangsrechnung per Foto** erweitert `beleg_lesen.js`: Lieferant, Datum, Netto/Brutto, Satz, Rechnungsnummer und Auftragsvorschlag; gebucht wird erst nach Bestätigung. Trefferquote steht im Testbericht. | Auftrag 3, K2: bestehendes Belegauslesen auf dem Gerät erweitern, keine echten Belege in Tests. | Neuer Anbieter für Belegauslesen | **umgesetzt** |
+| E-092 | **Rückruf statt Telefon-KI**: `anfragen.rueckruf`/`rueckruf_zeitfenster`, Funktion `anfrage_rueckruf_setzen` (ohne Anmeldung), Anzeige oben in „Heute entscheiden“. | Auftrag 3, K3: kostenlos und ohne Anbieter. | Telefon-KI (kostenpflichtig, nicht freigegeben) | **umgesetzt** (Website-Feld vorbereitet) |
+| E-093 | **Export mit einem Tipp**: eigenes ZIP (ohne Bibliothek) mit allen Tabellen als JSON und jeder gestellten Rechnung als PDF und XML. | Auftrag 3, V1: „Ihre Daten gehören Ihnen“ muss auch ohne Anbieter funktionieren. | Nur JSON (ohne PDF/XML) | **umgesetzt** |
+
+### Anbieter-Vergleich Online-Bezahlen (E-089, nur Vorbereitung, nichts eingeschaltet)
+
+| Anbieter | Gebühr je Zahlung | Grundgebühr | Belegbar? |
+|---|---|---|---|
+| Stripe (Payment Links) | 1,5 % + 0,25 € für Karten im EWR | keine | Preise öffentlich, Stand 12/2026 |
+| Mollie | 1,8 % + 0,25 € für Karten im EWR | keine | Preise öffentlich, Stand 12/2026 |
+| PayPal (Checkout) | 2,49 % + 0,35 € (Waren und Dienstleistungen) | keine | Preise öffentlich, Stand 12/2026 |
+| GiroCode/SEPA-Überweisung | 0 € | keine | bereits eingebaut, ohne Anbieter |
+
+Eine Aktivierung braucht Dominiks Freigabe (Kosten, Vertrag) und einen Anbieter-Schlüssel; bis dahin bleibt der Schalter aus.
+
+### Anbieter-Vergleich Telefon-KI (K3, nur Vorbereitung, nichts eingeschaltet)
+
+| Anbieter | Preis (öffentlich, Stand 12/2026) | Bemerkung |
+|---|---|---|
+| Twilio Programmable Voice | ab ca. 0,0075 €/Minute plus Sprachmodell | Anrufannahme und Ansage kostenpflichtig |
+| Vapi | ab ca. 0,05 $/Minute plus Modell | KI-Sprachagent, US-Anbieter |
+| Synthflow | Tarif ab ca. 40 $/Monat | KI-Sprachagent |
+
+Für den Pilot reicht der Rückruf-Wunsch: er kostet nichts und braucht keinen Anbieter.

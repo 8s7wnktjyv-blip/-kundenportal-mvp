@@ -199,7 +199,7 @@
     }
     var STANDARD = {
       betriebe: { stundensatz: 64, mwst: 19, zahlungsziel_tage: 14, angebot_gueltig_tage: 30, nachfass_tage: [3, 7, 14], nachfassen_automatisch: false, zaehler: {} },
-      anfragen: { status: "neu", kanal: "telefon" }, kunden: { art: "privat", bewertung_ok: true, ansprechpartner_liste: [] },
+      anfragen: { status: "neu", kanal: "telefon", rueckruf: false, rueckruf_zeitfenster: null }, kunden: { art: "privat", bewertung_ok: true, ansprechpartner_liste: [] },
       angebote: { status: "entwurf", positionen: [], mwst: 19, netto: 0, brutto: 0, erinnert: 0, steuerfall: "normal", portal_aktiv: true }, auftraege: { status: "geplant", wert_netto: 0, kalk: {}, portal_aktiv: true },
       termine: { art: "ausfuehrung", mitarbeiter: [], kunde_sichtbar: true }, aufgaben: { erledigt: false }, berichte: { art: "regie", status: "entwurf", stunden: 0, arbeitsstunden: 0, anwesende: [], material: [], material_euro: 0, zusatzleistung: false, fotos: [] }, maengel: { status: "offen", fotos: [] }, kolonnen: { aktiv: true }, kolonnen_mitglieder: {}, 
       rechnungen: { status: "entwurf", art: "rechnung", positionen: [], mwst: 19, netto: 0, brutto: 0, mahnstufe: 0, steuerfall: "normal", lohn_netto: 0, portal_aktiv: true }, material: { status: "warenkorb", einheit: "Stk.", menge: 1 },
@@ -539,6 +539,13 @@
             art: a.p_art, menge: mw, grund: String(a.p_grund || "").trim() || null,
             auftrag_id: a.p_auftrag || null, beleg: a.p_beleg || null, erstellt_von: ich() && ich().id });
           lx.bestand = neu0; speichere(); return { lager: lx.id, bestand: neu0 };
+        }
+        if (fn === "anfrage_rueckruf_setzen") {      // wie Migration 024, nur im Browser
+          var rt = String(a.p_token || ""), rb = T("betriebe").filter(function (x) { return x.anfrage_token === rt && x.gewerk !== "Hausverwaltung"; })[0];
+          if (!rb || rt.length < 24 || a.p_rueckruf !== true) return false;
+          var ra = T("anfragen").filter(function (x) { return x.betrieb_id === rb.id && Date.now() - new Date(x.created_at).getTime() < 10 * 60 * 1000; }).sort(function (x, y) { return x.created_at < y.created_at ? 1 : -1; })[0];
+          if (!ra) return false;
+          ra.rueckruf = true; ra.rueckruf_zeitfenster = String(a.p_zeitfenster || "").trim() || null; speichere(); return true;
         }
         throw Fehler("Unbekannte Funktion " + fn);
       },

@@ -152,6 +152,8 @@
     await doc.attach(new TextEncoder().encode(xml), "factur-x.xml", { mimeType: "text/xml", description: "Factur-X EN 16931 invoice data", creationDate: today, modificationDate: today, afRelationship: PDF.AFRelationship.Alternative });
     return doc.save({ useObjectStreams: false });
   };
+  // Für den Gesamtexport (V1): dieselbe PDF/A-3b-Rechnung als Bytes
+  K.zugferdPdf = async function (r, k, b) { return pdfBytes(r, k || {}, b || K.ctx.betrieb); };
   K.aktion.zugferd = async function (el) {
     var r = await DB.eins("rechnungen", el.dataset.id);
     if (!r || r.status === "entwurf" || r.status === "storniert") throw new Error("Nur eine gestellte, nicht stornierte Rechnung kann als ZUGFeRD erstellt werden.");

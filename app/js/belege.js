@@ -122,8 +122,14 @@
     });
     return K._tess;
   };
-  // Lieferant, Datum und Betrag aus dem gelesenen Text vorschlagen – der Nutzer bestätigt
+  // Lieferant, Datum, Betrag und Nummer aus dem gelesenen Text vorschlagen –
+  // der Nutzer bestätigt. Die Erkennung selbst steht in beleg_lesen.js (K2).
   K.belegErkennen = function (text) {
+    var e = K.belegErkennenAlt(text), neu = window.KBelegLesen ? KBelegLesen.erkennen(text) : {};
+    ["lieferant", "nr", "datum", "brutto", "netto", "ust", "satz"].forEach(function (k) { if ((e[k] == null || e[k] === "") && neu[k] != null && neu[k] !== "") e[k] = neu[k]; });
+    return e;
+  };
+  K.belegErkennenAlt = function (text) {
     var t = String(text || "").replace(/\u00a0/g, " "), e = { datum: U.isoTag() };
     var mSumme = /(gesamt|summe|endbetrag|zu zahlen|zahlbetrag|betrag)\w*[^0-9]{0,24}(\d{1,3}(?:[.\s]\d{3})*,\d{2})/i.exec(t), betraege = (t.match(/\d{1,3}(?:[.\s]\d{3})*,\d{2}/g) || []).map(function (x) { return U.zahl(x); }).filter(function (x) { return x > 0; });
     var summe = mSumme ? U.zahl(mSumme[2]) : betraege.length ? Math.max.apply(null, betraege) : null;
@@ -156,6 +162,11 @@
     var f = r.dlg.querySelector("input[type=file]").files[0]; if (!f) return;
     var pfad = await dateiHoch(f).catch(function () { return null; });
     var erkannt = await K.belegOcr(f).catch(function (x) { U.toast((x && x.message) || "Texterkennung hat nicht geklappt – bitte selbst eintragen.", "fehler"); return {}; });
+    if (window.KBelegLesen && erkannt) {
+      var offene = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "abgeschlossen"] }, limit: 100 }).catch(function () { return []; });
+      var av = KBelegLesen.auftragVorschlag(String(f.name || "") + " " + (erkannt.lieferant || ""), offene);
+      if (av) { erkannt.auftrag_id = av.auftrag.id; U.toast("Auftrag vorgeschlagen: " + av.auftrag.nr + " (" + av.grund + ")."); }
+    }
     var o = await belegDialog(null, Object.assign({ quelle: "foto", datei: pfad }, erkannt));
     if (o) { U.toast("Beleg gespeichert – bitte Lieferant, Datum und Betrag geprüft."); K.neuLaden(); }
   };

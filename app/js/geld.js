@@ -213,7 +213,7 @@
       var frueher = alte.filter(function (x) { return x.art === "abschlag"; });
       var bisher = frueher.reduce(function (s, x) { return s + (+x.netto || 0); }, 0);
       var rest = Math.round((wert - bisher) * 100) / 100;
-      if (!(rest > 0)) throw new Error("Alle Abschläge sind bereits gestellt. Jetzt die Schlussrechnung erstellen.");
+      if (!(rest > 0)) throw new Error("Alle Abschläge sind bereits gestellt. Jetzt die Schlussrechnung stellen.");
       var anteil = Math.min(30, Math.round(rest / wert * 100));
       var n = frueher.length + 1;
       pos.push({ id: U.uuid(), typ: "pos", text: n + ". Abschlag " + U.zahlText(anteil) + " % auf Auftrag " + au.nr + " – " + au.titel, menge: 1, einheit: "pausch.", preis: Math.min(Math.round(wert * anteil) / 100, rest) });

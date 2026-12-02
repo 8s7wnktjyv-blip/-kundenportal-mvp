@@ -525,3 +525,13 @@ tr.nk-drueber td:nth-child(4) { color: var(--rot); font-weight: 700; }
 .anbindung { padding-top: 14px; }
 .anbindung + .anbindung { margin-top: 16px; border-top: 1px solid var(--line); }
 .anbindung h3 { margin-top: 0; }
+
+
+/* Testmodus nur als kleiner Punkt (Ü8) und seltene Bereiche (Ü3/P2) */
+.testpunkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .5; margin: 0 4px 0 8px; vertical-align: middle; }
+.bereiche-liste .bereich-zeile { display: block; margin: 0 0 14px; }
+.bereich-zeile .chk { display: block; }
+.bereich-zeile .pill { margin-left: 6px; vertical-align: middle; }
+.bereich-zeile p { margin: 4px 0 0; color: var(--t-seide, inherit); font-size: .92rem; }
+.start-assistent .liste { margin: 12px 0 16px; }
+.pro-band { align-items: center; }
