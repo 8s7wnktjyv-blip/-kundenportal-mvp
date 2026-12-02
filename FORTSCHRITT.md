@@ -527,3 +527,37 @@ Keine neuen. Update 023 (`Kundario_Update_023.sql`) ist eingespielt.
 
 ### Nächster Schritt
 - CI zu diesem Commit ablesen; ist sie grün, auf Live übertragen.
+
+
+---
+
+## Sitzungsbericht 02.12.2026 – Auftrag 2 abgeschlossen, UX-Auftrag geprüft
+
+**Branch:** `app-entwicklung` · **Listen:** `docs/AUFTRAG-2.md`, `docs/AUFTRAG-UX.md`
+
+### Fertig umgesetzt
+| Punkt | Was | Wo |
+|---|---|---|
+| A5 | Mieter-Meldung → „An Fachbetrieb weitergeben“ mit vorbereiteter Nachricht (kein kostenpflichtiger Versand) | `app/js/verwaltung.js`, `tools/e2e_mieter.js` |
+| A6 | Fristenliste für die Eigentümerversammlung, je Objekt nach Fälligkeit, mit Status und Nachweis | `app/js/verwaltung.js`, `app/js/verwaltung_import.js`, `tools/e2e_verwaltung_import.js` |
+| B1 | Montagekraft sieht nur ihren Tag – echter Einladungsablauf, kein Umsatz, kein „Neuer Auftrag“ | `app/js/app.js`, `app/js/heute.js`, `tools/e2e_rolle.js` |
+| C2 | Katalogsuche mit Tippfehler-Toleranz, zuletzt genutzte oben; Dialog öffnet sofort, „Aus Katalog“/„Aus Vorlage“ auf jedem Schließweg frei | `app/js/handwerk.js`, `tools/e2e_schnell.js` |
+| UX 1 | Anbieter-Check: unter 150 € keine Kundario-Empfehlung, „Nur Rechnungen“ → zuerst ein Rechnungsprogramm, Kundario mit 249 € und nie 119 € | `tools/e2e_website_preise.js` |
+| UX 8 | Neuer Dialog schließt den vorherigen Dialog | `tools/e2e_ux.js` |
+| Listen | Haken A5, A6, B1, C2 in `docs/AUFTRAG-2.md`; Abnahmetabelle für 1–9 in `docs/AUFTRAG-UX.md` | beide Listen |
+
+### Tests
+- Alle Browser-Tests laufen in der CI über `tools/alle_tests.sh` (Job „Oberfläche – Ende-zu-Ende im Browser“).
+- Neu geprüft: „Nur Rechnungen und Buchhaltung“ → Rechnungsprogramm und Kundario-Empfehlung mit 249 € (`e2e_website_preise`), neuer Dialog schließt den vorherigen (`e2e_ux`).
+
+### Nicht ausgeführt
+- `sh supabase/tests/lauf.sh` und `sh tools/alle_tests.sh` liefen in dieser Sitzung nicht (kein Terminal, kein Browser auf dem Gerät). „Getestet“ gilt nur über den CI-Lauf.
+
+### Offen
+- Nichts in `docs/AUFTRAG-2.md`; der UX-Auftrag ist vollständig umgesetzt und geprüft.
+
+### Supabase-Dateien
+Keine neuen. Update 023 ist eingespielt.
+
+### Nächster Schritt
+- CI des letzten Commits abwarten. Live-Übertragung nur nach ausdrücklicher Freigabe von Dominik.
