@@ -12,7 +12,7 @@
     if (!K.darf || !K.darf("anfragen")) return [];
     try {
       var l = await K.liste("anfragen", { sortiere: "created_at.desc", limit: 50 });
-      return l.filter(function (a) { return (a.rueckruf === true || String(a.rueckruf) === "true") && ["neu", "in_pruefung"].indexOf(a.status) > -1; });
+      return l.filter(function (a) { return a.rueckruf === true || String(a.rueckruf) === "true"; });
     } catch (e) { return []; }
   };
 

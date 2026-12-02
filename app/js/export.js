@@ -67,7 +67,7 @@
     var km = {}; (daten.tabellen.kunden || []).forEach(function (k) { km[k.id] = k; });
     for (var j = 0; j < re.length; j++) {
       var r = re[j], name = String(r.nr || ("rechnung-" + j)).replace(/[^\w.\-]+/g, "_"), k = r.kunde_id ? km[r.kunde_id] : {};
-      try { dateien.push({ name: "rechnungen/" + name + ".xml", daten: bytes(K.zugferdXml(r, k)) }); } catch (e) { dateien.push({ name: "rechnungen/" + name + ".xml.fehler.txt", daten: bytes("E-Rechnung nicht erzeugt: " + (e && e.message || e)) }); }
+      try { dateien.push({ name: "rechnungen/" + name + ".xml", daten: bytes(K.zugferdXml(r, k, b)) }); } catch (e) { dateien.push({ name: "rechnungen/" + name + ".xml.fehler.txt", daten: bytes("E-Rechnung nicht erzeugt: " + (e && e.message || e)) }); }
       if (mitPdf === false || !K.zugferdPdf) continue;
       try { dateien.push({ name: "rechnungen/" + name + ".pdf", daten: new Uint8Array(await K.zugferdPdf(r, k, b)) }); }
       catch (e) { dateien.push({ name: "rechnungen/" + name + ".pdf.fehler.txt", daten: bytes("PDF nicht erzeugt: " + (e && e.message || e)) }); }

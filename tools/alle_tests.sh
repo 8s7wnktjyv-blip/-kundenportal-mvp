@@ -11,7 +11,7 @@ for t in e2e_app e2e_ausbau e2e_baustellenchat e2e_handwerk e2e_profi e2e_bautei
 FEHLER $t nach 240 Sekunden abgebrochen (Zeitüberschreitung)"; fi
   echo "$t: $(echo "$aus" | grep -c '^OK') OK, $(echo "$aus" | grep -c '^FEHLER') FEHLER"
   if [ $code -ne 0 ]; then
-    block=$(printf '%s\n' "$aus" | tail -80)
+    block=$(printf '%s\n' "$aus" | tail -40)
     echo "Fehlerdetails aus $t:"
     printf '%s\n' "$block"
     details="${details}

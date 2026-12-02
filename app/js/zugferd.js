@@ -34,8 +34,8 @@
     var tag = seller ? "SellerTradeParty" : "BuyerTradeParty";
     return '<ram:' + tag + '><ram:Name>' + esc(p.name) + '</ram:Name>' + legal + contact + address + email + tax + '</ram:' + tag + '>';
   };
-  K.zugferdXml = function (r, kundeAktuell) {
-    var d = r.dokument || {}, b = d.absender || K.ctx.betrieb, k = d.empfaenger || kundeAktuell || {};
+  K.zugferdXml = function (r, kundeAktuell, betriebAktuell) {
+    var d = r.dokument || {}, b = betriebAktuell || d.absender || K.ctx.betrieb, k = d.empfaenger || kundeAktuell || {};
     var pos = (r.positionen || []).filter(function (p) { return p.typ === "pos" && !p.optional && String(p.text || "").trim(); });
     if (!pos.length) throw new Error("Für die E-Rechnung ist mindestens eine Rechnungsposition erforderlich.");
     var issue = iso(r.datum), due = iso(r.faellig), tx = taxInfo(r);
@@ -93,7 +93,7 @@
     var line = function (x1, y1, x2, y2, color, thickness) { page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, color: color || muted, thickness: thickness || 0.5 }); };
     var wrap = function (value, max, size) { var words = String(value || "").split(/\s+/), out = [], row = ""; words.forEach(function (word) { var trial = row ? row + " " + word : word; if (row && font.widthOfTextAtSize(trial, size) > max) { out.push(row); row = word; } else row = trial; }); if (row) out.push(row); return out.length ? out : [""]; };
     var text = function (value, x, yy, max, size, color, leading) { var rows = wrap(value, max, size), gap = leading || size * 1.35; rows.forEach(function (s, i) { page.drawText(s, { x: x, y: yy - i * gap, size: size, font: font, color: color || black }); }); return yy - rows.length * gap; };
-    var xml = K.zugferdXml(r, k), tx = taxInfo(r), pos = (r.positionen || []).filter(function (p) { return p.typ === "pos" && !p.optional && String(p.text || "").trim(); });
+    var xml = K.zugferdXml(r, k, b), tx = taxInfo(r), pos = (r.positionen || []).filter(function (p) { return p.typ === "pos" && !p.optional && String(p.text || "").trim(); });
     var title = (r.art === "gutschrift" ? "Gutschrift " : r.art === "abschlag" ? "Abschlagsrechnung " : "Rechnung ") + (r.nr || "");
     var header = function () { page.drawRectangle({ x: left, y: y - 5, width: width, height: 20, color: pale }); page.drawText("Leistung", { x: left + 6, y: y + 1, size: 8, font: font, color: muted }); rightText("Menge", 380, y + 1, 8, muted); rightText("Einzelpreis netto", 468, y + 1, 8, muted); rightText("Netto", right - 6, y + 1, 8, muted); y -= 24; };
     newPage();
