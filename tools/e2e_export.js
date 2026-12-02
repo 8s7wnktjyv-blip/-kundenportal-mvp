@@ -12,7 +12,10 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   p.on('pageerror', e => js.push(e.message));
   p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   p.on('dialog', d => d.accept());
+  p.setDefaultTimeout(20000);
   const warte = (ms = 600) => p.waitForTimeout(ms);
+  // page.evaluate kennt keine Frist: der Export darf nicht ewig hängen
+  const mitZeit = (fn, arg, ms = 90000) => Promise.race([p.evaluate(fn, arg), new Promise(r => setTimeout(() => r('ZEIT'), ms))]);
 
   await p.goto(BASIS + '?testmodus#registrieren'); await p.evaluate(() => localStorage.clear());
   await p.goto(BASIS + '?testmodus#registrieren'); await warte(700);
@@ -33,9 +36,12 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
     await K.neu('rechnungen', { nr: 'RE-2026-0001', art: 'schluss', kunde_id: k.id, auftrag_id: au.id, mwst: 19, netto: 100, brutto: 119, status: 'gestellt', datum: U.isoTag(), faellig: U.plusTage(null, 14), leistungszeitraum: 'November 2026', positionen: [{ id: U.uuid(), typ: 'pos', text: 'Wände streichen', menge: 1, einheit: 'Stk.', preis: 100 }] });
   });
 
-  const dateien = await p.evaluate(async () => (await K.exportBauen(true)).map(x => ({ name: x.name, groesse: x.daten.length, anfang: String.fromCharCode.apply(null, x.daten.slice(0, 4)) })));
+  const dateien = await mitZeit(async () => (await K.exportBauen(true)).map(x => ({ name: x.name, groesse: x.daten.length, anfang: String.fromCharCode.apply(null, x.daten.slice(0, 4)) })));
+  ok(dateien !== 'ZEIT', 'V1: Der Export ist in 90 Sekunden fertig' + (dateien === 'ZEIT' ? ' (Zeit überschritten)' : ''));
+  if (dateien === 'ZEIT') { await b.close(); console.log('\n1 FEHLER'); process.exit(1); }
   const namen = dateien.map(x => x.name);
-  ok(namen.includes('LESEN.txt') && /Ihre Daten gehören Ihnen/.test(await p.evaluate(async () => { const l = await K.exportBauen(false); const t = l[0].daten; return new TextDecoder().decode(t); })), 'V1: Hinweis „Ihre Daten gehören Ihnen – jederzeit mitnehmen“ liegt im ZIP');
+  const lesen = await mitZeit(async () => { const l = await K.exportBauen(false); return new TextDecoder().decode(l[0].daten); }, null, 60000);
+  ok(namen.includes('LESEN.txt') && /Ihre Daten gehören Ihnen/.test(String(lesen)), 'V1: Hinweis „Ihre Daten gehören Ihnen – jederzeit mitnehmen“ liegt im ZIP');
   for (const t of ['kunden', 'anfragen', 'angebote', 'auftraege', 'rechnungen', 'zeiten', 'termine', 'artikel', 'lager', 'belege', 'kasse']) {
     ok(namen.includes('daten/' + t + '.json'), 'V1: ZIP enthält die Tabelle ' + t);
   }
@@ -47,7 +53,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   const fehlerDatei = dateien.filter(x => /\.fehler\.txt$/.test(x.name));
   ok(fehlerDatei.length === 0, 'V1: Ohne Fehlerdatei im ZIP' + (fehlerDatei.length ? ': ' + fehlerDatei.map(x => x.name).join(', ') : ''));
 
-  const zipKopf = await p.evaluate(async () => { const d = K.zip(await K.exportBauen(false)); return [d[0], d[1], d[2], d[3]].join(','); });
+  const zipKopf = await mitZeit(async () => { const d = K.zip(await K.exportBauen(false)); return [d[0], d[1], d[2], d[3]].join(','); }, null, 60000);
   ok(zipKopf === '80,75,3,4', 'V1: Das ZIP ist gültig (Kennung PK\\x03\\x04: ' + zipKopf + ')');
 
   await p.goto(BASIS + '?testmodus#/einstellungen/betrieb'); await warte(1100);

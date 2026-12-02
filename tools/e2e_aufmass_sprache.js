@@ -12,6 +12,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   p.on('pageerror', e => js.push(e.message));
   p.on('console', m => { if (m.type() === 'error') js.push(m.text()); });
   p.on('dialog', d => d.accept());
+  p.setDefaultTimeout(20000);
   const warte = (ms = 600) => p.waitForTimeout(ms);
 
   await p.goto(BASIS + '?testmodus#registrieren'); await p.evaluate(() => localStorage.clear());
