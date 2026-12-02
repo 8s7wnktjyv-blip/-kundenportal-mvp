@@ -180,7 +180,7 @@
     var d = await U.dialog("Vorschlag fürs Angebot", liste, [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Ins Angebot", primaer: true }]);
     if (!d || d.wert !== "ok") return;
     var neu = vor.filter(function (v, i) { return d.daten["v" + i]; }).map(function (v) {
-      return { id: U.uuid(), typ: "pos", text: v.a ? v.a.text : v.p.text, menge: v.p.menge, einheit: v.p.einheit, preis: +(v.a && v.a.preis) || 0, artikel_id: v.a ? v.a.id : null };
+      return { id: U.uuid(), typ: "pos", text: v.p.text, langtext: v.a ? v.a.text : "", menge: v.p.menge, einheit: v.p.einheit, preis: +(v.a && v.a.preis) || 0, artikel_id: v.a ? v.a.id : null };
     });
     if (!neu.length) throw new Error("Bitte mindestens eine Position auswählen.");
     var f = document.getElementById("ang-form"), alt = K._angebot.positionen || [];
