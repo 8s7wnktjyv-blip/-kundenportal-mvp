@@ -1,5 +1,6 @@
 // Ende-zu-Ende-Tests der UX-Änderungen 1–9, im lokalen Testmodus.
 const { chromium } = require('playwright');
+const { appSchuss } = require('./e2e_hilfen');
 const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 (async () => {
   const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
@@ -41,6 +42,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(print === 1 && await page.locator('[data-a=angebotDruck]').evaluate(el => !!el.closest('.mehr-aktionen')), 'Drucken ist eine zusätzliche Angebotsaktion');
   await page.click('.mehr-aktionen summary'); await wait();
   ok(await page.locator('.mehr-aktionen').evaluate(el => el.open), 'Mehr-Aktionen-Menü lässt sich öffnen');
+  await appSchuss(page, 'Mehr-angebot-offen');
 
   const invoiceDraft = await page.evaluate(async (kundeId) => K.neu('rechnungen', Object.assign(K.reStandard(), { nr: 'ENTWURF-UX-01', kunde_id: kundeId, status: 'entwurf', datum: U.isoTag(), positionen: [{ id: U.uuid(), typ: 'pos', text: 'Elektroprüfung', menge: 1, einheit: 'pausch.', preis: 100 }], netto: 100, brutto: 119 })), customer.id);
   await page.goto(BASIS + '?testmodus#/rechnungen/' + invoiceDraft.id); await wait();

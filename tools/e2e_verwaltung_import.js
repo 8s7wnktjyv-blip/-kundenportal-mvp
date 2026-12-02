@@ -1,5 +1,6 @@
 // Ende-zu-Ende-Test: Fristen-Service – Objekte aus Excel/CSV importieren, Fristenliste drucken. node tools/e2e_verwaltung_import.js
 const { chromium } = require('playwright');
+const { appSchuss } = require('./e2e_hilfen');
 const fs = require('fs'), path = require('path'), os = require('os');
 const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 (async () => {
@@ -42,6 +43,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await p.click('[data-a=fristenListe]'); await warte(800);
   const dr = await ev(() => ({ t: document.getElementById('druck').innerText.replace(/\s+/g, ' '), n: window.__gedruckt || 0 }));
   ok(dr.n === 1 && dr.t.includes('Fristenliste') && dr.t.includes('Ringstraße 10') && dr.t.includes('Mühlgasse 7') && !dr.t.includes('Gartenweg 3'), 'Fristenliste: nur Objekte mit offenen Fristen, nach Fälligkeit');
+  await appSchuss(p, 'A6-fristenliste-versammlung');
   await geh('hilfe/objekte'); ok((await text()).includes('CSV'), 'Hilfe erklärt den Import');
   await p.setViewportSize({ width: 390, height: 844 }); await geh('fristen'); ok(await ev(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Handy: kein seitlicher Überlauf');
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 5)));

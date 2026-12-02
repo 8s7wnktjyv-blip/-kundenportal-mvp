@@ -91,8 +91,10 @@ jobs:
           ZUGFERD_PDF_AUS: ${{ runner.temp }}/kundario-zugferd.pdf
           ZUGFERD_XML_AUS: ${{ runner.temp }}/kundario-zugferd.xml
           SCREENSHOT_DIR: ${{ runner.temp }}/kundario-web-screenshots
+          APP_SCREENSHOT_DIR: ${{ runner.temp }}/kundario-app-screenshots
         run: |
           mkdir -p "$SCREENSHOT_DIR"
+          mkdir -p "$APP_SCREENSHOT_DIR"
           sh tools/alle_tests.sh
       - name: iPhone-Screenshots der Preisseiten sichern
         if: always()
@@ -100,6 +102,13 @@ jobs:
         with:
           name: kundario-website-iphone-390x844
           path: ${{ runner.temp }}/kundario-web-screenshots/*.png
+          if-no-files-found: ignore
+      - name: iPhone-Screenshots der App-Ansichten sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kundario-app-iphone-390x844
+          path: ${{ runner.temp }}/kundario-app-screenshots/*.png
           if-no-files-found: ignore
       - name: Java für den KoSIT-Validator bereitstellen
         uses: actions/setup-java@v4

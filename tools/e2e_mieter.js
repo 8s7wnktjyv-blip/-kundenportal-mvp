@@ -1,5 +1,6 @@
 // Ende-zu-Ende-Test: Mieter-Meldung per QR, öffentliche Formularseite und Hausverwaltungs-Postfach.
 const { chromium } = require('playwright');
+const { appSchuss } = require('./e2e_hilfen');
 const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 (async () => {
   const b = await chromium.launch(), failures = [], ok = (condition, text) => { console.log((condition ? 'OK  ' : 'FEHLER ') + text); if (!condition) failures.push(text); };
@@ -30,6 +31,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   await go(mid.slice(2));
   await p.selectOption('[data-a-change=mieterMeldungStatus]', 'in_arbeit'); await wait(600);
   ok(await p.evaluate(async () => (await K.liste('mieter_meldungen'))[0].status === 'in_arbeit'), 'Hausverwaltung kann Meldung auf „In Arbeit“ setzen');
+  await appSchuss(p, 'A5-mieter-meldung-weitergeben');
   await p.evaluate(() => { U.mailProgramm = (an, betreff, text) => { window.__mail = { an: an, betreff: betreff, text: text }; }; });
   ok(await p.locator('[data-a=meldungWeitergeben].btn-signal').count() === 1, 'A5: „An Fachbetrieb weitergeben“ ist der eine Hauptknopf');
   await p.click('[data-a=meldungWeitergeben]'); await wait(400);

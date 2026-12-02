@@ -21,3 +21,19 @@ exports.mehrMenue = (p) => {
   };
   return p;
 };
+
+// appSchuss(p, name): Für den Sitzungsbericht ein Bild der App-Ansicht in 390 × 844.
+// Wird nur geschrieben, wenn die CI APP_SCREENSHOT_DIR setzt; sonst passiert nichts.
+// Die Größe der Seite wird danach wiederhergestellt, der Ablauf bleibt unverändert.
+exports.appSchuss = async (p, name) => {
+  const dir = process.env.APP_SCREENSHOT_DIR;
+  if (!dir) return;
+  const fs = require('fs'), path = require('path');
+  fs.mkdirSync(dir, { recursive: true });
+  const gross = p.viewportSize();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(dir, name + '-iphone-390x844.png') });
+  if (gross) await p.setViewportSize(gross);
+  await p.waitForTimeout(200);
+};

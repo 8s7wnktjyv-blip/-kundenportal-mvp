@@ -1,6 +1,7 @@
 // Ende-zu-Ende-Test: Montagekraft über eine echte Einladung – Startseite, Zeit, Auftrag, Bericht.
 // node tools/e2e_rolle.js
 const { chromium } = require('playwright');
+const { appSchuss } = require('./e2e_hilfen');
 const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
 (async () => {
   const b = await chromium.launch();
@@ -51,6 +52,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(!/€/.test(start) && !/Neuer Auftrag/.test(start) && !/Umsatz/.test(start), 'B1: Kein Umsatz, keine Preise, kein „Neuer Auftrag“');
   ok(await p.evaluate(() => document.querySelectorAll('#inhalt .btn-signal').length === 1), 'B1: Genau ein hervorgehobener Hauptknopf');
   ok(await p.evaluate(() => [...document.querySelectorAll('.unten a')].map(a => a.dataset.v).join() === 'uebersicht,kalender,zeiten,berichte'), 'B1: Untere Leiste zeigt nur die Montage-Bereiche');
+  await appSchuss(p, 'B1-mein-tag-montagekraft');
 
   // 4) B3: Zeit starten, Pause beim Stoppen, Zusammenfassung am Tagesende
   await p.click('[data-a=zeitStart]'); await warte(700);
