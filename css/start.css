@@ -195,10 +195,15 @@
 .sc-faq summary { min-height: 44px; display: flex; align-items: center; }
 .sc-sticky-cta { display: none; }
 @media (max-width: 759px) {
-  .sc-sticky-cta { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; }
+  /* Erst sichtbar, wenn der erste Hauptknopf oben rausgescrollt ist (.sichtbar per JS);
+     visibility:hidden nimmt sie auch aus der Tab-Reihenfolge. padding-bottom haelt
+     den Footer frei, damit die Leiste keinen Text verdeckt. */
+  .sc-sticky-cta { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; transform: translateY(calc(100% + 24px)); visibility: hidden; transition: transform .3s ease, visibility 0s linear .3s; }
+  .sc-sticky-cta.sichtbar { transform: none; visibility: visible; transition: transform .3s ease; }
   .sc-sticky-cta .btn { width: 100%; min-height: 56px; box-shadow: var(--shadow); }
-  .start-body { padding-bottom: 84px; }
+  .start-body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
+@media (prefers-reduced-motion: reduce) { .sc-sticky-cta { transition: none; } }
 @media (prefers-reduced-motion: reduce) {
   .start-card, .start-rechner-knopf, .sc-karte { transition: none; }
   .start-card:hover, .start-rechner-knopf:hover { transform: none; }
