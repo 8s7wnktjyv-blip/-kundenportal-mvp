@@ -10,9 +10,9 @@
   --bg: #F4F5F7; --surface: #FFFFFF; --soft: #EEF0F3; --sunken: #E9ECF0;
   --line: #E3E6EA; --line-strong: #CDD2D8;
   /* Text */
-  --text: #111418; --text-2: #3F4750; --muted: #6B737D; --faint: #8A929B;
+  --text: #111418; --text-2: #3F4750; --muted: #525B65; --faint: #5F6872;
   /* Aktion (nur für die eine Hauptaktion je Bereich) */
-  --signal: #C2410C; --signal-hover: #A3360A; --on-signal: #FFFFFF; --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
+  --signal: #A83A08; --signal-dark: #8F3106; --signal-hover: #A3360A; --on-signal: #FFFFFF; --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
   /* Status – nur als Punkt, Rand oder Text, nie als große Fläche */
   --kritisch: #C62828; --kritisch-soft: #FDECEC;
   --heute: #B45309;    --heute-soft: #FEF3E2;
@@ -20,7 +20,7 @@
   --erledigt: #15803D; --erledigt-soft: #E8F5EC;
   --ok: var(--erledigt); --ok-soft: var(--erledigt-soft); --warn: var(--heute); --warn-soft: var(--heute-soft); --rot: var(--kritisch); --rot-soft: var(--kritisch-soft); --info: var(--laeuft); --info-soft: var(--laeuft-soft);
   /* Navigation */
-  --nav: #15181C; --nav-text: #E6E8EB; --nav-muted: #8C949E; --nav-hover: #232830;
+  --nav: #15181C; --nav-text: #E6E8EB; --nav-muted: #B9C0C9; --nav-hover: #232830;
   /* Form */
   --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
   --schatten-1: 0 1px 2px rgba(17, 20, 24, .05);
@@ -31,7 +31,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0E1013; --surface: #171A1F; --soft: #1F2329; --sunken: #121418; --line: #2A2F36; --line-strong: #3A4049;
-  --text: #EDEFF2; --text-2: #C2C8CF; --muted: #98A0AA; --faint: #78808A;
+  --text: #EDEFF2; --text-2: #C2C8CF; --muted: #B4BCC6; --faint: #9AA3AE;
   --signal: #F0702A; --signal-hover: #FF8A47; --on-signal: #1A0C02; --signal-text: #FF9D5C; --signal-soft: rgba(240, 112, 42, .14); --signal-border: rgba(240, 112, 42, .45);
   --kritisch: #F87171; --kritisch-soft: rgba(248, 113, 113, .12); --heute: #FBBF24; --heute-soft: rgba(251, 191, 36, .12); --laeuft: #93B4FF; --laeuft-soft: rgba(147, 180, 255, .12); --erledigt: #4ADE80; --erledigt-soft: rgba(74, 222, 128, .12);
   --nav: #0B0D10; --nav-hover: #1A1E24; --header-bg: rgba(23, 26, 31, .92);
@@ -339,10 +339,10 @@ label.chk input[type=checkbox] { width: 18px !important; height: 18px !important
 
 /* Kalender: + je Tag für schnellen Termin */
 .kal-kopf { align-items: center; }
-.kal-plus { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 15px/1 inherit; display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .12s, background .12s, color .12s; }
+.kal-plus { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 15px/1 inherit; display: grid; place-items: center; cursor: pointer; opacity: 1; transition: background .12s, color .12s; }
 .kal-tag:hover .kal-plus, .kal-plus:focus-visible { opacity: 1; }
 .kal-plus:hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
-@media (hover: none), (max-width: 860px) { .kal-plus { opacity: 1; width: 30px; height: 30px; } }
+@media (hover: none), (max-width: 860px) { .kal-plus { opacity: 1; width: 44px; height: 44px; } }
 @media (max-width: 760px) {
   .kal-tag { min-height: 0 !important; padding: 10px 12px; }
   .kal-kopf { justify-content: flex-start; gap: 8px; padding: 0; }
@@ -374,3 +374,6 @@ a.hz-text { color: inherit; text-decoration: none; } a.hz-text:hover b { text-de
 .kd-weitere > summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 14px; } .kd-weitere > summary small { color: var(--muted); font-weight: 400; margin-left: 6px; }
 .kd-weitere[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; } .kd-weitere > .raster { padding-bottom: 14px; }
 @media (max-width: 860px) { .kd-raster > form { order: 2; } .kd-weitere > summary small { display: block; margin: 2px 0 0; } }
+
+.btn-signal { background: var(--signal-dark, var(--signal)); color: #fff; }
+:root[data-theme="dark"] .btn-signal { background: var(--signal); color: var(--on-signal); }

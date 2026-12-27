@@ -1,7 +1,7 @@
 /* Kundario – Offline-Start der App.
    Holt immer zuerst die aktuelle Version aus dem Netz. Nur ohne Netz wird die
    zuletzt gespeicherte App-Hülle verwendet. Kundendaten werden hier nicht gespeichert. */
-var CACHE = "kundario-app-20261227-33";
+var CACHE = "kundario-app-20261227-34";
 /* Hülle = alles, was app/index.html lädt (Skripte, Styles, Symbole), plus die
    Dateien, die die App erst bei Bedarf nachlädt (Schriften, Barcode, Portal).
    Fehlt hier eine Datei aus index.html, startet die App ohne Netz nicht. */
@@ -40,10 +40,18 @@ self.addEventListener("fetch", function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;          // Server-Daten nie hier zwischenspeichern
   if (/portal\.html$/.test(u.pathname)) return;                              // Kundenportal immer frisch
-  e.respondWith(fetch(r).then(function (antwort) {
+  /* Hülle immer frisch prüfen (no-cache) und höchstens 4 Sekunden aufs Netz
+     warten – sonst startet die gespeicherte Hülle statt endlos zu laden. */
+  var huelle = r.mode === "navigate" || /\/(index\.html)?$/.test(u.pathname) || /\.(html|js|css)$/.test(u.pathname);
+  var netz = fetch(r, huelle ? { cache: "no-cache" } : undefined).then(function (antwort) {
     if (antwort.ok) { var kopie = antwort.clone(); caches.open(CACHE).then(function (c) { c.put(r, kopie); }); }
     return antwort;
-  }).catch(function () {
+  });
+  var ausCache = function () {
     return caches.match(r, { ignoreSearch: true }).then(function (t) { return t || (r.mode === "navigate" ? caches.match("index.html") : Response.error()); });
-  }));
+  };
+  e.respondWith(Promise.race([
+    netz.catch(function () { return ausCache(); }),
+    new Promise(function (fertig) { setTimeout(function () { ausCache().then(function (t) { if (t && t.type !== "error") fertig(t); }); }, 4000); })
+  ]));
 });

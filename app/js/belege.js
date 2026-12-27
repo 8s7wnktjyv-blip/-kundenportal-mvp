@@ -160,7 +160,7 @@
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Erkennen", primaer: true }]);
     if (!r) return;
     var f = r.dlg.querySelector("input[type=file]").files[0]; if (!f) return;
-    var pfad = await dateiHoch(f).catch(function () { return null; });
+    var pfad = await dateiHoch(f).catch(function (e) { U.toast("Die Datei konnte nicht hochgeladen werden (" + ((e && e.message) || e) + ") – der Beleg wird ohne Datei gespeichert.", "fehler"); return null; });
     var erkannt = await K.belegOcr(f).catch(function (x) { U.toast((x && x.message) || "Texterkennung hat nicht geklappt – bitte selbst eintragen.", "fehler"); return {}; });
     if (window.KBelegLesen && erkannt) {
       var offene = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "abgeschlossen"] }, limit: 100 }).catch(function () { return []; });
@@ -184,7 +184,7 @@
     if (!xml) throw new Error("In diesem PDF sind keine Rechnungsdaten eingebettet. Es ist dann keine E-Rechnung – bitte als normalen Beleg erfassen.");
     var e = K.eRechnungLesen(xml), dop = e.nr ? (await K.liste("belege", { wo: { nr: e.nr } })).filter(function (b) { return b.lieferant === e.lieferant; }) : [];
     if (dop.length && !(await U.bestaetigen("Rechnung " + e.nr + " von " + e.lieferant + " ist schon erfasst. Trotzdem noch einmal anlegen?", "Trotzdem"))) return;
-    var pfad = await dateiHoch(f).catch(function () { return null; });
+    var pfad = await dateiHoch(f).catch(function (e) { U.toast("Die Datei konnte nicht hochgeladen werden (" + ((e && e.message) || e) + ") – der Beleg wird ohne Datei gespeichert.", "fehler"); return null; });
     var o = await belegDialog(null, { lieferant: e.lieferant, nr: e.nr, datum: e.datum || U.isoTag(), faellig: e.faellig, brutto: e.brutto, netto: e.netto, ust: e.ust, quelle: pdf ? "zugferd" : "xrechnung", datei: pfad, daten: { format: e.format, iban: e.iban, ust_id: e.ust_id, zahlbar: e.zahlbar, positionen: e.positionen } });
     if (o) { U.toast(e.format + " eingelesen" + (e.iban ? ", IBAN " + e.iban : "") + "."); K.neuLaden(); }
   };

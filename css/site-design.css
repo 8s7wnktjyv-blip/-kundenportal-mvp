@@ -11,10 +11,10 @@
 
 :root, :root[data-theme="light"] {
   --bg: #F4F5F7; --surface: #FFFFFF; --soft: #EEF0F3; --sunken: #E9ECF0;
-  --text: #111418; --text-2: #3F4750; --muted: #6B737D; --line: #E3E6EA; --line-strong: #CDD2D8;
+  --text: #111418; --text-2: #3F4750; --muted: #525B65; --line: #E3E6EA; --line-strong: #CDD2D8;
   --navy: #15181C; --ink-2: #1F2329; --ink-line: #2E343C; --on-dark: #A8B0BA; --footer-bg: #EEF0F3;
   --header-bg: rgba(255, 255, 255, .92);
-  --signal: #C2410C; --signal-dark: #A3360A; --on-signal: #FFFFFF; --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
+  --signal: #A83A08; --signal-dark: #8F3106; --on-signal: #FFFFFF; --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
   --ph-stripe: #E9ECF0; --ph-border: #CDD2D8;
   --shadow: 0 1px 2px rgba(17, 20, 24, .04), 0 4px 12px rgba(17, 20, 24, .06);
   --fokus: 0 0 0 3px rgba(194, 65, 12, .22);
@@ -46,14 +46,14 @@ h3 { letter-spacing: -.015em; }
 .btn { border-radius: 10px; font-weight: 600; letter-spacing: -.005em; }
 .btn:hover { transform: none; }
 .btn:active { transform: translateY(1px); }
-.btn-signal { background: var(--signal); color: var(--on-signal); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .12); }
-.btn-signal:hover { background: var(--signal-dark); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.btn-signal { background: var(--signal-dark); color: var(--on-signal); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.btn-signal:hover { background: var(--signal-dark); filter: brightness(.92); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .12); }
 .btn-outline { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); box-shadow: none; }
 .btn-outline:hover { background: var(--soft); color: var(--text); border-color: var(--text-2); box-shadow: none; }
 .el-ergebnis .btn-outline { background: transparent; color: var(--bg); border-color: currentColor; }
 .btn-dark { background: var(--text); color: var(--surface); border: 0; }
 .btn-dark:hover { background: var(--text); color: var(--surface); opacity: .88; }
-.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 0; box-shadow: var(--fokus); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
 
 /* Kleine Auswahl-Knöpfe und Reiter: wie die Reiter der App */
 .wer-chips a, .sprung a, .tw-art label, .fb-wahl label, .rg-steuer .btn-klein { border-radius: 8px; border-width: 1px; }

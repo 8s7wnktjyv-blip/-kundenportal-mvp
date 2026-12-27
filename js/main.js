@@ -266,8 +266,10 @@
     I.wa = '<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/>';
     I.termin = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
     var waOk = /^\d{8,15}$/.test(String(site.whatsapp || ""));
+    var telOk = /^tel:/.test(tel), buchbar = !!String(site.bookingUrl || "").trim();
     var punkte = [["index.html", "Start", "start"], ["demo.html", "Demo", "demo"], ["preise.html", "Preise", "preise"],
-      waOk ? ["https://wa.me/" + site.whatsapp, "WhatsApp", "wa"] : [tel, "Anrufen", "tel"], ["kontakt.html#termin", "Termin", "termin"]];
+      waOk ? ["https://wa.me/" + site.whatsapp, "WhatsApp", "wa"] : telOk ? [tel, "Anrufen", "tel"] : ["kontakt.html", "Kontakt", "kontakt"],
+      buchbar ? ["kontakt.html#termin", "Termin", "termin"] : ["angebots-check.html", "Check", "termin"]];
     var bar = document.createElement("nav");
     bar.className = "site-tabbar";
     bar.setAttribute("aria-label", "Schnellzugriff");
@@ -289,6 +291,17 @@ document.addEventListener("click", function (e) {
   "use strict";
   var site = window.SITE || {};
   var leer = function (v) { return !v || /^\[.*\]$/.test(String(v).trim()); };
+  /* CTA-Sackgasse vermeiden: Solange keine echte Buchung/Kontaktdaten
+     hinterlegt sind, führen „Termin buchen“-Knöpfe ehrlich zum Angebots-Check
+     statt auf eine Kontaktseite mit Platzhaltern. */
+  if (leer(site.bookingUrl) && leer(site.email)) {
+    document.querySelectorAll('a[href="kontakt.html#termin"], a[href$="kontakt.html#termin"]').forEach(function (a) {
+      a.setAttribute("href", "angebots-check.html");
+      a.setAttribute("data-cta-umlenkung", "1");
+      if (/termin buchen|gemeinsam prüfen|termin/i.test(a.textContent) && a.textContent.trim().length < 40) a.textContent = a.closest(".nav-cta") ? "Angebots-Check" : a.textContent.replace(/Termin buchen/i, "Angebots-Check starten").replace(/Gemeinsam prüfen/i, "Angebots-Check starten");
+      a.title = "Terminbuchung folgt mit den echten Kontaktdaten – der Angebots-Check geht schon jetzt.";
+    });
+  }
 
   /* Foto: ersetzt die Platzhalter, sobald in config.js ein Foto steht */
   if (!leer(site.photo)) {

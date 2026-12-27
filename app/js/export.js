@@ -55,13 +55,21 @@
       "- rechnungen/*.pdf: jede gestellte Rechnung als PDF mit eingebetteten Daten (ZUGFeRD)\n\n" +
       "Die Dateien lassen sich mit jedem Tabellenprogramm und jedem Rechnungsprogramm öffnen.\n" +
       "Bewahren Sie Rechnungen selbst auf (in der Regel 8–10 Jahre).\n") });
-    var daten = { betrieb: b, exportiert: new Date().toISOString(), tabellen: {} };
+    var daten = { betrieb: b, exportiert: new Date().toISOString(), tabellen: {}, fehler: [] };
     for (var i = 0; i < TABELLEN.length; i++) {
-      var t = TABELLEN[i];
-      var l = await K.liste(t).catch(function () { return []; });
+      var t = TABELLEN[i], l;
+      try { l = await K.liste(t); }
+      catch (e) {
+        /* Ehrlich statt leer: Die Tabelle fehlt im Export und wird benannt –
+           eine leere Datei würde wie „keine Daten“ aussehen. */
+        daten.fehler.push(t + ": " + ((e && e.message) || e));
+        dateien.push({ name: "daten/" + t + ".FEHLER.txt", daten: bytes("Diese Tabelle konnte nicht exportiert werden: " + ((e && e.message) || e) + "\nSie fehlt in diesem Export – bitte Export erneut versuchen.") });
+        continue;
+      }
       daten.tabellen[t] = l;
       dateien.push({ name: "daten/" + t + ".json", daten: bytes(JSON.stringify(l, null, 2)) });
     }
+    if (daten.fehler.length) dateien.push({ name: "FEHLER.txt", daten: bytes("Nicht alle Daten konnten exportiert werden:\n" + daten.fehler.join("\n") + "\nBitte den Export erneut versuchen. Fehlt eine Tabelle weiterhin, melden Sie sich bei Kundario.") });
     dateien.push({ name: "daten/alles.json", daten: bytes(JSON.stringify(daten, null, 2)) });
     var re = (daten.tabellen.rechnungen || []).filter(function (r) { return r.status !== "entwurf" && r.status !== "storniert"; });
     var km = {}; (daten.tabellen.kunden || []).forEach(function (k) { km[k.id] = k; });
@@ -75,13 +83,20 @@
     return dateien;
   };
 
-  K.aktion.export = async function () {
-    U.toast("Ihr Export wird zusammengestellt …");
-    var dateien = await K.exportBauen(true);
-    var daten = zip(dateien), url = URL.createObjectURL(new Blob([daten], { type: "application/zip" })), a = document.createElement("a");
-    a.href = url; a.download = "kundario-export-" + U.isoTag() + ".zip"; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
-    U.toast("Fertig: " + dateien.length + " Dateien in einem ZIP. Ihre Daten gehören Ihnen.");
+  var exportLaeuft = false;
+  K.aktion.export = async function (el) {
+    if (exportLaeuft) { U.toast("Der Export läuft schon – bitte kurz warten."); return; }
+    exportLaeuft = true; if (el) el.disabled = true;
+    try {
+      U.toast("Ihr Export wird zusammengestellt …");
+      var dateien = await K.exportBauen(true);
+      var daten = zip(dateien), url = URL.createObjectURL(new Blob([daten], { type: "application/zip" })), a = document.createElement("a");
+      var jetzt = new Date(), stempel = U.isoTag() + "-" + ("0" + jetzt.getHours()).slice(-2) + ("0" + jetzt.getMinutes()).slice(-2) + ("0" + jetzt.getSeconds()).slice(-2);
+      a.href = url; a.download = "kundario-export-" + stempel + ".zip"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+      var mitFehler = dateien.some(function (d) { return d.name === "FEHLER.txt"; });
+      U.toast(mitFehler ? "Export heruntergeladen, aber nicht vollständig: Eine FEHLER.txt im ZIP nennt die fehlenden Tabellen." : "Fertig: " + dateien.length + " Dateien in einem ZIP. Ihre Daten gehören Ihnen.", mitFehler ? "fehler" : "");
+    } finally { exportLaeuft = false; if (el) el.disabled = false; }
   };
 
   // Hinweis auf der Daten-Karte: derselbe Satz wie im Export

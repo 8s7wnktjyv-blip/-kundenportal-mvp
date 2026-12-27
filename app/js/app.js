@@ -25,7 +25,7 @@
     ["Verwaltung intern", [["team", "Team"], ["einstellungen", "Einstellungen"]]],
     ["Hilfe", [["hilfe", "So geht's"]]]
   ];
-  var HV_VIEWS = ["uebersicht", "objekte", "fristen", "meldungen", "dokumente", "team", "einstellungen", "hilfe"];
+  var HV_VIEWS = ["uebersicht", "objekte", "fristen", "meldungen", "dokumente", "team", "einstellungen", "hilfe", "startassistent"];
   K.istVerwaltung = function () { return !!(K.ctx.betrieb && K.ctx.betrieb.gewerk === "Hausverwaltung"); };
   // Symbole für die untere Leiste (einfache Linien, passen sich der Schriftfarbe an)
   var ICON = {
@@ -61,7 +61,7 @@
   var EDITION_VIEW = { nachfassen: "nachfassen", plantafel: "plantafel", ablaeufe: "automatisierungen" };
   K.editionGrund = function (view) { return EDITION_VIEW[view] && !K.hat(EDITION_VIEW[view]) ? { funktion: EDITION_VIEW[view] } : null; };
   K.ladeFunktionen = async function () { try { var f = await DB.rpc("meine_funktionen", {}); K.funktionen = Array.isArray(f) ? f : null; } catch (e) { K.funktionen = null; } };
-  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; if (K.editionGrund(view)) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "kolonnen") return r === "gf" || r === "buero"; if (view === "team") return r === "gf" || r === "buero"; if (view === "einstellungen") return r === "gf" || r === "buero"; return !l || l.indexOf(view) > -1; };
+  K.darf = function (view) { var r = K.ctx.ich && K.ctx.ich.rolle; if (!r) return false; if (view === "hilfe") return true; if (view === "startassistent") return r === "gf"; if (K.istVerwaltung() && HV_VIEWS.indexOf(view) < 0) return false; if (!K.istVerwaltung() && (view === "objekte" || view === "fristen")) return false; if (K.editionGrund(view)) return false; var l = RECHTE[r]; if (view === "bauteilpreise") return r === "gf"; if (view === "kolonnen") return r === "gf" || r === "buero"; if (view === "team") return r === "gf" || r === "buero"; if (view === "einstellungen") return r === "gf" || r === "buero"; return !l || l.indexOf(view) > -1; };
   K.rolleName = { gf: "Geschäftsführung", buero: "Büro", aussen: "Außendienst", monteur: "Montagekraft" };
   K.mitgliedName = function (id) { var m = K.ctx.team.filter(function (x) { return x.user_id === id; })[0]; return m ? m.name : ""; };
 
@@ -129,8 +129,17 @@
   K.kopf = function (titel, text, knoepfe) {
     return '<div class="seite-kopf"><div><h1>' + h(titel) + "</h1>" + (text ? "<p>" + h(text) + "</p>" : "") + "</div>" + (knoepfe ? '<div class="kopf-knoepfe">' + knoepfe + "</div>" : "") + "</div>";
   };
-  K.mehrAktionen = function (inhalt) { return '<details class="mehr-aktionen"><summary class="btn btn-outline">Mehr …</summary><div class="mehr-aktionen-menu" data-mehr-menu>' + inhalt + "</div></details>"; };
-  K.leer = function (text, knopf) { return '<div class="leer"><p>' + h(text) + "</p>" + (knopf || "") + "</div>"; };
+  K.mehrAktionen = function (inhalt) { return '<details class="mehr-aktionen"><summary class="btn btn-outline" aria-expanded="false">Mehr …</summary><div class="mehr-aktionen-menu" data-mehr-menu>' + inhalt + "</div></details>"; };
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.classList && d.classList.contains("mehr-aktionen")) { var s = d.querySelector("summary"); if (s) s.setAttribute("aria-expanded", String(d.open)); } }, true);
+  K.leer = function (text, knopf) { return '<div class="leer"><p>' + h(text) + "</p>" + (knopf || '<button class="btn btn-outline" data-neuladen>Erneut laden</button> <a class="btn btn-ghost" href="#/uebersicht">Zur Übersicht</a>') + "</div>"; };
+  /* Fehlerzustand statt leerer Seite: ehrlich benennen, Erneut laden anbieten. */
+  /* Aktiver Filter als Chip mit Zurücksetzen – man sieht, warum die Liste kurz ist. */
+  K.filterChip = function (schluessel, beschriftung, standard) {
+    var wert = null; try { wert = sessionStorage.getItem(schluessel); } catch (e) { /* privat */ }
+    if (!wert || wert === standard) return "";
+    return '<p><span class="filter-chip">Filter: ' + h(beschriftung) + '<button type="button" data-filter-reset="' + h(schluessel) + '" data-filter-standard="' + h(standard || "") + '" aria-label="Filter zurücksetzen">× Zurücksetzen</button></span></p>';
+  };
+  K.fehlerHtml = function (text) { return '<div class="fehler-box" role="alert"><p><b>Das konnte nicht geladen werden.</b> ' + h(text || "") + '</p><button class="btn btn-signal" data-neuladen>Erneut laden</button></div>'; };
   K.status = function (s, liste) { var x = liste[s] || [s, ""]; return '<span class="pill ' + x[1] + '">' + h(x[0]) + "</span>"; };
   K.portalLink = function (art, token) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "portal.html" + (/[?&]testmodus\b/.test(location.search) ? "?testmodus" : "") + "#" + art + "=" + token; };
 
@@ -150,7 +159,7 @@
         '<p>Wir haben eine E-Mail an <b>' + h(warten || "Ihre Adresse") + '</b> geschickt. Bitte den Link darin antippen – danach klappt die Anmeldung.</p>' +
         U.feld("email", "E-Mail-Adresse des Kontos", warten, { typ: "email", pflicht: true, attr: ' autocomplete="email"' }) +
         '<button class="btn btn-signal breit" type="submit">E-Mail erneut senden</button>' +
-        '<p class="hinweis">Kommt keine E-Mail? Fast immer liegt es an einem dieser drei Punkte: <b>Ohne eigenen E-Mail-Anbieter verschickt Supabase nur zwei Mails pro Stunde.</b> Die Mail liegt im Spam-Ordner. Oder in Supabase fehlt unter <b>Authentication → URL Configuration</b> die Adresse dieser Seite – dann führt der Link ins Leere.</p>' +
+        '<p class="hinweis">Kommt keine E-Mail? Bitte prüfen Sie den Spam-Ordner und ob die Adresse oben richtig geschrieben ist. Der Versand kann ein paar Minuten dauern – fordern Sie die E-Mail dann einfach noch einmal an.</p>' +
         '<p class="auth-links"><a href="#anmelden">Zur Anmeldung</a><a href="?testmodus">Ohne E-Mail: Testmodus</a></p>',
       "passwort-neu": '<h1>Neues Passwort</h1>' + U.feld("pw", "Neues Passwort (mind. 8 Zeichen)", "", { typ: "password", pflicht: true, attr: ' minlength="8" autocomplete="new-password"' }) + '<button class="btn btn-signal breit" type="submit">Speichern</button>',
       betrieb: '<h1>Ihr Betrieb</h1><p>Noch ein Schritt: Legen Sie Ihren Betrieb oder Ihre Hausverwaltung an. Wenn Sie zu einem bestehenden Betrieb gehören, nutzen Sie den Einladungslink Ihres Chefs.</p>' +
@@ -159,7 +168,7 @@
         U.feld("partner_code", "Partner-Code (falls Sie einen bekommen haben)", (new URLSearchParams(location.search).get("p") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12), { max: 12 }) +
         '<button class="btn btn-signal breit" type="submit">Betrieb anlegen</button><p class="auth-links"><a href="#" data-abmelden>Abmelden</a></p>'
     }[art];
-    $("#app").innerHTML = '<main class="auth"><aside class="auth-seite" aria-hidden="true"><span class="auth-marke"><span class="logo-k">k.</span> Kundario</span><h2>Von der Anfrage bis zur Zahlung.<br>Ohne Zettel, ohne Vergessen.</h2><ul><li><b>Jeden Morgen</b> sehen, was heute Geld bringt</li><li><b>Kein Angebot</b> geht mehr ohne Nachfassen verloren</li><li><b>Aufmaß, Bericht, Unterschrift</b> direkt auf der Baustelle</li></ul><p>Im Browser, am PC und am Handy · ohne App-Store</p></aside><div class="auth-spalte"><a class="auth-logo" href="../index.html"><span class="logo-k">k.</span> Kundario</a><form class="auth-karte" data-auth="' + art + '" novalidate>' + (meldung ? '<p class="meldung">' + h(meldung) + "</p>" : "") + f + test + "</form></div></main>";
+    $("#app").innerHTML = '<main class="auth"><aside class="auth-seite" aria-hidden="true"><span class="auth-marke"><span class="logo-k">k.</span> Kundario</span><h2>Von der Anfrage bis zur Zahlung.<br>Ohne Zettel, ohne Vergessen.</h2><ul><li><b>Jeden Morgen</b> sehen, was heute Geld bringt</li><li><b>Kein Angebot</b> geht mehr ohne Nachfassen verloren</li><li><b>Aufmaß, Bericht, Unterschrift</b> direkt auf der Baustelle</li></ul><p>Im Browser, am PC und am Handy · ohne App-Store</p></aside><div class="auth-spalte"><a class="auth-logo" href="../index.html"><span class="logo-k">k.</span> Kundario</a><form class="auth-karte" data-auth="' + art + '" novalidate>' + (meldung ? '<p class="meldung" role="alert">' + h(meldung) + "</p>" : "") + f + test + "</form></div></main>";
     if (art === "betrieb" && /[?&]art=hausverwaltung\b/.test(location.search)) { var gw = document.querySelector("select[name=gewerk]"); if (gw) gw.value = "Hausverwaltung"; }
   }
   document.addEventListener("submit", async function (e) {
@@ -184,8 +193,13 @@
       else if (art === "bestaetigen") { warten = v("email") || warten; if (!warten) throw new Error("Bitte die E-Mail-Adresse des Kontos eingeben."); await DB.auth.bestaetigungSenden(warten); authSeite("bestaetigen", "Neue E-Mail angefordert. Bitte auch den Spam-Ordner prüfen."); }
       else if (art === "vergessen") { await DB.auth.passwortVergessen(v("email")); authSeite("anmelden", "Wenn die Adresse bei uns registriert ist, kommt gleich eine E-Mail mit einem Link."); }
       else if (art === "passwort-neu") { await DB.auth.passwortSetzen(f.elements.pw.value); location.hash = ""; U.toast("Passwort gespeichert."); await start(); }
-      else if (art === "betrieb") { var neuId = await DB.rpc("betrieb_anlegen", { p_name: v("name"), p_gewerk: v("gewerk"), p_inhaber: v("inhaber") }); if (v("partner_code") && neuId) await DB.rpc("partner_code_setzen", { p_betrieb: neuId, p_code: v("partner_code") }).catch(function () { /* Code optional */ }); U.toast("Betrieb angelegt. Willkommen!"); await start(); }
-    } catch (x) { U.fehler(x); } finally { btn.disabled = false; }
+      else if (art === "betrieb") { var neuId = await DB.rpc("betrieb_anlegen", { p_name: v("name"), p_gewerk: v("gewerk"), p_inhaber: v("inhaber") }); if (v("partner_code") && neuId) await DB.rpc("partner_code_setzen", { p_betrieb: neuId, p_code: v("partner_code") }).catch(function () { U.toast("Der Partner-Code konnte nicht übernommen werden – Ihr Betrieb ist trotzdem angelegt. Bitte melden Sie den Code bei Kundario.", "fehler"); }); U.toast("Betrieb angelegt. Willkommen!"); await start(); }
+    } catch (x) {
+      /* Fehler bleibt sichtbar im Formular stehen (nicht nur als kurze Meldung) */
+      var altM = f.querySelector(".meldung"); if (altM) altM.remove();
+      f.insertAdjacentHTML("afterbegin", '<p class="meldung" role="alert">' + h((x && x.message) || "Etwas ist schiefgelaufen.") + "</p>");
+      U.fehler(x);
+    } finally { btn.disabled = false; }
   });
   window.addEventListener("hashchange", function () {
     var hs = location.hash.slice(1);
@@ -194,8 +208,11 @@
     if (K.ctx.betrieb) zeigen();
   });
   document.addEventListener("click", async function (e) {
-    if (e.target.closest("[data-abmelden]")) { e.preventDefault(); await DB.auth.abmelden(); K.ctx = { user: null, betrieb: null, ich: null, team: [] }; badgeStand = null; badgeBetrieb = null; authSeite("anmelden", "Sie sind abgemeldet."); return; }
-    if (e.target.closest("[data-menue]")) { document.body.classList.toggle("menue-offen"); return; }
+    if (e.target.closest("[data-abmelden]")) { e.preventDefault(); await DB.auth.abmelden(); try { sessionStorage.clear(); } catch (x) { /* Filter des alten Kontos nicht weitergeben */ } K.ctx = { user: null, betrieb: null, ich: null, team: [] }; badgeStand = null; badgeBetrieb = null; authSeite("anmelden", "Sie sind abgemeldet."); return; }
+    if (e.target.closest("[data-neuladen]")) { e.preventDefault(); zeigen(); return; }
+    var fr = e.target.closest("[data-filter-reset]");
+    if (fr) { e.preventDefault(); try { if (fr.dataset.filterStandard) sessionStorage.setItem(fr.dataset.filterReset, fr.dataset.filterStandard); else sessionStorage.removeItem(fr.dataset.filterReset); } catch (x) { /* privat */ } zeigen(); return; }
+    if (e.target.closest("[data-menue]")) { var offen = document.body.classList.toggle("menue-offen"); document.querySelectorAll("[data-menue]").forEach(function (b) { b.setAttribute("aria-expanded", String(offen)); }); return; }
     if (document.body.classList.contains("menue-offen") && !e.target.closest(".nav")) { document.body.classList.remove("menue-offen"); }
     if (e.target.closest(".nav a")) document.body.classList.remove("menue-offen");
   });
@@ -222,7 +239,8 @@
       rahmen(); zeigen();
     } catch (x) {
       if (x && x.code === "abgemeldet") return authSeite("anmelden", x.message);
-      $("#app").innerHTML = '<main class="auth"><div class="auth-karte"><h1>Verbindung fehlgeschlagen</h1><p>' + h(x.message) + '</p><p>Ist die Datenbank eingerichtet (supabase/migrations)? Ist das Internet erreichbar?</p><p><button class="btn btn-signal" onclick="location.reload()">Erneut versuchen</button></p><p class="auth-links"><a href="?testmodus">Ohne Server: Testmodus öffnen</a></p></div></main>';
+      $("#app").innerHTML = '<main class="auth"><div class="auth-karte"><h1>Verbindung fehlgeschlagen</h1><p role="alert">' + h(x.message) + '</p><p>Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal. Ihre Daten bleiben gespeichert.</p><p><button class="btn btn-signal" data-neuladen-seite>Erneut versuchen</button></p><p class="auth-links"><a href="?testmodus">Ohne Server: Testmodus öffnen</a></p></div></main>';
+      var nb = document.querySelector("[data-neuladen-seite]"); if (nb) nb.addEventListener("click", function () { location.reload(); });
     }
   }
 
@@ -230,7 +248,7 @@
     document.body.className = "app-body";
     var c = K.ctx;
     $("#app").innerHTML =
-      '<header class="leiste"><button class="menue-knopf" data-menue aria-label="Menü">☰</button><a class="logo" href="#/uebersicht"><span class="logo-k">k.</span><span><b>Kundario</b><small>' + h(c.betrieb.name) + "</small></span></a>" +
+      '<header class="leiste"><button class="menue-knopf" data-menue aria-label="Menü" aria-expanded="false">☰</button><a class="logo" href="#/uebersicht"><span class="logo-k">k.</span><span><b>Kundario</b><small>' + h(c.betrieb.name) + "</small></span></a>" +
         (DB.modus === "lokal" ? '<span class="testpunkt" role="status" title="Testmodus: Daten nur in diesem Browser" aria-label="Testmodus"></span>' : "") +
         (K.istVerwaltung() ? "" : '<form class="leiste-suche" data-f="sucheKopf" role="search"><input type="search" name="q" placeholder="Suchen …" aria-label="Suchen"></form>') + '<div class="leiste-rechts"><span class="ich">' + h(c.ich.name) + " · " + h(K.rolleName[c.ich.rolle]) + '</span><button class="btn btn-outline klein" data-abmelden>Abmelden</button></div></header>' +
       '<nav class="nav" aria-label="Bereiche">' + (K.istVerwaltung() ? "" : '<div class="nav-modus" role="group" aria-label="Menü"><button type="button" data-navmodus="einfach">Einfach</button><button type="button" data-navmodus="alle">Alle</button></div>') + (K.istVerwaltung() ? NAV_HV : NAV).map(function (g) {
@@ -239,7 +257,7 @@
         return '<div class="nav-gruppe' + (voll ? " nav-voll" : "") + '"><span>' + h(g[0]) + "</span>" + items.map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '"' + (einf(x[0]) ? "" : ' class="nav-voll"') + ">" + h(x[1]) + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + "</div>";
       }).join("") + '<p class="nav-fuss"><span id="nav-sonder"></span><a href="#" data-abmelden>Abmelden</a> · <a href="../datenschutz.html" target="_blank">Datenschutz</a> · <a href="../impressum.html" target="_blank">Impressum</a></p></nav>' +
       '<main id="inhalt" class="inhalt" tabindex="-1"></main>' +
-      '<nav class="unten" aria-label="Schnellzugriff">' + (K.istVerwaltung() ? [["uebersicht", "Heute", "heute"], ["objekte", "Objekte", "haus"], ["fristen", "Fristen", "kalender"], ["meldungen", "Meldungen", "post"]] : UNTEN[K.ctx.ich.rolle]).map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span>" + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + '<button type="button" data-menue>' + svg("mehr") + "<span>Mehr</span></button></nav>";
+      '<nav class="unten" aria-label="Schnellzugriff">' + (K.istVerwaltung() ? [["uebersicht", "Heute", "heute"], ["objekte", "Objekte", "haus"], ["fristen", "Fristen", "kalender"], ["meldungen", "Meldungen", "post"]] : UNTEN[K.ctx.ich.rolle]).map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span>" + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + '<button type="button" data-menue aria-expanded="false" aria-label="Menü öffnen">' + svg("mehr") + "<span>Mehr</span></button></nav>";
     if (badgeStand !== null && badgeBetrieb === c.betrieb.id) badgeSetzen(badgeStand, badgeBetrieb);
     badgeTimerStarten(); badgeAktualisieren();
   }
@@ -254,9 +272,13 @@
     if (!K.views[view]) { view = "uebersicht"; id = null; history.replaceState(null, "", location.pathname + location.search + "#/uebersicht"); }
     K.aktView = view;
     if (!K.darf(view)) { var eg = K.editionGrund(view); view = "uebersicht"; U.toast(eg ? "Dieser Bereich ist in Ihrer Edition nicht enthalten. Kundario schaltet ihn auf Wunsch frei – Ihre Daten bleiben dabei erhalten." : "Dieser Bereich ist für Ihre Rolle nicht freigegeben."); }
-    document.querySelectorAll(".nav a").forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("data-v") === view); });
-    var m = $("#inhalt"), nr = ++laeuft;
-    m.innerHTML = '<div class="laden">Wird geladen …</div>';
+    document.querySelectorAll(".nav a, .unten a").forEach(function (a) { var aktiv = a.getAttribute("data-v") === view; a.classList.toggle("aktiv", aktiv); if (aktiv) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    var m = $("#inhalt"), nr = ++laeuft, routenWechsel = K._letzteRoute !== route;
+    /* Bei Neuzeichnen derselben Seite (Filter, Suche): Fokus, Cursor und
+       Scrollstand erhalten statt an den Anfang zu springen. */
+    var akt = document.activeElement, fokusMerker = null, scrollY = window.scrollY;
+    if (!routenWechsel && akt && m.contains(akt) && (akt.dataset.suche || akt.name)) fokusMerker = { suche: akt.dataset.suche || "", name: akt.name || "", pos: akt.selectionStart };
+    if (routenWechsel) m.innerHTML = '<div class="laden">Wird geladen …</div>';
     try {
       var html = await K.views[view](id, extra);
       if (nr !== laeuft) return;
@@ -264,9 +286,13 @@
       if (K.views[view].danach) await K.views[view].danach(id, extra);
       if (nr !== laeuft) return;
       K.zaehlen(m); K.handyTabellen(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
-      document.querySelectorAll(".unten a").forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("data-v") === view); });
-      m.focus({ preventScroll: true }); window.scrollTo(0, 0);
-    } catch (x) { if (nr === laeuft) m.innerHTML = K.leer("Das hat nicht geklappt: " + (x.message || x)); U.fehler(x); }
+      K._letzteRoute = route;
+      if (routenWechsel) { m.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+      else {
+        window.scrollTo(0, scrollY);
+        if (fokusMerker) { var n = fokusMerker.suche ? m.querySelector('[data-suche="' + fokusMerker.suche + '"]') : m.querySelector('[name="' + fokusMerker.name + '"]'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(fokusMerker.pos, fokusMerker.pos); } catch (e) { /* kein Textfeld */ } } }
+      }
+    } catch (x) { if (nr === laeuft) m.innerHTML = K.fehlerHtml(x.message || String(x)); U.fehler(x); }
     badgeAktualisieren();   // bei jedem Routenwechsel neu zählen (läuft schon eine Zählung, wird sie geteilt)
   }
   // Zahlen in Kacheln hochzählen lassen (nur wenn Bewegung erwünscht)

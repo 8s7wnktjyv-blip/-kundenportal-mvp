@@ -64,7 +64,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   const dl = p.waitForEvent('download', { timeout: 20000 }).catch(() => null);
   await p.click('[data-a=export]');
   const datei = await dl;
-  ok(!!datei && /kundario-export-\d{4}-\d{2}-\d{2}\.zip/.test(datei.suggestedFilename()), 'V1: Ein Tipp lädt „kundario-export-….zip“ herunter (' + (datei ? datei.suggestedFilename() : 'kein Download') + ')');
+  ok(!!datei && /kundario-export-\d{4}-\d{2}-\d{2}-\d{6}\.zip/.test(datei.suggestedFilename()), 'V1: Ein Tipp lädt „kundario-export-….zip“ herunter (' + (datei ? datei.suggestedFilename() : 'kein Download') + ')');
 
   ok(js.length === 0, 'Keine JavaScript-Fehler ' + JSON.stringify(js.slice(0, 3)));
   await b.close();

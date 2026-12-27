@@ -11,20 +11,27 @@
     var start = montag(sessionStorage.getItem("kal-start") || new Date()), ende = new Date(start.getTime() + 14 * 864e5);
     var alle = await K.liste("termine", { sortiere: "beginn.asc" }), km = await K.kundenMap();
     var nurMeine = sessionStorage.getItem("kal-meine") === "1" || K.ctx.ich.rolle === "monteur";
-    var l = alle.filter(function (t) { var b = new Date(t.beginn); return b >= start && b < ende && (!nurMeine || (t.mitarbeiter || []).indexOf(K.ctx.user.id) > -1); });
+    var l = alle.filter(function (t) { var b = new Date(t.beginn), e = t.ende ? new Date(t.ende) : new Date(b.getTime() + 36e5); return b < ende && e > start && (!nurMeine || (t.mitarbeiter || []).indexOf(K.ctx.user.id) > -1); });
     var tage = []; for (var i = 0; i < 14; i++) tage.push(new Date(start.getTime() + i * 864e5));
     var heute = U.isoTag();
     var kw = function (d) { var x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCDate(x.getUTCDate() + 4 - (x.getUTCDay() || 7)); return Math.ceil(((x - new Date(Date.UTC(x.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7); };
     return K.kopf("Kalender", "KW " + kw(tage[0]) + " und " + kw(tage[7]) + " · " + U.datum(tage[0]).slice(0, 6) + "–" + U.datum(tage[13]) + " · Tippen Sie auf + an einem Tag für einen neuen Termin.", '<button class="btn btn-outline" data-a="kalSchieben" data-n="-7">‹ Woche</button><button class="btn btn-outline" data-a="kalSchieben" data-n="0">Heute</button><button class="btn btn-outline" data-a="kalSchieben" data-n="7">Woche ›</button><button class="btn btn-outline" data-a="icsExport">In den Handy-Kalender</button><button class="btn btn-signal" data-a="terminNeu">Neuer Termin</button>') +
-      (K.ctx.ich.rolle !== "monteur" ? '<label class="chk"><input type="checkbox" data-a-change="kalMeine"' + (nurMeine ? " checked" : "") + "> Nur meine Termine</label>" : "") +
+      '<div class="kal-sprung"><div class="fld"><label for="kal-datum">Zu Datum springen</label><input type="date" id="kal-datum" value="' + U.isoTag(start) + '"></div><button class="btn btn-outline" data-a="kalDatum">Anzeigen</button>' +
+      (K.ctx.ich.rolle !== "monteur" ? '<label class="chk"><input type="checkbox" data-a-change="kalMeine"' + (nurMeine ? " checked" : "") + "> Nur meine Termine</label>" : "") + "</div>" +
       '<div class="kalender">' + tage.map(function (d) {
-        var iso = U.isoTag(d), ts = l.filter(function (t) { return U.isoTag(t.beginn) === iso; });
+        var iso = U.isoTag(d), tagA = new Date(iso + "T00:00"), tagE = new Date(tagA.getTime() + 864e5);
+        var ts = l.filter(function (t) { var b = new Date(t.beginn), e = t.ende ? new Date(t.ende) : new Date(b.getTime() + 36e5); return b < tagE && e > tagA; });
         return '<div class="kal-tag' + (iso === heute ? " heute" : "") + (d.getDay() % 6 === 0 ? " we" : "") + '"><div class="kal-kopf"><span>' + d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + '</span><button type="button" class="kal-plus" data-a="terminNeu" data-tag="' + iso + '" aria-label="Termin am ' + U.datum(iso) + ' anlegen" title="Termin an diesem Tag">+</button></div>' +
-          ts.map(function (t) { return '<a class="kal-t art-' + t.art + '" href="#/kalender/' + t.id + '"><b>' + U.zeit(t.beginn) + "</b> " + h(t.titel) + (t.kunde_id && km[t.kunde_id] ? "<small>" + h(km[t.kunde_id].name) + "</small>" : "") + "<small>" + h((t.mitarbeiter || []).map(K.mitgliedName).join(", ")) + "</small></a>"; }).join("") + "</div>";
+          ts.map(function (t) {
+            var mehrtaegig = t.ende && U.isoTag(t.beginn) !== U.isoTag(new Date(new Date(t.ende).getTime() - 1));
+            var chips = [ART[t.art] || t.art, t.ende ? "bis " + (mehrtaegig ? U.datum(t.ende) + ", " : "") + U.zeit(t.ende) + " Uhr" : "", t.ort || ""].filter(Boolean).join(" · ");
+            return '<a class="kal-t art-' + t.art + '" href="#/kalender/' + t.id + '"><b>' + U.zeit(t.beginn) + "</b> " + h(t.titel) + (mehrtaegig ? ' <span class="pill info">mehrtägig</span>' : "") + (t.kunde_id && km[t.kunde_id] ? "<small>" + h(km[t.kunde_id].name) + "</small>" : "") + "<small>" + h(chips) + "</small><small>" + h((t.mitarbeiter || []).map(K.mitgliedName).join(", ")) + "</small></a>";
+          }).join("") + "</div>";
       }).join("") + "</div>";
   };
   K.aktion.kalSchieben = function (el) { var n = +el.dataset.n, s = montag(sessionStorage.getItem("kal-start") || new Date()); sessionStorage.setItem("kal-start", n === 0 ? new Date().toISOString() : new Date(s.getTime() + n * 864e5).toISOString()); K.neuLaden(); };
   K.aktion.kalMeine = function (el) { sessionStorage.setItem("kal-meine", el.checked ? "1" : "0"); K.neuLaden(); };
+  K.aktion.kalDatum = function () { var i = document.getElementById("kal-datum"); if (!i || !i.value) throw new Error("Bitte ein Datum wählen."); sessionStorage.setItem("kal-start", new Date(i.value + "T12:00").toISOString()); K.neuLaden(); };
   async function terminForm(t) {
     t = t || {}; var b = t.beginn ? new Date(t.beginn) : null, e = t.ende ? new Date(t.ende) : null;
     var au = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "pausiert"] }, sortiere: "nr.desc" });
@@ -63,7 +70,7 @@
     var t = await DB.eins("termine", id); if (!t) return K.leer("Termin nicht gefunden.");
     var k = t.kunde_id ? await DB.eins("kunden", t.kunde_id) : null;
     return K.kopf(t.titel, U.datumZeit(t.beginn) + (t.ende ? " bis " + U.zeit(t.ende) + " Uhr" : "") + (k ? " · " + k.name : ""), '<a class="btn btn-outline" href="#/kalender">Zurück</a>' + (t.auftrag_id ? '<a class="btn btn-outline" href="#/auftraege/' + t.auftrag_id + '">Zum Auftrag</a>' : "") + (t.ort ? '<a class="btn btn-outline" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + encodeURIComponent(t.ort) + '">Karte</a>' : "")) +
-      '<form class="karte formular" data-f="termin" data-id="' + id + '">' + (await terminForm(t)) + '<div class="knoepfe"><button class="btn btn-signal">Speichern</button>' + (k && k.email ? '<button type="button" class="btn btn-outline" data-a="terminKunde" data-id="' + id + '">Kunde informieren</button>' : "") + (K.darf("rechnungen") ? '<button type="button" class="btn btn-ghost gefahr" data-a="terminLoeschen" data-id="' + id + '">Löschen</button>' : "") + "</div></form>";
+      '<form class="karte formular" data-f="termin" data-id="' + id + '">' + (await terminForm(t)) + '<div class="knoepfe"><button class="btn btn-signal">Speichern</button>' + (k && k.email ? '<button type="button" class="btn btn-outline" data-a="terminKunde" data-id="' + id + '">Kunde informieren</button>' : "") + (K.ctx.ich.rolle === "gf" || K.ctx.ich.rolle === "buero" ? '<button type="button" class="btn btn-ghost gefahr" data-a="terminLoeschen" data-id="' + id + '">Löschen</button>' : "") + "</div></form>";
   }
   K.formular.termin = async function (d, f) {
     var t = terminDaten(d), konf = ueberschneidung(t, await K.liste("termine"), f.dataset.id);
@@ -289,7 +296,7 @@
     await DB.aendern("rechnungen", r.id, { datum: heute, dokument: dok });
     var st = await DB.rpc("rechnung_stellen", { p_rechnung: r.id }), nr = st.nr;   // Nummer vergibt die Datenbank, atomar
     var ids = {}; r.positionen.forEach(function (p) { if (p.bericht) ids[p.bericht] = 1; });
-    for (var bid in ids) await DB.aendern("berichte", bid, { status: "abgerechnet" }).catch(function () {});
+    for (var bid in ids) await DB.aendern("berichte", bid, { status: "abgerechnet" }).catch(function (e) { U.toast("Hinweis: Ein Folgeschritt konnte nicht gespeichert werden (" + ((e && e.message) || e) + "). Bitte prüfen.", "fehler"); });
     await K.verlauf("rechnung", r.id, "Rechnung " + nr + " gestellt (" + U.eur(r.brutto) + ")"); if (r.auftrag_id) await K.verlauf("auftrag", r.auftrag_id, "Rechnung " + nr + " gestellt"); if (k) await K.verlauf("kunde", k.id, "Rechnung " + nr + " über " + U.eur(r.brutto));
     U.toast("Rechnung " + nr + " gestellt."); K.neuLaden();
     if (k && k.email && (await U.bestaetigen("Rechnung jetzt per E-Mail an " + k.email + " senden? (E-Mail-Programm öffnet sich, PDF bitte anhängen)", "E-Mail öffnen"))) {

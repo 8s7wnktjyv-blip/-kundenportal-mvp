@@ -1,16 +1,14 @@
 # Suchmaschinen dürfen die Website lesen.
-#
-# TESTVERSION: In config.js steht testMode: true. Dadurch setzt jede Seite
-# selbst ein "noindex" – Google nimmt die Seiten also noch nicht auf.
-# Für den echten Start:
-#   1. in config.js  testMode: false  setzen (dann entfällt auch der Hinweis oben)
-#   2. hier und in sitemap.xml die endgültige Adresse eintragen
-#      (solange es keine eigene Domain gibt, gilt die Adresse unten).
+# TESTVERSION: config.js testMode: true setzt zusätzlich noindex je Seite.
+# Die Pfade gelten auch unter einem Projekt-Unterpfad (GitHub Pages).
 User-agent: *
 Allow: /
-Disallow: /danke.html
-# Intern: Plan und Entscheidungen (nicht für Kunden, nicht für Google)
-Disallow: /intern/
-Disallow: /docs/
+Disallow: /*/danke.html
+Disallow: /*/intern/
+Disallow: /*/docs/
+Disallow: /*/app/
+Disallow: /*/downloads/
+Disallow: /*/anmelden.html
+Disallow: /*/kunde.html
 
 Sitemap: https://8s7wnktjyv-blip.github.io/-kundenportal-mvp/sitemap.xml

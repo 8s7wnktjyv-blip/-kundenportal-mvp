@@ -45,7 +45,7 @@
     await DB.rpc("anfrage_einreichen", { p_token: tok, p_name: b.name, p_email: b.email || K.ctx.user.email, p_telefon: d.telefon || "", p_ort: [b.strasse, [b.plz, b.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "), p_betreff: d.betreff, p_text: d.text, p_art: "hausverwaltung" });
     await DB.aendern("fristen", f.id, { status: "beauftragt", fachbetrieb: fb.name, notiz: "Anfrage über Kundario gesendet am " + U.datum(new Date()) });
     if (!bekannt.some(function (x) { return x.token === tok; })) {
-      try { K.ctx.betrieb = await DB.aendern("betriebe", b.id, { kalkulation: Object.assign({}, b.kalkulation || {}, { fachbetriebe: [{ name: fb.name, token: tok }].concat(bekannt).slice(0, 30) }) }); } catch (x) { /* nur Geschäftsführung speichert die Liste */ }
+      try { K.ctx.betrieb = await DB.aendern("betriebe", b.id, { kalkulation: Object.assign({}, b.kalkulation || {}, { fachbetriebe: [{ name: fb.name, token: tok }].concat(bekannt).slice(0, 30) }) }); } catch (x) { U.toast("Der Fachbetrieb konnte nicht in Ihrer Liste gespeichert werden (nur Geschäftsführung) – die Anfrage ist trotzdem gesendet.", "fehler"); }
     }
     U.toast("Anfrage an " + fb.name + " gesendet. Frist steht auf „beauftragt“."); K.neuLaden();
   };

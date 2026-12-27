@@ -53,8 +53,12 @@
     }
     var netzFehler = function (e) { return e && (e.name === "TypeError" || e.code === "offline"); };
     async function holen(adresse, opt) {
+      /* Zeitlimit: Hängt das Netz, gibt es eine ehrliche Meldung statt endlosem Laden. */
+      opt = opt || {}; var abbruch = null, timer = null;
+      if (window.AbortController && !opt.signal) { abbruch = new AbortController(); opt.signal = abbruch.signal; timer = setTimeout(function () { abbruch.abort(); }, 20000); }
       try { return await fetch(adresse, opt); }
-      catch (e) { throw Fehler("Keine Internetverbindung. Bitte später erneut versuchen.", "offline"); }
+      catch (e) { throw Fehler(e && e.name === "AbortError" ? "Die Verbindung dauert zu lange. Bitte prüfen Sie Ihr Netz und versuchen Sie es erneut." : "Keine Internetverbindung. Bitte später erneut versuchen.", "offline"); }
+      finally { if (timer) clearTimeout(timer); }
     }
     async function rest(methode, pfad, body, extra) {
       try { await frisch(); } catch (e) { if (!(netzFehler(e) && methode === "GET" && cache[pfad])) throw e; }
@@ -65,7 +69,7 @@
         if (methode === "GET") api.offline = false;
         return d;
       } catch (e) {
-        if (e.code === "offline" && methode === "GET" && cache[pfad]) { api.offline = true; return cache[pfad].d; }
+        if (e.code === "offline" && methode === "GET" && cache[pfad]) { api.offline = true; api.offlineStand = cache[pfad].t; return cache[pfad].d; }
         if (e.code === "offline") api.offline = true;
         throw e;
       }
@@ -98,24 +102,24 @@
           catch (e) { if (e.code === "offline" && sitzung && sitzung.user) return sitzung.user; setze(null); return null; }   // ohne Netz angemeldet bleiben
         },
         registrieren: async function (email, passwort, name) {
-          var d = await antwort(await fetch(url + "/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ email: email, password: passwort, data: { name: name } }) }));
+          var d = await antwort(await holen(url + "/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ email: email, password: passwort, data: { name: name } }) }));
           if (d && d.access_token) { setze(d); return { angemeldet: true }; }
           return { bestaetigen: true };
         },
         anmelden: async function (email, passwort) {
-          setze(await antwort(await fetch(url + "/auth/v1/token?grant_type=password", { method: "POST", headers: kopf(false), body: JSON.stringify({ email: email, password: passwort }) })));
+          setze(await antwort(await holen(url + "/auth/v1/token?grant_type=password", { method: "POST", headers: kopf(false), body: JSON.stringify({ email: email, password: passwort }) })));
           return sitzung.user;
         },
-        abmelden: async function () { try { await fetch(url + "/auth/v1/logout", { method: "POST", headers: kopf(true) }); } catch (e) { /* trotzdem */ } cache = {}; schreib(CACHE, null); schreib("kundario-warteschlange", null); setze(null); },
+        abmelden: async function () { try { await holen(url + "/auth/v1/logout", { method: "POST", headers: kopf(true) }); } catch (e) { /* trotzdem */ } cache = {}; schreib(CACHE, null); schreib("kundario-warteschlange", null); setze(null); },
         passwortVergessen: async function (email) {
-          await antwort(await fetch(url + "/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ email: email }) }));
+          await antwort(await holen(url + "/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ email: email }) }));
         },
         /* Bestätigungs-E-Mail erneut anfordern (z. B. wenn keine ankam oder der Link abgelaufen ist) */
         bestaetigungSenden: async function (email) {
           if (!/@/.test(String(email || ""))) throw Fehler("Bitte die E-Mail-Adresse eingeben, mit der das Konto angelegt wurde.", "email");
-          await antwort(await fetch(url + "/auth/v1/resend?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ type: "signup", email: email }) }));
+          await antwort(await holen(url + "/auth/v1/resend?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: kopf(false), body: JSON.stringify({ type: "signup", email: email }) }));
         },
-        passwortSetzen: async function (pw) { await frisch(); await antwort(await fetch(url + "/auth/v1/user", { method: "PUT", headers: kopf(true), body: JSON.stringify({ password: pw }) })); },
+        passwortSetzen: async function (pw) { await frisch(); await antwort(await holen(url + "/auth/v1/user", { method: "PUT", headers: kopf(true), body: JSON.stringify({ password: pw }) })); },
         beiAenderung: function (f) { horcher.push(f); }
       },
       liste: function (tabelle, o) {
@@ -152,11 +156,11 @@
         hoch: async function (pfad, file) {
           await frisch();
           var h = kopf(true); h["Content-Type"] = file.type || "application/octet-stream"; h["x-upsert"] = "false";
-          await antwort(await fetch(url + "/storage/v1/object/dokumente/" + pfad.split("/").map(encodeURIComponent).join("/"), { method: "POST", headers: h, body: file }));
+          await antwort(await holen(url + "/storage/v1/object/dokumente/" + pfad.split("/").map(encodeURIComponent).join("/"), { method: "POST", headers: h, body: file }));
           return pfad;
         },
         link: async function (pfad) {
-          var d = await antwort(await fetch(url + "/storage/v1/object/sign/dokumente/" + pfad.split("/").map(encodeURIComponent).join("/"), { method: "POST", headers: kopf(true), body: JSON.stringify({ expiresIn: 600 }) }));
+          var d = await antwort(await holen(url + "/storage/v1/object/sign/dokumente/" + pfad.split("/").map(encodeURIComponent).join("/"), { method: "POST", headers: kopf(true), body: JSON.stringify({ expiresIn: 600 }) }));
           return url + "/storage/v1" + d.signedURL;
         }
       }

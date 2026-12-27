@@ -33,7 +33,7 @@
   K.kundeWahl = async function (name, wert, mitNeu) {
     var ks = await K.liste("kunden", { select: "id,name,ort", sortiere: "name.asc" }), lid = "kl-" + Math.random().toString(36).slice(2, 7);
     var label = function (k) { return k.name + (k.ort ? ", " + k.ort : ""); }, akt = ks.filter(function (k) { return k.id === wert; })[0];
-    return '<div class="fld kunde-suche"><label>Kunde</label><input type="search" list="' + lid + '" data-kunde-suche="' + name + '" value="' + h(akt ? label(akt) : "") + '" placeholder="' + (mitNeu ? "Namen tippen – oder unten neuen Kunden anlegen" : "Namen tippen …") + '" autocomplete="off">' +
+    return '<div class="fld kunde-suche"><label>Kunde</label><input type="search" aria-label="Kunde suchen" list="' + lid + '" data-kunde-suche="' + name + '" value="' + h(akt ? label(akt) : "") + '" placeholder="' + (mitNeu ? "Namen tippen – oder unten neuen Kunden anlegen" : "Namen tippen …") + '" autocomplete="off">' +
       '<input type="hidden" name="' + name + '" value="' + h(wert || "") + '"><datalist id="' + lid + '">' + ks.map(function (k) { return '<option value="' + h(label(k)) + '" data-id="' + k.id + '"></option>'; }).join("") + "</datalist><small data-kunde-info></small></div>";
   };
   document.addEventListener("input", function (e) {
@@ -228,8 +228,8 @@
     var ks = await K.liste("kunden", { sortiere: "name.asc" });
     var l = ks.filter(function (k) { return !q || [k.name, k.ort, k.email, k.telefon].join(" ").toLowerCase().indexOf(q) > -1; });
     return K.kopf("Kunden", ks.length ? ks.length + (ks.length === 1 ? " Kunde" : " Kunden") + " in Ihrer Kartei." : "Noch keine Kunden in der Kartei.", K.darf("anfragen") ? '<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button><a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
-      '<input class="suche" type="search" placeholder="Suchen nach Name, Ort, Telefon …" value="' + h(q) + '" data-suche="kunden-suche">' +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage."));
+      '<input class="suche" type="search" aria-label="Kunden suchen" placeholder="Suchen nach Name, Ort, Telefon …" value="' + h(q) + '" data-suche="kunden-suche">' + K.filterChip("kunden-suche", "Suche „" + q + "“", "") +
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.slice(0, 200).map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage."));
   };
   var sucheTimer; document.addEventListener("input", function (e) { var el = e.target.closest("[data-suche]"); if (!el) return; clearTimeout(sucheTimer); sucheTimer = setTimeout(function () { sessionStorage.setItem(el.dataset.suche, el.value); var pos = el.selectionStart; K.zeigen().then(function () { var n = document.querySelector("[data-suche]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 250); });
   function kundeForm(k) {
@@ -304,8 +304,8 @@
   K.posEditor = function (pos, offen) {
     var zeile = function (p, i) {
       if (!offen) return "";
-      if (p.typ === "titel" || p.typ === "text") return '<tr class="pe-' + p.typ + '" data-i="' + i + '"><td colspan="6"><input data-p="text" value="' + h(p.text) + '" placeholder="' + (p.typ === "titel" ? "Zwischenüberschrift" : "Hinweistext") + '"></td><td class="pe-akt">' + akt(i) + "</td></tr>";
-      return '<tr data-i="' + i + '"><td><input data-p="text" value="' + h(p.text) + '" placeholder="Leistung oder Material" required><textarea data-p="langtext" rows="1" placeholder="Beschreibung (optional)">' + h(p.langtext || "") + '</textarea></td><td><input data-p="menge" class="r" inputmode="decimal" value="' + U.zahlText(p.menge) + '"></td><td><input data-p="einheit" value="' + h(p.einheit || "") + '" list="einheiten"></td><td><input data-p="preis" class="r" inputmode="decimal" value="' + U.zahlText(p.preis, 2) + '"></td><td><input data-p="rabatt" class="r" inputmode="decimal" value="' + (p.rabatt ? U.zahlText(p.rabatt) : "") + '" placeholder="0"></td><td class="r pe-summe">' + U.eur(U.posNetto(p)) + '<label class="chk klein"><input type="checkbox" data-p="optional"' + (p.optional ? " checked" : "") + "> optional</label><label class=\"chk klein\" title=\"Arbeitskosten für den Steuerabzug nach § 35a\"><input type=\"checkbox\" data-p=\"lohn\"" + (U.istLohn(Object.assign({}, p, { optional: false })) ? " checked" : "") + "> Lohn</label>" + (+p.lohn_anteil > 0 && !U.istLohn(p) ? '<small class="pe-lohnanteil" title="Kalkulierter Lohnanteil für § 35a">davon Lohn ' + U.eur(U.lohnVon(p)) + "</small>" : "") + "</td><td class=\"pe-akt\">" + akt(i) + "</td></tr>";
+      if (p.typ === "titel" || p.typ === "text") return '<tr class="pe-' + p.typ + '" data-i="' + i + '"><td colspan="6"><input data-p="text" aria-label="' + (p.typ === "titel" ? "Zwischenüberschrift" : "Hinweistext") + '" value="' + h(p.text) + '" placeholder="' + (p.typ === "titel" ? "Zwischenüberschrift" : "Hinweistext") + '"></td><td class="pe-akt">' + akt(i) + "</td></tr>";
+      return '<tr data-i="' + i + '"><td><input data-p="text" aria-label="Leistung oder Material, Position ' + (i + 1) + '" value="' + h(p.text) + '" placeholder="Leistung oder Material" required><textarea data-p="langtext" aria-label="Beschreibung, Position ' + (i + 1) + '" rows="1" placeholder="Beschreibung (optional)">' + h(p.langtext || "") + '</textarea></td><td><input data-p="menge" aria-label="Menge, Position ' + (i + 1) + '" class="r" inputmode="decimal" value="' + U.zahlText(p.menge) + '"></td><td><input data-p="einheit" aria-label="Einheit, Position ' + (i + 1) + '" value="' + h(p.einheit || "") + '" list="einheiten"></td><td><input data-p="preis" aria-label="Einzelpreis, Position ' + (i + 1) + '" class="r" inputmode="decimal" value="' + U.zahlText(p.preis, 2) + '"></td><td><input data-p="rabatt" aria-label="Rabatt in Prozent, Position ' + (i + 1) + '" class="r" inputmode="decimal" value="' + (p.rabatt ? U.zahlText(p.rabatt) : "") + '" placeholder="0"></td><td class="r pe-summe">' + U.eur(U.posNetto(p)) + '<label class="chk klein"><input type="checkbox" data-p="optional"' + (p.optional ? " checked" : "") + "> optional</label><label class=\"chk klein\" title=\"Arbeitskosten für den Steuerabzug nach § 35a\"><input type=\"checkbox\" data-p=\"lohn\"" + (U.istLohn(Object.assign({}, p, { optional: false })) ? " checked" : "") + "> Lohn</label>" + (+p.lohn_anteil > 0 && !U.istLohn(p) ? '<small class="pe-lohnanteil" title="Kalkulierter Lohnanteil für § 35a">davon Lohn ' + U.eur(U.lohnVon(p)) + "</small>" : "") + "</td><td class=\"pe-akt\">" + akt(i) + "</td></tr>";
     };
     var akt = function (i) { return '<button type="button" class="mini" data-pe="hoch" data-i="' + i + '" aria-label="nach oben">↑</button><button type="button" class="mini" data-pe="weg" data-i="' + i + '" aria-label="entfernen">×</button>'; };
     if (!offen) return '<div class="tabelle"><table class="pos"><thead><tr><th>Leistung</th><th class="r">Menge</th><th class="r">Preis</th><th class="r">Gesamt</th></tr></thead><tbody>' + pos.map(function (p) {
@@ -324,7 +324,11 @@
     return neu;
   };
   K.posBinden = function (wurzel, pos, beiAenderung) {
-    function neuZeichnen() { var tb = wurzel.querySelector(".pe-wrap"); tb.innerHTML = K.posEditor(pos, true); beiAenderung(pos); }
+    function neuZeichnen(fokusI) {
+      var tb = wurzel.querySelector(".pe-wrap"); tb.innerHTML = K.posEditor(pos, true); beiAenderung(pos);
+      /* Fokus bleibt im Editor: neue Zeile bzw. Nachbarzeile statt Seitenanfang */
+      if (fokusI != null) { var tr = tb.querySelector('tr[data-i="' + fokusI + '"]') || tb.querySelector("tbody tr[data-i]:last-child"); var feld = tr && tr.querySelector('[data-p="text"]'); if (feld) { feld.focus(); feld.scrollIntoView({ block: "nearest" }); } }
+    }
     wurzel.addEventListener("input", function (e) {
       if (!e.target.dataset.p) return; var n = K.posLesen(wurzel, pos); pos.length = 0; n.forEach(function (x) { pos.push(x); });
       var tr = e.target.closest("tr[data-i]"), p = pos[+tr.dataset.i], s = tr.querySelector(".pe-summe"); if (s && p) s.firstChild.textContent = U.eur(U.posNetto(p));
@@ -338,17 +342,18 @@
         if (b.disabled) return;   // zweiter Tipp während des offenen Dialogs öffnet nichts doppelt
         b.disabled = true; b.setAttribute("aria-busy", "true");
         (a === "katalog" ? K.katalogWahl() : K.vorlageWahl())
-          .then(function (neu) { if (neu && neu.length) { neu.forEach(function (x) { pos.push(x); }); neuZeichnen(); U.toast(neu.length + " eingefügt."); } })
+          .then(function (neu) { if (neu && neu.length) { var start = pos.length; neu.forEach(function (x) { pos.push(x); }); neuZeichnen(start); U.toast(neu.length + " eingefügt."); } })
           .catch(U.fehler)
           .then(function () { b.disabled = false; b.removeAttribute("aria-busy"); });
         return;
       }
-      if (a === "neu") pos.push({ id: U.uuid(), typ: "pos", text: "", menge: 1, einheit: "Stk.", preis: 0 });
-      if (a === "std") pos.push({ id: U.uuid(), typ: "pos", text: "Arbeitszeit", menge: 1, einheit: "Std.", preis: +K.ctx.betrieb.stundensatz });
-      if (a === "titel" || a === "text") pos.push({ id: U.uuid(), typ: a, text: "" });
-      if (a === "weg") pos.splice(i, 1);
-      if (a === "hoch" && i > 0) pos.splice(i - 1, 0, pos.splice(i, 1)[0]);
-      neuZeichnen();
+      var fokusI = null;
+      if (a === "neu") { pos.push({ id: U.uuid(), typ: "pos", text: "", menge: 1, einheit: "Stk.", preis: 0 }); fokusI = pos.length - 1; }
+      if (a === "std") { pos.push({ id: U.uuid(), typ: "pos", text: "Arbeitszeit", menge: 1, einheit: "Std.", preis: +K.ctx.betrieb.stundensatz }); fokusI = pos.length - 1; }
+      if (a === "titel" || a === "text") { pos.push({ id: U.uuid(), typ: a, text: "" }); fokusI = pos.length - 1; }
+      if (a === "weg") { pos.splice(i, 1); fokusI = Math.min(i, pos.length - 1); }
+      if (a === "hoch" && i > 0) { pos.splice(i - 1, 0, pos.splice(i, 1)[0]); fokusI = i - 1; }
+      neuZeichnen(fokusI);
     });
   };
   async function angebotEditor(id) {
@@ -422,7 +427,7 @@
     if (a.status === "entwurf") {
       if (!(await U.bestaetigen("Angebot " + a.nr + " jetzt an " + k.name + " übergeben? Danach kann es nicht mehr geändert werden; der Kunde unterschreibt auf diesem Gerät.", "Übergeben"))) return;
       await DB.aendern("angebote", a.id, { status: "gesendet", gesendet_at: new Date().toISOString(), gueltig_bis: U.plusTage(null, b.angebot_gueltig_tage) });
-      if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "angebot" }).catch(function () {});
+      if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "angebot" }).catch(function (e) { U.toast("Hinweis: Ein Folgeschritt konnte nicht gespeichert werden (" + ((e && e.message) || e) + "). Bitte prüfen.", "fehler"); });
       await K.verlauf("angebot", a.id, "Angebot vor Ort übergeben (" + U.eur(a.brutto) + ")"); await K.verlauf("kunde", k.id, "Angebot " + a.nr + " vor Ort übergeben");
     }
     var w = window.open(K.portalLink("angebot", a.portal_token), "_blank"); if (w) w.opener = null;
@@ -439,7 +444,7 @@
       [{ wert: "", text: "Abbrechen" }, { wert: "link", text: "Nur als gesendet markieren" }, { wert: "mail", text: "E-Mail öffnen und als gesendet markieren", primaer: true }]);
     if (!r) return;
     await DB.aendern("angebote", a.id, { status: "gesendet", gesendet_at: new Date().toISOString(), gueltig_bis: gueltig });
-    if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "angebot" }).catch(function () {});
+    if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "angebot" }).catch(function (e) { U.toast("Hinweis: Ein Folgeschritt konnte nicht gespeichert werden (" + ((e && e.message) || e) + "). Bitte prüfen.", "fehler"); });
     await K.verlauf("angebot", a.id, "Angebot gesendet (" + U.eur(a.brutto) + ")"); await K.verlauf("kunde", k.id, "Angebot " + a.nr + " gesendet");
     if (r.wert === "mail") U.mail(k.email, "Ihr Angebot " + a.nr + " – " + b.name, r.daten.text);
     U.toast("Als gesendet markiert. Kundario erinnert Sie ans Nachfassen."); K.neuLaden();
@@ -448,7 +453,7 @@
   K.aktion.angebotAngenommen = async function (el) {
     var r = await U.dialog("Angebot angenommen", "<p>Der Kunde hat telefonisch, per E-Mail oder schriftlich zugesagt.</p>" + U.feld("name", "Wer hat zugesagt?", "", { pflicht: true }) + U.feld("auftrag", "Gleich Auftrag anlegen", true, { typ: "checkbox" }));
     if (!r) return; var a = await DB.aendern("angebote", el.dataset.id, { status: "angenommen", angenommen_at: new Date().toISOString(), angenommen_name: r.daten.name });
-    if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "gewonnen" }).catch(function () {});
+    if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "gewonnen" }).catch(function (e) { U.toast("Hinweis: Ein Folgeschritt konnte nicht gespeichert werden (" + ((e && e.message) || e) + "). Bitte prüfen.", "fehler"); });
     await K.verlauf("angebot", a.id, "Angenommen von " + r.daten.name);
     var nt = K.nachtragVon ? await K.nachtragVon(a) : null;
     if (nt) { if (r.daten.auftrag) return K.aktion.nachtragUebernehmen(el); return K.neuLaden(); }
@@ -473,7 +478,7 @@
       delete patch.wettbewerber_preis; preisVerloren = true;
       a = await DB.aendern("angebote", el.dataset.id, patch);
     }
-    if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "verloren", verlustgrund: r.daten.grund }).catch(function () {});
+    if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "verloren", verlustgrund: r.daten.grund }).catch(function (e) { U.toast("Hinweis: Ein Folgeschritt konnte nicht gespeichert werden (" + ((e && e.message) || e) + "). Bitte prüfen.", "fehler"); });
     await K.verlauf("angebot", a.id, "Abgelehnt: " + r.daten.grund + (patch.wettbewerber_preis ? " · genannter Wettbewerberpreis " + U.eur(patch.wettbewerber_preis) + " netto" : ""));
     if (preisVerloren) U.toast("Abgelehnt gespeichert. Der Wettbewerberpreis konnte noch nicht gespeichert werden – bitte Supabase-Update 025 einspielen.", "fehler");
     K.neuLaden();
@@ -511,7 +516,7 @@
     if (!r) return;
     await DB.aendern("angebote", a.id, { erinnert: n, letzte_erinnerung_at: new Date().toISOString() });
     await K.verlauf("angebot", a.id, n + ". Erinnerung gesendet");
-    if (K.darf("ablaeufe")) await K.neu("ablauf_laeufe", { ablauf: "nachfassen", titel: n + ". Erinnerung an " + (k.name || "") + " (" + a.nr + ")", status: "ok", protokoll: [[new Date().toISOString(), "Von " + K.ctx.ich.name + " freigegeben und per E-Mail-Programm versendet"]], bezug_typ: "angebot", bezug_id: a.id }).catch(function () {});
+    if (K.darf("ablaeufe")) await K.neu("ablauf_laeufe", { ablauf: "nachfassen", titel: n + ". Erinnerung an " + (k.name || "") + " (" + a.nr + ")", status: "ok", protokoll: [[new Date().toISOString(), "Von " + K.ctx.ich.name + " freigegeben und per E-Mail-Programm versendet"]], bezug_typ: "angebot", bezug_id: a.id }).catch(function (e) { U.toast("Hinweis: Ein Folgeschritt konnte nicht gespeichert werden (" + ((e && e.message) || e) + "). Bitte prüfen.", "fehler"); });
     U.mail(k.email, "Ihr Angebot " + a.nr, r.daten.text); K.neuLaden();
   };
 

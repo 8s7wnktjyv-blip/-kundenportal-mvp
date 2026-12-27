@@ -223,8 +223,15 @@ dialog.dlg::backdrop { background: rgba(20, 16, 12, .45); }
 /* Druck: nur das Dokument */
 #druck { display: none; }
 @media print {
-  body > *:not(#druck) { display: none !important; }
-  #druck { display: block; }
+  /* Dokumentdruck nur, wenn frisch erzeugt (Klasse setzt U.drucken).
+     Sonst (Strg+P) druckt die sichtbare Seite ohne Navigation. */
+  body.druck-dokument > *:not(#druck) { display: none !important; }
+  body.druck-dokument #druck { display: block; }
+  body:not(.druck-dokument) .nav, body:not(.druck-dokument) .unten, body:not(.druck-dokument) .leiste,
+  body:not(.druck-dokument) #toasts, body:not(.druck-dokument) .kopf-knoepfe { display: none !important; }
+  body:not(.druck-dokument) .inhalt { margin: 0 !important; padding: 0 !important; }
+  .doc tr, .doc .d-sum, .doc .d-hinweise, .doc .d-epc, .karte { break-inside: avoid; page-break-inside: avoid; }
+  .doc thead { display: table-header-group; }
   body { background: #fff; color: #000; font-size: 10.5pt; }
   @page { size: A4; margin: 18mm 18mm 22mm; }
 }
@@ -541,3 +548,19 @@ tr.nk-drueber td:nth-child(4) { color: var(--rot); font-weight: 700; }
 .bereich-zeile p { margin: 4px 0 0; color: var(--t-seide, inherit); font-size: .92rem; }
 .start-assistent .liste { margin: 12px 0 16px; }
 .pro-band { align-items: center; }
+
+/* Perfekt-Runde: Kontrast, Fokus, Tippflächen, Fehler-/Filter-Zustände */
+.pill.aus { opacity: 1; color: var(--text-2, var(--muted)); }
+.mini { min-width: 44px; min-height: 44px; }
+.dlg-form .x { min-width: 44px; min-height: 44px; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--signal); outline-offset: 1px; }
+.fehler-box { border: 1px solid var(--rot); background: var(--rot-soft); color: var(--text); border-radius: 14px; padding: 16px; margin: 12px 0; }
+.fehler-box p { margin: 0 0 10px; }
+.dlg-warn { border: 1px solid var(--warn); background: var(--warn-soft); border-radius: 12px; padding: 12px; margin: 12px 0; color: var(--text); }
+.filter-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px 6px 14px; border: 1px solid var(--signal-border); background: var(--signal-soft); border-radius: 999px; font-weight: 600; }
+.filter-chip button { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: var(--surface); cursor: pointer; font: inherit; }
+.pt-ziel-btn { min-height: 44px; width: 100%; border: 2px dashed var(--signal); background: var(--signal-soft); border-radius: 10px; cursor: pointer; font: inherit; font-weight: 700; color: var(--signal-text); }
+.kal-plus { min-width: 44px; min-height: 44px; font-size: 20px; }
+.kal-sprung { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin: 10px 0; }
+.import-fortschritt { width: 100%; height: 18px; }

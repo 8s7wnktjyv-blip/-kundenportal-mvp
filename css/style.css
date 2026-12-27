@@ -1314,3 +1314,17 @@ body.nav-offen { overflow: hidden; }
 .pr-module label { display: block; margin: 4px 0; }
 .pr-zeile small { display: block; }
 .pr-zeile b { display: block; }
+
+/* Perfekt-Runde: Kopfzeile bleibt bei 1280 px in einer Zeile */
+@media (min-width: 1120px) and (max-width: 1400px) {
+  .site-header .container { max-width: 1260px; }
+  .header-inner { gap: 8px; }
+  .main-nav, .main-nav.open { gap: 10px; }
+  .main-nav ul { gap: 10px; }
+  .main-nav li a, .main-nav .has-sub summary { font-size: .82rem; }
+  .main-nav .nav-cta .btn { padding: 6px 10px; font-size: .82rem; }
+  .theme-toggle { flex: 0 0 auto; }
+}
+.site-tabbar a { min-height: 52px; }
+.pilot-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--signal-border); background: var(--signal-soft); color: var(--signal-text); border-radius: 999px; font-weight: 700; font-size: .9rem; margin: 0 0 14px; }
+.initialen { display: grid; place-items: center; font-size: 2.4rem; font-weight: 800; color: var(--signal-text); background: var(--signal-soft); }

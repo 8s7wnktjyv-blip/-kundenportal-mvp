@@ -3,9 +3,11 @@
 (function () {
   var V = K.views, h = U.h || function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var tageZwischen = function (a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5); };
-  var sicher = function (p) { return p.catch(function () { return []; }); };
+  var fehlerZahl = 0;
+  var sicher = function (p) { return p.catch(function () { fehlerZahl++; return []; }); };
 
   K.heutePunkte = async function () {
+    fehlerZahl = 0;
     var c = K.ctx, heute = U.isoTag(), fin = K.darf("rechnungen"), vertr = K.darf("angebote"), chef = c.ich.rolle === "gf" || c.ich.rolle === "buero";
     var r = await Promise.all([
       fin ? sicher(K.liste("rechnungen", { wo: { status: ["gestellt", "teilbezahlt"] } })) : [],
@@ -81,6 +83,7 @@
     if (knapp.length) p.push({ stufe: "neutral", punkte: 300 + knapp.length, verb: "Nachbestellen", was: knapp.map(function (x) { return x.text; }).slice(0, 3).join(", ") + (knapp.length > 3 ? " …" : ""), grund: knapp.length + (knapp.length === 1 ? " Artikel" : " Artikel") + " unter Mindestbestand", betrag: null, knopf: "Zum Lager", link: "#/lager" });
     var wart = K.wartungenFaellig && K.darf("wartungen") ? (await K.wartungenFaellig()).filter(function (w) { return w.naechste <= U.plusTage(null, 7); }) : [];
     if (wart.length) p.push({ stufe: "neutral", punkte: 280 + wart.length, verb: "Wartung einplanen", was: wart.map(function (w) { return kn(w.kunde_id) || w.titel; }).slice(0, 3).join(", "), grund: wart.length + " in den nächsten 7 Tagen fällig", betrag: null, knopf: "Planen", link: "#/wartungen" });
+    K._heuteFehler = fehlerZahl;
     return p.sort(function (a, b) { return b.punkte - a.punkte; });
   };
 
@@ -88,11 +91,12 @@
     var p = await K.heutePunkte(), zeigen = p.slice(0, 7), rest = p.length - zeigen.length;
     var geld = p.filter(function (x) { return x.betrag && !x.schaetzung; }).reduce(function (s, x) { return s + x.betrag; }, 0), krit = p.filter(function (x) { return x.stufe === "kritisch"; }).length;
     var zeile = function (x, i) {
-      var art = i === 0 ? "btn-signal" : "btn-outline", knopf = x.aktion ? '<button class="btn ' + art + ' klein" data-a="' + x.aktion + '" data-id="' + x.id + '">' + h(x.knopf) + "</button>" : '<a class="btn ' + art + ' klein" href="' + h(x.link) + '"' + (/^https?:/.test(x.link) ? ' target="_blank" rel="noopener"' : "") + ">" + h(x.knopf) + "</a>";
+      var zielUrl = U.safeUrl(x.link);
+      var art = i === 0 ? "btn-signal" : "btn-outline", knopf = x.aktion ? '<button class="btn ' + art + ' klein" data-a="' + x.aktion + '" data-id="' + x.id + '">' + h(x.knopf) + "</button>" : (zielUrl ? '<a class="btn ' + art + ' klein" href="' + h(zielUrl) + '"' + (/^https?:/.test(zielUrl) ? ' target="_blank" rel="noopener"' : "") + ">" + h(x.knopf) + "</a>" : "");
       var ziel = x.textlink || x.link, innen = !!ziel && ziel.indexOf("#/") === 0;
       return '<li class="hz hz-' + x.stufe + '"><span class="hz-nr">' + (i + 1) + '</span>' + (innen ? '<a class="hz-text" href="' + ziel + '">' : '<div class="hz-text">') + '<b>' + h(x.verb) + '</b> <span class="hz-was">' + h(x.was) + '</span><small>' + h(x.grund) + "</small>" + (innen ? "</a>" : "</div>") + (x.betrag ? '<span class="hz-betrag">' + U.eur(x.betrag) + "</span>" : '<span class="hz-betrag"></span>') + knopf + "</li>";
     };
-    return '<section class="heute-karte" id="heute">' +
+    return (K._heuteFehler ? K.fehlerHtml("Ein Teil der Punkte konnte nicht geladen werden – die Liste ist möglicherweise unvollständig.") : "") + '<section class="heute-karte" id="heute">' +
       '<header><div><h2>' + (K.ctx.ich.rolle === "monteur" ? "Ihr Tag" : "Heute entscheiden") + '</h2><p>' + (p.length ? (zeigen.length + (zeigen.length === 1 ? " Punkt" : " Punkte") + ", wichtigster zuerst") + (krit ? " · <b class=\"t-kritisch\">" + krit + " dringend</b>" : "") : (K.ctx.ich.rolle === "monteur" ? "Nichts Dringendes. Ihre Termine stehen im Kalender." : "Nichts Dringendes. Gute Zeit für Angebote und Akquise.")) + "</p></div>" +
       (geld ? '<div class="heute-geld"><span>Geld, das auf Sie wartet</span><b>' + U.eur(geld) + "</b></div>" : "") + "</header>" +
       (zeigen.length ? '<ol class="heute-liste">' + zeigen.map(zeile).join("") + "</ol>" : '<div class="heute-leer">✓ Alles im Griff.</div>') +
@@ -115,7 +119,7 @@
   V.uebersicht = async function (id, extra) {
     var html = await alt(id, extra), block = "";
     if (K.ctx.ich && K.ctx.ich.rolle === "monteur") return html;   // „Mein Tag“ steht auf der Montage-Startseite schon oben
-    try { block = await K.heuteHtml(); } catch (e) { console.warn("Morgenbericht", e); }
+    try { block = await K.heuteHtml(); } catch (e) { block = K.fehlerHtml("Der Morgenbericht konnte nicht geladen werden."); }
     try { block = (await K.willkommenHtml()) + block; } catch (e) { /* ohne Willkommen weiter */ }
     var pos = html.indexOf('<div class="kpis">'); if (pos < 0) return html + block;
     html = html.slice(0, pos) + '<h2 class="ueb-zwischen">Zahlen und Listen</h2>' + html.slice(pos);

@@ -628,3 +628,43 @@ Keine neuen. Update 023 ist eingespielt.
 **Was Dominik einspielen muss:** supabase/Kundario_Update_025.sql (Wettbewerberpreis), Reihenfolge nach 024. App läuft vorher weiter.
 **Pilot/Integration bleibt:** E-Mail-Versand statt E-Mail-Programm, KI-Telefon/Vorprüfung, WhatsApp-Kanal, Online-Bezahlen, Push, Lexware/sevDesk/DATEV-Live-Anbindung, ELSTER.
 **Offen entscheiden:** Laufzeit-Widerspruch vergleich.html (12 Monate) vs monatlich kündbar; Kontakt/Domain; Live erst nach „Veröffentlichen“ und grüner CI.
+
+## Sitzung 27.12.2026 – Perfekt-Runde (Audit-Fixes, nur app-entwicklung, nicht live)
+
+**Ausgangslage gesichert:** Lokaler Stand entsprach exakt `origin/app-entwicklung` f715747 (Konkurrenz-Paket); Arbeitsbaum darauf zurückgesetzt, nichts verloren.
+
+**Fertig gebaut (App):**
+- Startassistent: Hausverwaltung erreichbar (war durch HV-Menü blockiert), eigener HV-Zweig mit erstem Objekt statt Angebot, Folgen der Betriebsart offen erklärt, „fertig“ erst nach erfolgreichem Anlegen, Schrittstand mit aria-current.
+- Fehlerzustände statt leerer Seiten (Morgenbericht, Fehlerprotokoll, allgemeine Ansicht) mit „Erneut laden“; Leerzustände mit Aktion/Zurücksetzen.
+- Dialoge: Dirty-Check mit Rückfrage bei Abbrechen, ×, Tipp daneben und Esc.
+- Fokus/Scroll nur bei Routenwechsel; Filter-/Suchfokus und Positionseditor-Fokus bleiben erhalten.
+- Plantafel: Sonntag + mehrtägige Termine, Tastatur-Zielknöpfe, Esc beendet Verschieben, Montagekraft nur ansehen (Schreibrechte geprüft).
+- Kalender: Datumssprung, Chips mit Ende/Ort/Art, mehrtägige Termine, +-Knopf sichtbar und 44 px.
+- Rollen: Team-Text korrigiert, Einstellungen für Büro nur ansehen (Schreibaktionen ausgeblendet und abgesichert).
+- Import: Fortschrittsbalken, Abbrechen, Fehler je Zeile, Bilanz-Dialog mit Fehler-CSV.
+- Export: fehlende Tabellen ehrlich als FEHLER.txt benannt statt leer, Knopf während Export gesperrt, Dateiname mit Uhrzeit eindeutig.
+- Druck: Strg+P druckt die sichtbare Seite statt leer/alt, Dokument nur frisch, break-inside, afterprint räumt auf.
+- Session-Filter werden beim Abmelden gelöscht, Filter-Chip mit Zurücksetzen, Suchfelder mit aria-label, Trefferlimits mit Hinweis.
+- Kontrast (muted/faint/nav/pill), Fokus-Ring, 44-px-Tippflächen, Hauptknopf dunkler (signal-dark in allen drei Design-Dateien).
+- Auth: Kundentext statt Supabase-Anleitung, Fehler bleiben sichtbar im Formular (role=alert).
+
+**Fertig gebaut (Technik):**
+- Cache-Version einheitlich 20261227-34 auf allen App-Assets + Portal, SW-Hülle no-cache mit 4-Sekunden-Timeout-Race.
+- safeUrl blockiert javascript:/data: (Portal-Zahlungslink, Heute-Links), esc() in js/listen.js.
+- Stille Schreibfehler melden sich als Toast; Fetch-Timeout 20 s in db.js; Offline-Band zeigt Datenstand; Boot-Wächter gegen ewige Ladeanzeige; Bilder lazy; aria-current/aria-expanded.
+- CI-Update-Check: Workflow-Datei nicht angefasst (Push-Rechte für Workflows unklar) – der Check in `.github/workflows/pruefungen.yml` nennt noch 013–024 und muss dynamisch auf alle `Kundario_Update_*.sql` (inkl. 025) erweitert werden, sobald Workflow-Änderungen erlaubt sind.
+
+**Fertig gebaut (Website/Demo):**
+- was-passiert-wenn/umzug: mobile Navigation (Menü-Knopf + Skripte fehlten).
+- Desktop-Kopfzeile passt bei 1280 px in eine Zeile (Screenshot geprüft).
+- Demo: Entscheidungsliste/Geldkalender/Rechnungsreife/Preis-Feedback verlinkt, KI als „simuliert / geplant“ gekennzeichnet (auch Meta-Beschreibung).
+- Pilot-Chip auf Start, Preisen und Kontakt; [Foto]-Platzhalter durch Initialen DB ersetzt.
+- AV-Vertrag/Datenschutz: Entwurf, keine ISO-/Deutschland-Behauptung ohne Anbieter, EU-Region einzutragen.
+- Versprechen abgeschwächt: Umzug/Einrichtung als typischer Ablauf; Vergleichs-Überschrift nennt Datenexport und Fairness.
+- robots.txt mit projektpfad-sicheren Pfaden (u. a. app/, intern/, docs/); og:image auf allen Seiten.
+- Tabbar: Kontakt statt Anrufen ohne Nummer, Check statt Termin ohne Buchung; Termin-Knöpfe führen ehrlich zum Angebots-Check, solange Kontakt-Platzhalter stehen.
+
+**Tests:** Neuer `tools/e2e_perfekt.js` (45 Prüfungen, in alle_tests.sh) grün; e2e_konkurrenz, e2e_website_cta, e2e_website_preise, e2e_export, e2e_verwaltung_import grün; JS-Syntax aller Dateien geprüft. Screenshots 390×844 (Start, Demo, Umzug, Was-passiert-wenn, HV-Objekt, Plantafel, Kalender) und Desktop-Header 1280 erstellt und angesehen.
+
+**Was Dominik einspielen muss:** weiterhin `supabase/Kundario_Update_024.sql`, danach `supabase/Kundario_Update_025.sql` (Reihenfolge). Diese Runde braucht kein neues Update.
+**Was Dominik entscheiden/liefern muss:** Telefon/E-Mail/WhatsApp/Formspree/Domain und Foto in config.js; CI-Workflow-Änderung für Update-Check 025 erlauben; Live erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI.

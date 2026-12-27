@@ -2,6 +2,13 @@
 (function () {
   "use strict";
   var U = {};
+  /* Nur sichere Ziele als Link: http/https, tel, mailto und interne #-Wege.
+     javascript:, data: u. Ä. aus Daten werden nie klickbar. */
+  U.safeUrl = function (u) {
+    var s = String(u == null ? "" : u).trim();
+    if (/^(https?:\/\/|tel:|mailto:|#)/i.test(s)) return s;
+    return "";
+  };
   U.h = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var EUR = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
   U.eur = function (v) { return EUR.format(+v || 0); };
@@ -77,16 +84,39 @@
       d.innerHTML = '<form method="dialog" class="dlg-form"><header><h2>' + U.h(titel) + '</h2><button class="x" value="" aria-label="Schließen">×</button></header><div class="dlg-inhalt">' + inhalt + '</div><footer>' +
         (knoepfe || [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "OK", primaer: true }]).map(function (k) { return '<button class="btn ' + (k.primaer ? "btn-signal" : k.gefahr ? "btn-gefahr" : "btn-outline") + '" value="' + k.wert + '">' + U.h(k.text) + "</button>"; }).join("") + "</footer></form>";
       document.body.appendChild(d);
+      var form = d.querySelector("form");
+      /* Dirty-Check: Wer etwas eingetragen hat und abbricht (×, Abbrechen, Tipp
+         daneben, Esc), wird erst gefragt – Eingaben gehen nicht still verloren. */
+      var stand = function () { var o = {}; Array.prototype.forEach.call(form.elements, function (el) { if (el.name && el.type !== "file") o[el.name] = el.type === "checkbox" ? el.checked : el.value; }); return JSON.stringify(o); };
+      var anfang = stand(), verworfen = false;
+      var istDirty = function () { return !verworfen && stand() !== anfang; };
+      var warnen = function () {
+        var w = d.querySelector(".dlg-warn");
+        if (!w) {
+          w = document.createElement("div"); w.className = "dlg-warn"; w.setAttribute("role", "alert");
+          w.innerHTML = "<p><b>Änderungen verwerfen?</b> Ihre Eingaben in diesem Fenster sind noch nicht gespeichert.</p>" +
+            '<div class="knoepfe"><button type="button" class="btn btn-outline klein" data-dlg-weiter>Weiter bearbeiten</button>' +
+            '<button type="button" class="btn btn-gefahr klein" data-dlg-weg>Verwerfen</button></div>';
+          form.insertBefore(w, form.querySelector("footer"));
+          w.querySelector("[data-dlg-weiter]").addEventListener("click", function () { w.remove(); var f = d.querySelector("input,select,textarea"); if (f) f.focus(); });
+          w.querySelector("[data-dlg-weg]").addEventListener("click", function () { verworfen = true; d.close(""); });
+        }
+        var weg = w.querySelector("[data-dlg-weg]"); if (weg) weg.focus();
+        return false;
+      };
+      d._dirty = istDirty; d._warnen = warnen;
       // Tipp außerhalb des Dialogs schließt ihn – wie jeder andere Schließweg
       d.addEventListener("click", function (e) {
         if (e.target !== d) return;
-        var f = d.querySelector("form"), r = f && f.getBoundingClientRect();
-        if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+        var r = form.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+        if (istDirty()) { warnen(); return; }
         d.close("");
       });
-      var form = d.querySelector("form");
+      d.addEventListener("cancel", function (e) { if (istDirty()) { e.preventDefault(); warnen(); } });   // Esc
       form.addEventListener("submit", function (e) {
         var btn = e.submitter, wert = btn ? btn.value : "";
+        if (!wert && istDirty()) { e.preventDefault(); warnen(); return; }
         if (wert && !form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
         var daten = {}; Array.prototype.forEach.call(form.elements, function (el) { if (el.name) daten[el.name] = el.type === "checkbox" ? el.checked : el.value; });
         d._erg = wert ? { wert: wert, daten: daten, dlg: d } : null;
@@ -144,11 +174,25 @@
       '<footer class="d-fuss"><span>' + U.h(b.name || "") + (b.inhaber ? " · Inhaber " + U.h(b.inhaber) : "") + "</span><span>" + (b.steuernummer ? "St.-Nr. " + U.h(b.steuernummer) : "") + (b.ust_id ? " · USt-IdNr. " + U.h(b.ust_id) : "") + "</span><span>" + (b.iban ? U.h(b.bank || "") + " · IBAN " + U.h(b.iban) + (b.bic ? " · BIC " + U.h(b.bic) : "") : "") + "</span></footer></div>";
     return html;
   };
+  /* Drucken: Nur ein frisch erzeugtes Dokument wird gedruckt. Strg+P ohne
+     Dokument druckt die sichtbare Seite statt einer leeren oder alten Seite;
+     nach dem Druck wird das Dokument entfernt (kein Altstand beim nächsten Mal). */
+  var druckStand = 0, druckTitelAlt = "";
   U.drucken = function (html, titel) {
     var d = document.getElementById("druck"); if (!d) { d = document.createElement("div"); d.id = "druck"; document.body.appendChild(d); }
-    d.innerHTML = html; var alt = document.title; document.title = titel || alt;
-    setTimeout(function () { window.print(); document.title = alt; }, 60);
+    d.innerHTML = html; druckStand = Date.now(); druckTitelAlt = document.title; document.title = titel || druckTitelAlt;
+    document.body.classList.add("druck-dokument");
+    setTimeout(function () { window.print(); }, 60);
   };
+  window.addEventListener("beforeprint", function () {
+    var d = document.getElementById("druck");
+    if (!d || !d.innerHTML.trim() || Date.now() - druckStand > 5 * 60 * 1000) document.body.classList.remove("druck-dokument");
+  });
+  window.addEventListener("afterprint", function () {
+    var d = document.getElementById("druck"); if (d) d.innerHTML = "";
+    druckStand = 0; document.body.classList.remove("druck-dokument");
+    if (druckTitelAlt) { document.title = druckTitelAlt; druckTitelAlt = ""; }
+  });
   U.kopieren = async function (text) {
     try { await navigator.clipboard.writeText(text); U.toast("Link kopiert."); }
     catch (e) { await U.dialog("Link", '<input readonly value="' + U.h(text) + '" onclick="this.select()" style="width:100%">', [{ wert: "", text: "Schließen" }]); }
