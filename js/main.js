@@ -20,9 +20,19 @@
      <span data-site="phone"></span>      → Text wird ersetzt
      <a data-site-link="phone"></a>       → Anruf-Link (tel:)
      <a data-site-link="email"></a>       → E-Mail-Link (mailto:)        */
+  var istPlatzhalter = function (v) { return !v || /^\[.*\]$/.test(String(v).trim()); };
   document.querySelectorAll("[data-site]").forEach(function (el) {
     var key = el.getAttribute("data-site");
-    if (site[key]) el.textContent = site[key];
+    if (site[key] && !istPlatzhalter(site[key])) el.textContent = site[key];
+    else if (istPlatzhalter(site[key])) {
+      /* Noch keine echten Kontaktdaten eingetragen: Platzhalter wie
+         [Telefon] nie anzeigen. Listenpunkte ausblenden, sonst ehrlich
+         auf den Kontaktweg verweisen. */
+      var li = el.closest("li");
+      if (li) li.hidden = true;
+      else if (key === "phone" || key === "email") el.textContent = "wird noch bekannt gegeben";
+      else el.textContent = "";
+    }
   });
 
   /* Logo-Buchstabe = erster Buchstabe des Namens aus config.js */
@@ -30,8 +40,14 @@
 
   document.querySelectorAll("[data-site-link]").forEach(function (el) {
     var key = el.getAttribute("data-site-link");
-    if (key === "phone" && site.phoneLink) el.setAttribute("href", "tel:" + site.phoneLink);
-    if (key === "email" && site.email) el.setAttribute("href", "mailto:" + site.email);
+    if (key === "phone" && !istPlatzhalter(site.phoneLink)) el.setAttribute("href", "tel:" + site.phoneLink);
+    else if (key === "email" && !istPlatzhalter(site.email)) el.setAttribute("href", "mailto:" + site.email);
+    else if (key === "phone" || key === "email") {
+      var li2 = el.closest("li");
+      if (li2) li2.hidden = true;
+      else if (el.classList.contains("btn")) { el.setAttribute("href", "kontakt.html#termin"); el.textContent = "Kontakt aufnehmen"; }
+      else { el.setAttribute("href", "kontakt.html"); if (/^\[.*\]$/.test(el.textContent.trim())) el.textContent = "Kontakt"; }
+    }
   });
 
   /* 1b. Aktuelle Seite im Menü markieren --------------------------------

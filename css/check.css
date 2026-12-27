@@ -73,3 +73,12 @@
   .ac-tab-alter td:nth-child(5)::before { content: "Potenzial "; color: var(--muted); font-weight: 400; font-size: .85rem; }
 }
 .ac-namen input { width: auto; margin: 0; }
+
+
+/* Ergebnis besprechen: klarer nächster Schritt nach dem Check */
+.ac-besprechen { margin-top: 18px; padding: 20px; border-radius: 20px; background: var(--signal-soft); border: 1px solid var(--signal-border, var(--line)); }
+.ac-besprechen h2 { margin: 0 0 6px; font-size: 1.3rem; letter-spacing: -.02em; }
+.ac-besprechen p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; max-width: 68ch; }
+.ac-besprechen .btn { min-height: 52px; }
+.ac-namen { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.ac-namen input { width: 22px; height: 22px; }

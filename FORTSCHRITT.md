@@ -590,3 +590,25 @@ Keine neuen. Update 023 ist eingespielt.
 **Was Dominik entscheiden muss:** Anbieter für Online-Bezahlen und Telefon-KI (Kosten), Aktivierung von Zahlungslink und Startassistent-Paketwechsel, Hausverwaltungspaket (E-029).
 
 **Nächster Schritt:** CI-Ergebnis abwarten, rote Prüfungen beheben, danach Bildschirmfotos der geänderten Ansichten prüfen.
+
+## Sitzung 27.12.2026 – Website: Angebots-Check als Haupt-CTA (nur app-entwicklung, nicht live)
+
+**Fertig gebaut und geprüft:**
+- Startseite: „Kostenlosen Angebots-Check starten“ ist Haupt-CTA im Hero und als Sticky-Leiste auf dem Handy; Demo sekundär. Hinweis: Liste bleibt im Browser.
+- Zahlenbeispiel klar als Beispiel gekennzeichnet (23 offene Angebote, 148.000 € Volumen, 9 ohne Nachfassen seit über 14 Tagen).
+- Gewerke-Beispiele SHK, Elektro und Maler mit Links auf die Gewerk-Seiten.
+- Pilot ehrlich begrenzt (Januar–März 2027, zwei bis drei Betriebe Mittelfranken), 4-Wochen-Auswertung und Datenexport bei Kündigung sichtbarer; neue FAQ dazu.
+- Preise/FAQ konsistent: Start 39 € (1 Büro/2 Montage), Pro 249 € (3 Büro/10 Montage), weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 €, monatlich kündbar, Jahreszahlung zwei Monate gratis, Selbsteinrichtung kostenlos, Partner-Einrichtung 750 €. Keine Preise geändert.
+- Canonical/OG auf allen Seiten: [Domain]-Platzhalter durch GitHub-Pages-URL ersetzt; erfundene Kontaktangaben in strukturierten Daten entfernt.
+- Kontakt-Platzhalter ([Telefon]/[E-Mail]) werden nicht mehr angezeigt, solange in config.js keine echten Daten stehen.
+- Angebots-Check: Ergebnis-Abschnitt „Ergebnis besprechen“ als Hauptknopf, ehrlich „Liste bleibt in Ihrem Browser“.
+- Barrierefreiheit: Tippflächen mindestens 44 px für Sprungmarken, Links, FAQ und Sticky-CTA; Reduced-Motion respektiert.
+- Neuer Test tools/e2e_website_cta.js (in alle_tests.sh aufgenommen), iPhone-Screenshots 390 × 844 für index.html und angebots-check.html erstellt und angesehen.
+
+**Tests lokal:** e2e_website_cta grün, e2e_website_preise grün, test_provision/test_aufmass_sprache/test_beleg_lesen grün, JS-Syntax aller Dateien geprüft. Volle Suite und Supabase-Tests laufen in der CI nach dem Push auf app-entwicklung.
+
+**Was Dominik einspielen muss:** nichts (keine Datenbank-Änderung).
+
+**Was Dominik entscheiden/liefern muss:** Telefonnummer, E-Mail, WhatsApp-Nummer, Formspree-Adresse und eigene Domain in config.js eintragen (lassen). Live-Übertragung erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI.
+
+**Nächster Schritt:** CI-Ergebnis für diesen Commit prüfen; danach auf Dominiks „Veröffentlichen“ warten.

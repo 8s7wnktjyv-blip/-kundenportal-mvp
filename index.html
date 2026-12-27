@@ -91,7 +91,7 @@
           { "@type": "Question", "name": "Muss ich eine Software lernen?",
             "acceptedAnswer": { "@type": "Answer", "text": "Nein. Die Einrichtung übernimmt Kundario, die Einweisung des Teams dauert etwa eine Stunde. Genutzt wird es am PC und auf dem Handy." } },
           { "@type": "Question", "name": "Was kostet es?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Start 39 €, Pro 249 € im Monat netto. In Pro sind alle Funktionen, 3 Büro-Nutzer und 10 Montagekräfte enthalten, in Start 1 Büro-Nutzer und 2 Montagekräfte. Einrichtung einmalig 750 € netto oder selbst kostenlos; es gibt keine Kosten pro Anfrage." } }
+            "acceptedAnswer": { "@type": "Answer", "text": "Start 39 €, Pro 249 € im Monat netto. In Pro sind alle Funktionen, 3 Büro-Nutzer und 10 Montagekräfte enthalten, in Start 1 Büro-Nutzer und 2 Montagekräfte. Weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 € im Monat, monatlich kündbar. Einrichtung einmalig 750 € netto über einen Vertriebspartner oder selbst kostenlos; es gibt keine Kosten pro Anfrage." } }
         ]
       }
     ]
@@ -111,7 +111,7 @@
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css?v=20261129-01">
   <link rel="stylesheet" href="css/portal.css?v=20261129-01">
-  <link rel="stylesheet" href="css/start.css?v=20261129-01">
+  <link rel="stylesheet" href="css/start.css?v=20261227-01">
   <link rel="stylesheet" href="css/site-design.css?v=20261129-01">
 </head>
 <body class="start-body">
@@ -139,7 +139,7 @@
           <li><a href="kontakt.html">Kontakt</a></li>
           <li><a href="anmelden.html" data-konto>Anmelden</a></li>
         </ul>
-        <div class="nav-cta"><a class="btn btn-dark" href="kontakt.html#termin">Kostenloser Angebots-Check</a></div>
+        <div class="nav-cta"><a class="btn btn-dark" href="angebots-check.html">Kostenloser Angebots-Check</a></div>
       </nav>
       <div class="header-actions">
         <!-- Umschalter hell / dunkel -->
@@ -168,9 +168,10 @@
           <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Sie sehen, wo Geld liegen bleibt</b>Wo Umsatz verloren geht, Arbeit liegen bleibt und Leistung nicht abgerechnet wird.</span></li>
         </ul>
         <div class="start-btns sc-btns">
-          <a class="btn btn-signal" href="demo.html" data-merk="betrieb">Cockpit-Demo ansehen</a>
-          <a class="btn btn-outline" href="kontakt.html#termin" data-merk="betrieb">Kostenloser Angebots-Check</a>
+          <a class="btn btn-signal" href="angebots-check.html" data-merk="betrieb">Kostenlosen Angebots-Check starten</a>
+          <a class="btn btn-outline" href="demo.html" data-merk="betrieb">Cockpit-Demo ansehen</a>
         </div>
+        <p class="sc-cta-notiz">Kostenlos und ohne Anmeldung. Ihre Angebotsliste bleibt in Ihrem Browser – nichts wird hochgeladen oder gespeichert.</p>
         <nav class="sc-sprung" aria-label="Direkt zum Abschnitt">
           <a href="#sc-vgl">Vergleich</a><a href="#sc-neu">Neu</a><a href="#sc-ablauf">Ablauf</a><a href="#sc-demo">Demo</a><a href="#sc-preise">Preise</a><a href="#sc-faq">Fragen</a>
         </nav>
@@ -257,6 +258,11 @@
         <h2 id="sc-gewerke">Ein Kern für alle Gewerke.</h2>
         <p class="sc-text">Kundario ist kein Programm für ein einzelnes Gewerk. Der Kern ist für alle gleich, angepasst werden Abläufe, Formulare, Checklisten, Aufmaß- und Dokumentvorlagen.</p>
         <ul class="sc-gw"><li>Maler und Lackierer</li><li>SHK</li><li>Elektro</li><li>Dachdecker</li><li>Fenster- und Türenbau</li><li>Tischler und Schreiner</li><li>Metallbau und Schlosserei</li><li>Trockenbau</li><li>Zimmerer</li><li>Maurer und Betonbau</li><li>Fliesenleger</li><li>Bodenleger</li><li>Gerüstbau</li><li>Bauunternehmen</li><li>Garten- und Landschaftsbau</li><li>Gebäudereinigung</li><li>Hausmeisterdienste</li><li>Kälte- und Lüftungstechnik</li><li>Solar und Photovoltaik</li><li>weitere Handwerks- und Montagebetriebe</li></ul>
+        <div class="sc-gewerk-beispiele">
+          <article><h3>SHK</h3><p>Vorlagen für Bad, Heizung und Wartung, Checklisten für Notdienst und Abnahme. Aufmaß und Fotos vom Termin landen sofort in der Kundenakte.</p><a class="sc-link" href="gewerk-shk.html">Kundario für SHK →</a></article>
+          <article><h3>Elektro</h3><p>Angebotsvorlagen für Zählerschrank, Wallbox und Prüfung, mit Nachfassen nach 3, 7 und 14 Tagen. Regieberichte mit Unterschrift kommen direkt von der Baustelle.</p><a class="sc-link" href="gewerk-elektro.html">Kundario für Elektro →</a></article>
+          <article><h3>Maler</h3><p>Aufmaß auf dem Handy mit Flächen und Mengen, Vorlagen für Räume, Fassade und Zusatzarbeiten. So wird aus dem Besichtigungstermin schneller ein Angebot.</p><a class="sc-link" href="gewerk-maler.html">Kundario für Maler →</a></article>
+        </div>
         <p><a class="sc-link" href="branchen.html">Was Kundario je Gewerk einrichtet →</a></p>
       </section>
 
@@ -319,22 +325,32 @@
           <li>
             <span aria-hidden="true">3</span>
             <b>Pilot mit Ihrem Team</b>
-            <p>Ab Januar 2027 arbeiten Sie mit echten Aufträgen. Nach vier Wochen sehen wir gemeinsam auf die Zahlen: nachgefasste Angebote, abgerechnete Leistung, gesparte Zeit.</p>
+            <p>Ab Januar 2027 arbeiten Sie mit echten Aufträgen – im Pilot Januar bis März 2027 mit zwei bis drei Betrieben aus Mittelfranken, weil Einrichtung und Betreuung persönlich erfolgen. Nach vier Wochen sehen wir gemeinsam auf die Zahlen: nachgefasste Angebote, abgerechnete Leistung, gesparte Zeit.</p>
             <a class="sc-link" href="kontakt.html#termin">Termin buchen →</a>
           </li>
         </ol>
+        <p class="sc-ehrlich"><b>Ihre Daten bleiben Ihre Daten:</b> Bei einer Kündigung können Sie Ihre Kunden, Aufträge und Dokumente exportieren und mitnehmen. Was an Kunden geht, gibt vorher ein Mensch frei – Automatisierung läuft nur mit Ihrer Freigabe.</p>
       </section>
 
       <!-- 11. Preise und Angebots-Check -->
       <section class="sc-sec" aria-labelledby="sc-preise">
         <h2 id="sc-preise">Preise.</h2>
-        <p class="sc-text"><b>Start 39 €, Pro 249 € im Monat netto.</b> In Pro sind alle Funktionen, 3 Büro-Nutzer und 10 Montagekräfte enthalten. Einrichtung einmalig 750 € netto oder selbst kostenlos; bei Jahreszahlung zwei Monate gratis. <a href="preise.html">Alle Preise und Preisrechner</a></p>
+        <p class="sc-text"><b>Start 39 €, Pro 249 € im Monat netto.</b> Start: 1 Büro-Nutzer und 2 Montagekräfte. Pro: alle Funktionen, 3 Büro-Nutzer und 10 Montagekräfte. Weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 € im Monat. Monatlich kündbar, bei Jahreszahlung zwei Monate gratis. Selbsteinrichtung kostenlos, Einrichtung über einen Vertriebspartner einmalig 750 € netto. <a href="preise.html">Alle Preise und Preisrechner</a></p>
       </section>
       <section class="start-check" aria-labelledby="check-h">
         <div>
           <span class="start-check-tag">Für Handwerksbetriebe · kostenlos</span>
           <h2 id="check-h">Kostenloser Angebots-Check</h2>
           <p>Angebotsliste hochladen und sofort sehen, wie viel Umsatz in offenen Angeboten steckt – oder wir schauen gemeinsam auf Ihre Angebote und Abläufe. Sie erfahren, wo Aufträge verloren gehen – persönlich, unverbindlich und ohne Fachchinesisch.</p>
+          <div class="sc-beispiel" aria-label="Beispiel-Ergebnis eines Angebots-Checks">
+            <span class="sc-beispiel-tag">Beispiel mit erfundenen Zahlen</span>
+            <ul>
+              <li><b>23</b><span>offene Angebote</span></li>
+              <li><b>148.000 €</b><span>Angebotsvolumen – kein Umsatz, aber der Blick darauf lohnt sich</span></li>
+              <li><b>9</b><span>davon ohne Nachfassen seit über 14 Tagen</span></li>
+            </ul>
+            <p>So sieht ein Check-Ergebnis aus. Ihre Liste wird nur in Ihrem Browser ausgewertet.</p>
+          </div>
         </div>
         <div class="start-btns">
           <a class="btn btn-signal" href="angebots-check.html">Jetzt selbst prüfen</a>
@@ -389,13 +405,17 @@
       <!-- 12. FAQ und Kontakt -->
       <section class="sc-sec" aria-labelledby="sc-faq">
         <h2 id="sc-faq">Kurz beantwortet.</h2>
-        <div class="sc-faq"><details><summary>Für welche Gewerke ist Kundario?</summary><p>Für das gesamte Handwerk. Der Kern ist für alle gleich: Anfragen, Angebote, Aufträge, Baustelle, Rechnung. Formulare, Aufmaßvorlagen, Checklisten und Abläufe werden für Ihr Gewerk eingerichtet. <a href="branchen.html">Alle Gewerke</a></p></details><details><summary>Was ist heute schon fertig?</summary><p>Kundario ist in Gründung. Die als Pilot gekennzeichneten Bereiche starten im Januar 2027 mit den Pilotbetrieben, alles andere steht mit Quartal dabei. Die Demo zeigt alle Bereiche mit Beispieldaten.</p></details><details><summary>Ersetzt Kundario mein Rechnungsprogramm?</summary><p>Nein. Rechnungen schreiben und buchen Sie weiter in Lexware Office oder sevDesk. Kundario bereitet die Rechnung aus Auftrag und Regiebericht vor und behält die Zahlungen im Blick.</p></details><details><summary>Muss ich eine Software lernen?</summary><p>Nein. Ich richte alles ein und weise Ihr Team in etwa einer Stunde ein. Sie nutzen es am PC und auf dem Handy.</p></details><details><summary>Was kostet es?</summary><p>Ab 249 € im Monat netto, Einrichtung einmalig 750 € netto. Die ersten 2 Montagekräfte sind kostenlos. Keine Kosten pro Anfrage. <a href="preise.html">Alle Preise</a></p></details><details><summary>Wer sieht welche Daten?</summary><p>Jede Rolle sieht nur ihren Teil: Geschäftsführung und Büro sehen Zahlen und Freigaben, der Außendienst seine Kunden und Angebote, die Montagekraft ihren Tagesplan. Kundinnen und Kunden sehen nur ihren eigenen Vorgang. Was an Kunden geht, gibt vorher ein Mensch frei. <a href="datenschutz.html">Datenschutz</a></p></details><details><summary>Was passiert in der Demo mit meinen Eingaben?</summary><p>Nichts. Die Demo läuft nur in Ihrem Browser, es gibt kein Konto und keinen Server. Eingaben liegen höchstens in diesem Browser (localStorage) und sind nach dem Zurücksetzen oder auf einem anderen Gerät weg. Es wird nichts verschickt.</p></details><details><summary>Für wen ist Kundario nicht gedacht?</summary><p>Für Betriebe, die ausschließlich Rechnungen schreiben wollen – dafür ist Ihr Rechnungsprogramm die bessere Wahl. Ebenso, wenn niemand unterwegs ist und alle Aufträge aus Stammkundschaft kommen. Was Kundario heute noch nicht kann, steht offen auf der Seite. <a href="#sc-vgl">Zum Vergleich</a></p></details></div>
+        <div class="sc-faq"><details><summary>Für welche Gewerke ist Kundario?</summary><p>Für das gesamte Handwerk. Der Kern ist für alle gleich: Anfragen, Angebote, Aufträge, Baustelle, Rechnung. Formulare, Aufmaßvorlagen, Checklisten und Abläufe werden für Ihr Gewerk eingerichtet. <a href="branchen.html">Alle Gewerke</a></p></details><details><summary>Was ist heute schon fertig?</summary><p>Kundario ist in Gründung. Die als Pilot gekennzeichneten Bereiche starten im Januar 2027 mit den Pilotbetrieben, alles andere steht mit Quartal dabei. Die Demo zeigt alle Bereiche mit Beispieldaten.</p></details><details><summary>Ersetzt Kundario mein Rechnungsprogramm?</summary><p>Nein. Rechnungen schreiben und buchen Sie weiter in Lexware Office oder sevDesk. Kundario bereitet die Rechnung aus Auftrag und Regiebericht vor und behält die Zahlungen im Blick.</p></details><details><summary>Muss ich eine Software lernen?</summary><p>Nein. Ich richte alles ein und weise Ihr Team in etwa einer Stunde ein. Sie nutzen es am PC und auf dem Handy.</p></details><details><summary>Was kostet es?</summary><p>Start 39 €, Pro 249 € im Monat netto. Start enthält 1 Büro-Nutzer und 2 Montagekräfte, Pro alle Funktionen mit 3 Büro-Nutzern und 10 Montagekräften. Weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 € im Monat. Monatlich kündbar; bei Jahreszahlung zwei Monate gratis. Selbsteinrichtung kostenlos, Einrichtung über einen Vertriebspartner einmalig 750 € netto. Keine Kosten pro Anfrage. <a href="preise.html">Alle Preise</a></p></details><details><summary>Was passiert mit meinen Daten, wenn ich kündige?</summary><p>Sie können Ihre Kunden, Aufträge und Dokumente exportieren und mitnehmen. Ihre Daten gehören Ihrem Betrieb, nicht Kundario.</p></details><details><summary>Wer sieht welche Daten?</summary><p>Jede Rolle sieht nur ihren Teil: Geschäftsführung und Büro sehen Zahlen und Freigaben, der Außendienst seine Kunden und Angebote, die Montagekraft ihren Tagesplan. Kundinnen und Kunden sehen nur ihren eigenen Vorgang. Was an Kunden geht, gibt vorher ein Mensch frei. <a href="datenschutz.html">Datenschutz</a></p></details><details><summary>Was passiert in der Demo mit meinen Eingaben?</summary><p>Nichts. Die Demo läuft nur in Ihrem Browser, es gibt kein Konto und keinen Server. Eingaben liegen höchstens in diesem Browser (localStorage) und sind nach dem Zurücksetzen oder auf einem anderen Gerät weg. Es wird nichts verschickt.</p></details><details><summary>Für wen ist Kundario nicht gedacht?</summary><p>Für Betriebe, die ausschließlich Rechnungen schreiben wollen – dafür ist Ihr Rechnungsprogramm die bessere Wahl. Ebenso, wenn niemand unterwegs ist und alle Aufträge aus Stammkundschaft kommen. Was Kundario heute noch nicht kann, steht offen auf der Seite. <a href="#sc-vgl">Zum Vergleich</a></p></details></div>
         <p class="sc-text sc-kontakt">Fragen? <a href="kontakt.html">Kontakt</a> · <a href="ueber-mich.html">Über mich</a> · <a href="partner.html">Partner werden</a></p>
         <p class="sc-nachoben"><a href="#inhalt">↑ Nach oben</a></p>
       </section>
       <p class="portal-small start-hinweis">Beispielversion: Die Bereiche sind Demos mit erfundenen Daten. In der echten Version melden sich Kunden und Betriebe mit eigenem Zugang an.</p>
     </div>
   </main>
+
+  <nav class="sc-sticky-cta" aria-label="Kostenloser Angebots-Check">
+    <a class="btn btn-signal" href="angebots-check.html">Kostenlosen Angebots-Check starten</a>
+  </nav>
 
   <footer class="portal-foot">
     <div class="container">
@@ -405,7 +425,7 @@
   </footer>
 
   <script src="config.js?v=20261129-01"></script>
-  <script src="js/main.js?v=20261129-01"></script>
+  <script src="js/main.js?v=20261227-01"></script>
   <script>
     /* Letzte Wahl merken (nur in diesem Browser) und markieren */
     (function () {

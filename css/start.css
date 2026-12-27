@@ -172,3 +172,34 @@
 .sc-nachoben { margin: 18px 0 0; }
 .sc-nachoben a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 600; }
 .sc-nachoben a:hover, .sc-nachoben a:focus-visible { color: var(--signal-text); border-color: var(--signal); }
+
+
+/* Angebots-Check als Haupt-CTA, Beispiel, Gewerke, Sticky-Leiste (Handy) */
+.sc-cta-notiz { margin: 10px auto 0; max-width: 52ch; color: var(--muted); font-size: .9rem; }
+.sc-beispiel { margin-top: 14px; padding: 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
+.sc-beispiel-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: .76rem; font-weight: 700; }
+.sc-beispiel ul { list-style: none; margin: 12px 0 8px; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 700px) { .sc-beispiel ul { grid-template-columns: repeat(3, 1fr); } }
+.sc-beispiel li { display: grid; gap: 2px; }
+.sc-beispiel b { font-size: 1.45rem; letter-spacing: -.02em; color: var(--text); }
+.sc-beispiel li span { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.sc-beispiel p { font-size: .88rem; }
+.sc-gewerk-beispiele { display: grid; gap: 12px; margin: 16px 0 12px; }
+@media (min-width: 760px) { .sc-gewerk-beispiele { grid-template-columns: repeat(3, 1fr); } }
+.sc-gewerk-beispiele article { background: var(--surface); border-radius: 20px; padding: 18px 20px; display: grid; gap: 6px; align-content: start; }
+.sc-gewerk-beispiele h3 { margin: 0; font-size: 1.05rem; }
+.sc-gewerk-beispiele p { margin: 0; color: var(--muted); font-size: .94rem; line-height: 1.5; }
+.sc-gewerk-beispiele .sc-link { display: inline-flex; align-items: center; min-height: 44px; }
+.sc-link { display: inline-flex; align-items: center; min-height: 44px; }
+.sc-sprung a, .sc-nachoben a, .start-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.sc-faq summary { min-height: 44px; display: flex; align-items: center; }
+.sc-sticky-cta { display: none; }
+@media (max-width: 759px) {
+  .sc-sticky-cta { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; }
+  .sc-sticky-cta .btn { width: 100%; min-height: 56px; box-shadow: var(--shadow); }
+  .start-body { padding-bottom: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-card, .start-rechner-knopf, .sc-karte { transition: none; }
+  .start-card:hover, .start-rechner-knopf:hover { transform: none; }
+}
