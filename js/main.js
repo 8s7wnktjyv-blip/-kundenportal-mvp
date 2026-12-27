@@ -45,8 +45,16 @@
     else if (key === "phone" || key === "email") {
       var li2 = el.closest("li");
       if (li2) li2.hidden = true;
-      else if (el.classList.contains("btn")) { el.setAttribute("href", "kontakt.html#termin"); el.textContent = "Kontakt aufnehmen"; }
-      else { el.setAttribute("href", "kontakt.html"); if (/^\[.*\]$/.test(el.textContent.trim())) el.textContent = "Kontakt"; }
+      else if (el.classList.contains("btn")) {
+        if (/(^|\/)kontakt\.html$/.test(location.pathname)) { el.hidden = true; }
+        else { el.setAttribute("href", "kontakt.html#termin"); el.textContent = "Kontakt aufnehmen"; }
+      }
+      else {
+        /* Platzhalter ist kein Link: keine Link-Optik, kein href auf sich selbst. */
+        el.removeAttribute("href"); el.removeAttribute("target");
+        el.classList.add("platzhalter-kontakt"); el.setAttribute("aria-disabled", "true");
+        el.textContent = "wird noch bekannt gegeben";
+      }
     }
   });
 
@@ -405,7 +413,7 @@ document.addEventListener("click", function (e) {
   var els = document.querySelectorAll("main .section-head, main .card, main .vorteil, main .f-grid, main .vn, main .kennzahlen, main .rundgang, main .dark-block, main .final-cta, main .price-card, main .feature, main .faq, main .mock-wrap, main .rr-box, main .rr-kachel, main .start-card, main .start-check, main .start-ablauf, main .rr-teaser");
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("rein"); io.unobserve(en.target); } });
-  }, { rootMargin: "0px 0px -6% 0px" });
+  }, { rootMargin: "0px 0px 12% 0px" });
   els.forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
 })();
 

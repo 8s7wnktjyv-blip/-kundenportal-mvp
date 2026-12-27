@@ -41,8 +41,8 @@
   };
   var fzZeile = function (z, i) {
     var w = formelSicher(z.formel), mic = K.spracheGeht && K.spracheGeht() ? '<button type="button" class="mini mic" data-a="diktat" data-formel="1" aria-label="Formel sprechen" title="Formel sprechen">' + K.MIC + "</button>" : "";
-    return '<tr data-fz="' + i + '"><td><input name="fz_p_' + i + '" value="' + h(z.pos || "") + '" placeholder="z. B. Wandfläche streichen" list="fz-pos"></td><td><input name="fz_t_' + i + '" value="' + h(z.text || "") + '" placeholder="z. B. Küche Nordwand"></td>' +
-      '<td><span class="fz-formel"><input name="fz_f_' + i + '" value="' + h(z.formel || "") + '" placeholder="z. B. 2*3,5-1,2*1,4" inputmode="text" autocomplete="off" data-fz-formel>' + mic + '</span></td><td><input name="fz_e_' + i + '" value="' + h(z.einheit || "m²") + '" list="einheiten"></td>' +
+    return '<tr data-fz="' + i + '"><td><input name="fz_p_' + i + '" value="' + h(z.pos || "") + '" placeholder="z. B. Wandfläche streichen" aria-label="Position, z. B. Wandfläche streichen" list="fz-pos"></td><td><input name="fz_t_' + i + '" value="' + h(z.text || "") + '" placeholder="z. B. Küche Nordwand" aria-label="Beschreibung, z. B. Küche Nordwand"></td>' +
+      '<td><span class="fz-formel"><input name="fz_f_' + i + '" value="' + h(z.formel || "") + '" placeholder="z. B. 2*3,5-1,2*1,4" aria-label="Formel, z. B. 2 mal 3,5 minus 1,2 mal 1,4" inputmode="text" autocomplete="off" data-fz-formel>' + mic + '</span></td><td><input aria-label="Einheit" name="fz_e_' + i + '" value="' + h(z.einheit || "m²") + '" list="einheiten"></td>' +
       '<td class="r" data-fz-erg>' + (z.formel ? (isNaN(w) ? '<span class="pill rot">Formel prüfen</span>' : U.zahlText(w)) : "") + '</td><td><button type="button" class="mini" data-a="fzWeg" data-i="' + i + '" aria-label="Zeile entfernen">×</button></td></tr>';
   };
   function formelBereich(daten) {

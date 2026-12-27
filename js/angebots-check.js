@@ -150,7 +150,7 @@
     $("#ac-schritt2").hidden = false; $("#ac-ergebnis").hidden = false;
     setTimeout(function () { $("#ac-ergebnis").scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" }); }, 60);
   }
-  function fehler(t) { var f = $("#ac-fehler"); f.textContent = t; f.hidden = false; }
+  function fehler(t) { var f = $("#ac-fehler"); f.textContent = t; f.hidden = false; f.setAttribute("tabindex", "-1"); setTimeout(function () { f.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "center" }); try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }, 30); }
 
   function dateiLaden(f) {
     if (!f) return;
@@ -235,7 +235,7 @@
     var rows = S.daten.map(function (r) {
       return { betrag: zahlLesen(r[z.betrag]), datum: z.datum > -1 ? datumLesen(r[z.datum]) : null, kunde: z.kunde > -1 ? r[z.kunde] : "", titel: z.titel > -1 ? r[z.titel] : "", art: mitStatus ? statusArt(r[z.status]) : "offen", statusText: mitStatus ? r[z.status] : "" };
     }).filter(function (r) { return isFinite(r.betrag) && r.betrag > 0; });
-    if (!rows.length) { fehler("In der gewählten Betragsspalte stehen keine Zahlen. Bitte wählen Sie unten die richtige Spalte."); return; }
+    if (!rows.length) { fehler("In der gewählten Betragsspalte stehen keine Zahlen. Bitte wählen Sie oben die richtige Spalte."); return; }
     $("#ac-fehler").hidden = true;
 
     var summe = function (a) { return a.reduce(function (s, r) { return s + r.betrag; }, 0); };
@@ -279,10 +279,9 @@
     }).join("") : '<tr><td colspan="3">Keine offenen Angebote der letzten 12 Monate gefunden.</td></tr>';
     $("#ac-top-hinweis").hidden = mitStatus;
 
-    var monat = 721;
     $("#ac-fazit").innerHTML = potenzial > 0
-      ? "In Ihren offenen Angeboten der letzten 12 Monate stecken <b>" + euro(offenWert - grp.alt.wert) + "</b>. Werden sie konsequent nachgefasst, sind nach den Annahmen oben rund <b>" + euro(potenzial) + " zusätzlicher Umsatz</b> realistisch – ohne eine einzige neue Anfrage. Zum Vergleich: Ein mittlerer Betrieb zahlt für das betreute Cockpit " + euro(monat) + " im Monat."
-      : "Nach den Annahmen ergibt sich kein Potenzial. Prüfen Sie die Spaltenzuordnung oder die Quoten.";
+      ? "In Ihren offenen Angeboten der letzten 12 Monate stecken <b>" + euro(offenWert - grp.alt.wert) + "</b>. Werden sie konsequent nachgefasst, sind nach den Annahmen unten rund <b>" + euro(potenzial) + " zusätzlicher Umsatz</b> realistisch – ohne eine einzige neue Anfrage. Zum Vergleich: Kundario Start kostet 39 € im Monat (1 Büro-Nutzer, 2 Montagekräfte, Kern), Pro mit allen verfügbaren Funktionen 249 € im Monat (3 Büro-Nutzer, 10 Montagekräfte) – netto zzgl. USt."
+      : "Nach den Annahmen unten ergibt sich kein Potenzial. Prüfen Sie die Spaltenzuordnung oder die Quoten unten.";
     var s = $("#ac-status-info");
     if (mitStatus) {
       var ohne = rows.length - entschieden - off.length;

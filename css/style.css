@@ -1328,3 +1328,53 @@ body.nav-offen { overflow: hidden; }
 .site-tabbar a { min-height: 52px; }
 .pilot-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--signal-border); background: var(--signal-soft); color: var(--signal-text); border-radius: 999px; font-weight: 700; font-size: .9rem; margin: 0 0 14px; }
 .initialen { display: grid; place-items: center; font-size: 2.4rem; font-weight: 800; color: var(--signal-text); background: var(--signal-soft); }
+
+/* ===== Perfekt-Runde 2 (2026-12-27): Handy-Fixes ===== */
+/* Überschriften nicht trennen (kein „Kunden-gewinnung“ am Zeilenende) */
+h1, h2, .recht h1 { -webkit-hyphens: none; hyphens: none; overflow-wrap: break-word; }
+/* Einblenden schneller, damit nichts leer wirkt */
+.reveal { transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; }
+.rr-kachel.reveal:nth-child(2), .start-card.reveal:nth-child(2) { transition-delay: .05s; }
+.rr-kachel.reveal:nth-child(3) { transition-delay: .1s; }
+/* Tippflächen mindestens 44 px */
+.theme-toggle { min-width: 44px; min-height: 44px; }
+.nav-toggle { min-height: 44px; }
+.logo { min-height: 44px; padding: 6px 4px; }
+.gw-mehr, .lz-mehr, .card-link, .sc-link { display: inline-flex; align-items: center; min-height: 44px; }
+.wer-chips a, .sprung a, .sc-sprung a { display: inline-flex; align-items: center; min-height: 44px; }
+.rg-steuer .btn-klein { min-height: 44px; min-width: 44px; }
+/* Seitlich schiebbare Chip-Leisten: Fade rechts als Hinweis */
+.sprung, .sc-sprung, .so-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+}
+/* Tabellen mobil: erste Spalte bleibt stehen, Fade rechts */
+.vg-wrap { scrollbar-width: thin; }
+@media (max-width: 1040px) {
+  .vg-wrap {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+  }
+}
+@media (max-width: 760px) {
+  .vg th:first-child, .vg td:first-child {
+    position: sticky; left: 0; z-index: 2; background: var(--soft);
+    box-shadow: 10px 0 14px -10px rgba(0, 0, 0, .35);
+  }
+  main > .section:nth-of-type(even) .vg th:first-child,
+  main > .section:nth-of-type(even) .vg td:first-child { background: var(--surface); }
+  .vg th.vg-wir:first-child, .vg td.vg-wir:first-child { background: var(--signal-soft); }
+  /* Kostenbeispiele lesbar: Anbieter schmal, Rechenweg breit, Betrag einzeilig */
+  .vk-kosten { min-width: 560px; font-size: .92rem; }
+  .vk-kosten th:first-child { min-width: 118px; }
+  .vk-kosten td:nth-child(2) { min-width: 230px; }
+  .vk-kosten td:last-child { white-space: nowrap; font-weight: 700; }
+}
+/* Preisrechner: Ergebniszeile bricht sauber um, Betrag bleibt einzeilig */
+.pr-liste li { align-items: baseline; }
+.pr-liste li > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.pr-liste li > span:last-child { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pr-preis { white-space: nowrap; }
+/* Kontakt-Platzhalter: ehrlicher Text statt Link-Optik */
+.platzhalter-kontakt { color: var(--muted); font-weight: 600; text-decoration: none; cursor: default; }
+.contact-item .platzhalter-kontakt { font-size: 1.02rem; }

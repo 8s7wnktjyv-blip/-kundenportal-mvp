@@ -668,3 +668,12 @@ Keine neuen. Update 023 ist eingespielt.
 
 **Was Dominik einspielen muss:** weiterhin `supabase/Kundario_Update_024.sql`, danach `supabase/Kundario_Update_025.sql` (Reihenfolge). Diese Runde braucht kein neues Update.
 **Was Dominik entscheiden/liefern muss:** Telefon/E-Mail/WhatsApp/Formspree/Domain und Foto in config.js; CI-Workflow-Änderung für Update-Check 025 erlauben; Live erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI.
+
+## Sitzung 27.12.2026 – Perfekt-Runde 2 (nur app-entwicklung, nicht live)
+
+**CI vorher:** Prüfungen #112 für ca986e9 erfolgreich (13m52s).
+**Website:** Laufzeit-Widerspruch neutral („Laufzeit und Kündigung stehen im Pilot-Angebot“, Entscheidung offen), falsche 721-€-/63-€-/„Ab 249“-Angaben und alte Modulpreise korrigiert, KI/Erinnerungen ehrlich geplant/vorbereitet, keine H1-Worttrennungen, Reveal schneller, 44-px-Ziele, Tabellen mobil sticky/Fade, Preisrechner-/Angebots-Check-Fixes, Kontakt-Platzhalter ohne Link-Optik, Cache-Version einheitlich, Hero-Bild priorisiert, Sitemap korrigiert.
+**Demo/App:** Toast verdeckt Reise nicht mehr, Fertig-Karte schließt bei Kundenakte/Portal, Demo-Kopf mobil 285→201 px, Durchspielen in jeder Breite, Fade-Kanten an Scroll-Leisten, KI-Abbruch ehrlich, Rollen-Leisten sinnvoll, Badge = Punktezahl, undefined-Schutz.
+**Performance/A11y:** pdf-lib/fontkit lazy beim Export, App-Start −51 % (2,56→1,25 MB), SW-Precache −58 %, Cache-Key normalisiert, btn.klein 44 px, aria-labels/Icon-Namen, Chart-Schrift größer.
+**Tests:** e2e_perfekt2_website, e2e_perfekt2_demo (36), e2e_perfekt2_perf (30) neu und grün; Bestand u. a. e2e_website_preise/cta, e2e_perfekt, e2e_rolle, e2e_ausbau, e2e_design grün. Screenshots 390×844 angesehen, nichts abgeschnitten.
+**Offen:** Kontakt/Domain/Foto, Updates 024/025 einspielen, Laufzeit entscheiden, live erst nach „Veröffentlichen“ + grüner CI.

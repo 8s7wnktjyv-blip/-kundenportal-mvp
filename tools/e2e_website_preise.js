@@ -63,7 +63,7 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
     await page.goto(BASIS + 'was-passiert-wenn.html', { waitUntil: 'domcontentloaded' }); await warte();
     t = await text();
     ok(t.includes('Was passiert, wenn') && t.includes('Server in der EU') && t.includes('keine automatischen Sicherungen'), 'V2: Seite nennt Ausfall, Datenexport, Kündigung, Serverstandort EU und Sicherungen');
-    ok(t.includes('Export') && t.includes('kündbar') && t.includes('Daten gehören Ihnen'), 'V2: Export und Kündigung in einfacher Sprache');
+    ok(t.includes('Export') && t.includes('Laufzeit und Kündigung stehen im Pilot-Angebot') && !t.includes('monatlich kündbar') && t.includes('Daten gehören Ihnen'), 'V2: Export und Kündigung in einfacher Sprache (Laufzeit neutral im Angebot)');
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'V2: kein seitlicher Überlauf bei 390 px');
     await screenshot('was-passiert-wenn');
   } catch (e) {

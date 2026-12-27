@@ -1957,8 +1957,7 @@ body.app-body .panel { border-radius: 18px; }
 body.is-montage .reise-card { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 
 @media (max-width: 1439px) { .hide-md { display: none; } }
-#reise-start { display: none; }
-@media (max-width: 759px), (min-width: 1440px) { #reise-start { display: inline-flex; } }
+/* #reise-start: in jeder Breite sichtbar (Regel am Dateiende, Perfekt-Runde 2) */
 .reise-banner { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; background: var(--signal-soft); border: 1px solid var(--signal-border, var(--line)); }
 .reise-banner b { display: block; margin-bottom: 2px; }
 .reise-banner span { color: var(--muted); font-size: .92rem; }
@@ -2156,4 +2155,97 @@ body.is-montage .reise-card { bottom: calc(88px + env(safe-area-inset-bottom, 0p
 /* Mitteilungen bleiben auf dem Handy ganz im Bild */
 @media (max-width: 759px) {
   .glocke-panel { max-height: calc(100vh - var(--top-h, 64px) - 92px); max-height: calc(100dvh - var(--top-h, 64px) - 92px); }
+}
+
+/* =====================================================================
+   PERFEKT-RUNDE 2 – Demo/App-UX
+   1. Kompakter Kopf auf dem Handy (deutlich unter 285 px bis zum Inhalt)
+   2. Durchspielen-Knopf in jeder Breite sichtbar (auch 760–1439 px)
+   3. Fade-Kante an waagerecht scrollbaren Leisten (Klasse setzt demo.js
+      nur, solange rechts noch Inhalt kommt)
+   4. Keine Kurzmeldung / kein Mikro-Knopf über der Reise-Karte
+   5. Tippflächen mindestens 44 px, soweit diese Datei sie steuert
+   ===================================================================== */
+
+/* Statische H1 in demo.html (vor dem Laden / ohne JavaScript); die
+   sichtbare Überschrift zeichnet danach js/demo.js in dieselbe Stelle. */
+.demo-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Vorteile/KI-Zeile: eine Zeile, waagerecht wischbar statt drei Zeilen hoch.
+   Sichtbar nur auf der Übersicht (hidden setzt js/demo.js). */
+.demo-vorteile {
+  display: flex; flex-wrap: nowrap; gap: 6px 14px; align-items: center;
+  padding: 8px 16px; font-size: .85rem; border-bottom: 1px solid var(--line, #ddd);
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.demo-vorteile::-webkit-scrollbar { display: none; }
+.demo-vorteile[hidden] { display: none; }
+.demo-vorteile > * { flex: none; white-space: nowrap; }
+.demo-vorteile a { display: inline-flex; align-items: center; min-height: 32px; }
+
+/* Durchspielen immer sichtbar – vorher fehlte der Knopf bei 760–1439 px. */
+#reise-start { display: inline-flex; }
+
+/* Fade-Kante rechts an Scroll-Leisten (Kennzahlen, Chips, Tabs, Tabellen) */
+.fade-rechts {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.kpis, .filter, .kat-chips, .br-tabs, .kal-ansicht, .flow-chain, .board-wrap,
+.an-tab-wrap, .pl-scroll, .rk-tab-wrap, .gw-liste, .wf-liste, .wf-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 639px) {
+  /* Chips-Leisten wischen statt umbrechen, damit die Fade-Kante Sinn ergibt */
+  .al-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .al-chips::-webkit-scrollbar { display: none; }
+  .al-chips button { flex: none; white-space: nowrap; }
+}
+
+/* Nichts über der Reise-Karte: Kurzmeldungen und Mikro-Knopf pausieren,
+   solange sie offen ist (sonst verdecken sie „Weiter“). */
+body:has(.reise-card) .toasts { display: none; }
+body:has(.reise-card) #ki-fab { display: none; }
+/* Mikro-Knopf auch sonst mit Abstand zur unteren Leiste und genug
+   Endabstand im Inhalt, damit er keine letzte Zeile verdeckt. */
+@media (max-width: 759px) {
+  #ki-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); min-width: 48px; min-height: 48px; justify-content: center; }
+  .app-main { padding-bottom: 168px; }
+  body.is-montage .app-main { padding-bottom: 0; }
+  .mapp-body { padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Tippflächen mindestens 44 px (Knöpfe dieser Datei) */
+body.app-body .btn, body.app-body .btn-mini,
+body.app-body .app-main .btn, body.app-body .reise-card .btn,
+body.app-body .drawer .btn, body.app-body .tour-card .btn { min-height: 44px; }
+body.app-body .btn-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; }
+body.app-body .app-top button.btn, body.app-body .app-top #reise-start { min-height: 44px; }
+body.app-body .app-top button.theme-toggle { width: 44px; height: 44px; min-width: 44px; }
+.reise-x { min-width: 44px; min-height: 44px; }
+.tour-skip { min-height: 44px; padding: 10px 6px; }
+.filter button, .kat-chips button, .al-chips button, .br-tabs button,
+.kal-ansicht button, .onb-chips button, .stage-seg button, .ak-tabs button,
+.ph-tabs button, .gl-tabs button { min-height: 44px; }
+.app-tabs button, .mapp-tabs button { min-height: 52px; }
+.ki-knoepfe .btn { min-height: 44px; }
+.demo-vorteile a { min-height: 36px; } /* reine Textlinks in der einzeiligen Leiste */
+
+/* Kompakter Kopf auf dem Handy */
+@media (max-width: 759px) {
+  /* Testversion einzeilig und vollständig lesbar statt zweizeilig */
+  .test-bar {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: min(2.72vw, .8rem); line-height: 1.35; padding: 5px 8px;
+  }
+  .app-top { gap: 6px 8px; padding: 6px 12px 8px; }
+  .app-picks { gap: 6px; }
+  .app-picks .role-pick:first-child { flex: 1.3 1 0; }  /* Gewerk bekommt mehr Breite als die Rolle */
+  .app-picks .role-pick:last-child { flex: 1 1 0; }
+  .app-top .role-pick { padding: 3px 24px 3px 10px; border-radius: 10px; min-height: 44px; justify-content: center; }
+  .app-top .role-pick::after { right: 10px; }
+  .pick-label { font-size: .6rem; }
+  .app-top .role-pick select { font-size: .82rem; text-overflow: clip; }
+  .demo-vorteile { padding: 4px 12px; font-size: .8rem; }
+  #reise-start { font-size: .82rem; padding: 10px 12px; }
 }

@@ -1,19 +1,21 @@
 /* Kundario – Offline-Start der App.
    Holt immer zuerst die aktuelle Version aus dem Netz. Nur ohne Netz wird die
    zuletzt gespeicherte App-Hülle verwendet. Kundendaten werden hier nicht gespeichert. */
-var CACHE = "kundario-app-20261227-34";
-/* Hülle = alles, was app/index.html lädt (Skripte, Styles, Symbole), plus die
-   Dateien, die die App erst bei Bedarf nachlädt (Schriften, Barcode, Portal).
-   Fehlt hier eine Datei aus index.html, startet die App ohne Netz nicht. */
+var CACHE = "kundario-app-20261227-35";
+/* Hülle = alles, was app/index.html beim Start lädt (Skripte, Styles, Symbole,
+   Portal). Schwere Dateien, die erst bei Bedarf nachgeladen werden (pdf-lib,
+   fontkit, ZXing, PDF-Schrift/-Farbprofil, Figtree für Druckdokumente), stehen
+   bewusst nicht hier: Der Fetch-Handler unten speichert sie beim ersten
+   Online-Gebrauch im selben Cache (Runtime-Cache), danach gehen sie auch
+   offline. Fehlt hier eine Startdatei aus index.html, startet die App ohne
+   Netz nicht. */
 var HUELLE = [
   "./", "index.html", "manifest.webmanifest",
   "../css/style.css", "app.css", "design.css",
-  "../fonts/figtree.woff2", "../fonts/inter-latin.woff2", "../fonts/Figtree-Regular.ttf",
+  "../fonts/inter-latin.woff2",
   "../img/favicon.svg", "../img/apple-touch-icon.png",
   "js/config.js", "js/db.js", "js/ui.js",
   "vendor/qrcode-generator-2.0.4.js", "js/epc.js", "js/app.js", "js/kern.js",
-  "vendor/pdf-lib-1.17.1.min.js", "vendor/fontkit-1.1.1.umd.min.js", "vendor/sRGB2014.icc",
-  "vendor/zxing-browser-0.1.5.min.js",
   "js/geld.js", "js/zugferd.js", "js/mehr.js", "js/hilfe.js", "js/ausbau.js",
   "js/finanzen.js", "js/handwerk.js", "js/belege.js", "js/buero.js", "js/profi.js",
   "js/planung.js", "js/bauteile.js", "js/bauteile_sprache.js", "js/bauteilpreise.js",
@@ -44,7 +46,7 @@ self.addEventListener("fetch", function (e) {
      warten – sonst startet die gespeicherte Hülle statt endlos zu laden. */
   var huelle = r.mode === "navigate" || /\/(index\.html)?$/.test(u.pathname) || /\.(html|js|css)$/.test(u.pathname);
   var netz = fetch(r, huelle ? { cache: "no-cache" } : undefined).then(function (antwort) {
-    if (antwort.ok) { var kopie = antwort.clone(); caches.open(CACHE).then(function (c) { c.put(r, kopie); }); }
+    if (antwort.ok) { var kopie = antwort.clone(), schluessel = new URL(r.url); schluessel.search = ""; caches.open(CACHE).then(function (c) { c.put(schluessel.href, kopie); }); }   // Cache-Key ohne ?v=…: eine Fassung je Datei statt einer je Versionsstempel
     return antwort;
   });
   var ausCache = function () {

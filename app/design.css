@@ -84,7 +84,7 @@ a.kpi:hover { outline: 0; border-color: var(--line-strong); box-shadow: var(--sc
 .btn-outline { background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); box-shadow: none; }
 .btn-outline:hover { border-color: var(--text-2); background: var(--soft); color: var(--text); }
 .btn:focus-visible, a:focus-visible { outline: 0; box-shadow: var(--fokus); }
-.btn.klein { min-height: 32px; padding: 5px 11px; font-size: 13px; border-radius: var(--r-xs); }
+.btn.klein { min-height: 44px; padding: 5px 11px; font-size: 13px; border-radius: var(--r-xs); }
 .mini { border-radius: var(--r-xs); background: transparent; border: 1px solid var(--line); color: var(--muted); }
 .mini:hover { background: var(--soft); color: var(--text); }
 

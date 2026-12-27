@@ -79,12 +79,37 @@
       '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + esc(title) + '</rdf:li></rdf:Alt></dc:title><dc:creator><rdf:Seq><rdf:li>' + esc(seller || "") + '</rdf:li></rdf:Seq></dc:creator><xmp:CreateDate>' + stamp + '</xmp:CreateDate><xmp:ModifyDate>' + stamp + '</xmp:ModifyDate><xmp:MetadataDate>' + stamp + '</xmp:MetadataDate></rdf:Description>' +
       '</rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
   };
+  /* pdf-lib + fontkit (zusammen rund 1,3 MB) erst beim ZUGFeRD-/PDF-Export
+     laden, nicht beim App-Start – gleiches Muster wie die Texterkennung in
+     belege.js. Nach dem ersten Online-Export liegen beide im SW-Runtime-Cache
+     und gehen dann auch offline. */
+  K.pdfLibLaden = function () {
+    if (window.PDFLib && window.fontkit) return Promise.resolve();
+    if (K._pdfLib) return K._pdfLib;
+    var laden = function (src, da) {
+      return new Promise(function (ok, nein) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.onload = function () { da() ? ok() : nein(new Error(src)); };
+        s.onerror = function () { nein(new Error(src)); };
+        document.head.appendChild(s);
+      });
+    };
+    K._pdfLib = Promise.all([
+      laden("vendor/pdf-lib-1.17.1.min.js?v=20261227-35", function () { return !!window.PDFLib; }),
+      laden("vendor/fontkit-1.1.1.umd.min.js?v=20261227-35", function () { return !!window.fontkit; })
+    ]).catch(function () {
+      K._pdfLib = null;   // Fehlversuch nicht merken: nächster Export darf es erneut versuchen
+      throw new Error("Die PDF-Bibliothek für den ZUGFeRD-Export konnte nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen – ohne Netz geht der Export nur, wenn er auf diesem Gerät schon einmal online lief.");
+    });
+    return K._pdfLib;
+  };
   var pdfBytes = async function (r, k, b) {
-    if (!window.PDFLib || !window.fontkit) throw new Error("Die lokale PDF-Bibliothek konnte nicht geladen werden. Bitte Kundario online öffnen und erneut versuchen.");
+    await K.pdfLibLaden();
     var PDF = window.PDFLib, doc = await PDF.PDFDocument.create(), today = new Date();
     doc.registerFontkit(window.fontkit);
     var fontRes = await fetch("../fonts/Figtree-Regular.ttf"), iccRes = await fetch("vendor/sRGB2014.icc");
-    if (!fontRes.ok || !iccRes.ok) throw new Error("Schrift oder sRGB-Farbprofil für PDF/A fehlen.");
+    if (!fontRes.ok || !iccRes.ok) throw new Error("Schrift oder sRGB-Farbprofil für das PDF/A konnten nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen – ohne Netz geht der Export nur, wenn er auf diesem Gerät schon einmal online lief.");
     var font = await doc.embedFont(await fontRes.arrayBuffer(), { subset: true }), icc = new Uint8Array(await iccRes.arrayBuffer());
     var black = PDF.rgb(0.15, 0.16, 0.17), muted = PDF.rgb(0.38, 0.4, 0.42), signal = PDF.rgb(0.13, 0.32, 0.55), pale = PDF.rgb(0.93, 0.95, 0.97);
     var page, y, left = 48, right = 547, width = right - left;

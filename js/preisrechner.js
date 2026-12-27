@@ -29,7 +29,7 @@
     var summe = zeilen.reduce(function (s, z) { return s + z[1]; }, 0);
     document.getElementById("pr-monat").textContent = euro.format(summe);
     document.getElementById("pr-liste").innerHTML = zeilen.map(function (z) { return "<li><span>" + z[0] + "</span><span>" + euro.format(z[1]) + "</span></li>"; }).join("");
-    document.getElementById("pr-einmal").textContent = einmal ? "Einrichtung über Vertriebspartner: " + euro.format(einmal) + " einmalig · monatlich kündbar, bei Jahreszahlung zwei Monate gratis" : "Selbsteinrichtung mit Assistent: kostenlos · monatlich kündbar, bei Jahreszahlung zwei Monate gratis";
+    document.getElementById("pr-einmal").textContent = einmal ? "Einrichtung über Vertriebspartner: " + euro.format(einmal) + " einmalig · Laufzeit und Kündigung stehen im Pilot-Angebot; bei Jahreszahlung zwei Monate gratis" : "Selbsteinrichtung mit Assistent: kostenlos · Laufzeit und Kündigung stehen im Pilot-Angebot; bei Jahreszahlung zwei Monate gratis";
     var fe = document.getElementById("pr-foerder");
     if (fe) { fe.textContent = ""; fe.hidden = true; }
     window.PREIS_AUSWAHL = { paket: pk.name, monat: summe, einmal: einmal, text: zeilen.map(function (z) { return z[0]; }).join(", ") };
