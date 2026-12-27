@@ -561,3 +561,119 @@ Keine neuen. Update 023 ist eingespielt.
 
 ### Nächster Schritt
 - CI des letzten Commits abwarten. Live-Übertragung nur nach ausdrücklicher Freigabe von Dominik.
+
+
+
+## Sitzung 04.12.2026 – Auftrag 3 (Kundario besser als die Konkurrenz)
+
+**Fertig gebaut und geprüft** (Commit `e9fdcde`, CI-Ergebnis unten):
+
+- **Ü1/Ü3 Bereiche:** `app/js/bereiche.js` – seltene Funktionen (Lager, Plantafel, GAEB, Datanorm, Bankabgleich, Automatisierung) mit je einem Schalter und einem Satz Erklärung; Handwerksbetrieb sieht keine Objekte/Fristen/Meldungen.
+- **Ü2 Untere Leiste:** höchstens 5 Punkte je Rolle (Test für gf, buero, aussen, monteur).
+- **Ü5 Ein Hauptknopf und Wörter:** Glossar `docs/BEGRIFFE.md`; beim Rendern bleibt genau ein `.btn-signal`, weitere werden ruhig; „Angebot anlegen“ statt „Angebot erstellen“, „Schlussrechnung stellen“ statt „… erstellen“.
+- **Ü6 „So geht’s“:** erscheint nur beim ersten Besuch (`app/js/hinweise.js`), in Einstellungen → Bereiche abschaltbar.
+- **Ü7 Startassistent:** drei Schritte (Betriebsart, Name/Adresse, erstes Angebot aus Vorlage), danach Paket Start und seltene Funktionen aus (`app/js/startassistent.js`).
+- **Ü8 Testmodus:** nur ein kleiner Punkt statt Banner.
+- **Ü4 Tipps:** „Rechnung stellen“ direkt aus dem angenommenen Angebot; neue Anfrage mit neuem Kunden in 2 Tipps.
+- **P2 Paket:** Start zeigt „In Pro enthalten“ (nicht versteckt), Pro nicht; Einstellungen → Paket nennt Start 39 € und Pro 249 €.
+- **P3 Migration 024** (mehrfach ausführbar): `betriebe.paket`, `anfragen.rueckruf`, `rechnungen.zahlungslink`; bestehende Betriebe = Pro. Prüfdatei `supabase/tests/25_paket_rueckruf_test.sql`.
+- **P1/V3 Website:** Preise Start 39 €/Pro 249 €, weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 €, Jahreszahlung 2 Monate gratis, kein Außendienst; Preisrechner neu (39 / 51 / 405 €); Status „Verfügbar“ auf Preis- und Leistungsseite gleich.
+- **K1 Aufmaß per Sprache:** `app/js/aufmass_sprache.js`, 46 Sätze in `tools/test_aufmass_sprache.js`; im Angebot „🎤 Aufmaß per Sprache“.
+- **K2 Eingangsrechnung per Foto:** `app/js/beleg_lesen.js` (Lieferant, Datum, Netto/Brutto, Nummer, Auftragsvorschlag), 10 synthetische Belege in `tools/test_beleg_lesen.js` mit Trefferquote.
+- **K3 Rückruf statt Telefon-KI:** Feld im Anfrage-Link, Funktion `anfrage_rueckruf_setzen`, Anzeige oben in „Heute entscheiden“; Website-Feld in `kontakt.html` vorbereitet.
+- **K4 Online bezahlen vorbereitet:** Schalter standardmäßig aus, kein Link ohne Freigabe; Anbieter-Vergleich in `docs/ENTSCHEIDUNGEN.md`.
+- **V1 Export mit einem Tipp:** `app/js/export.js` – eigenes ZIP mit allen Tabellen und jeder gestellten Rechnung als PDF und XML.
+- **V2 Seite „Was passiert, wenn …“:** `was-passiert-wenn.html`, im Menü verlinkt.
+
+**Was Dominik einspielen muss (Reihenfolge):** `supabase/Kundario_Update_024.sql` (Paket, Rückruf, Zahlungslink). Bis dahin läuft die App wie bisher weiter (die Oberfläche erkennt fehlende Spalten).
+
+**Was Dominik entscheiden muss:** Anbieter für Online-Bezahlen und Telefon-KI (Kosten), Aktivierung von Zahlungslink und Startassistent-Paketwechsel, Hausverwaltungspaket (E-029).
+
+**Nächster Schritt:** CI-Ergebnis abwarten, rote Prüfungen beheben, danach Bildschirmfotos der geänderten Ansichten prüfen.
+
+## Sitzung 27.12.2026 – Website: Angebots-Check als Haupt-CTA (nur app-entwicklung, nicht live)
+
+**Fertig gebaut und geprüft:**
+- Startseite: „Kostenlosen Angebots-Check starten“ ist Haupt-CTA im Hero und als Sticky-Leiste auf dem Handy; Demo sekundär. Hinweis: Liste bleibt im Browser.
+- Zahlenbeispiel klar als Beispiel gekennzeichnet (23 offene Angebote, 148.000 € Volumen, 9 ohne Nachfassen seit über 14 Tagen).
+- Gewerke-Beispiele SHK, Elektro und Maler mit Links auf die Gewerk-Seiten.
+- Pilot ehrlich begrenzt (Januar–März 2027, zwei bis drei Betriebe Mittelfranken), 4-Wochen-Auswertung und Datenexport bei Kündigung sichtbarer; neue FAQ dazu.
+- Preise/FAQ konsistent: Start 39 € (1 Büro/2 Montage), Pro 249 € (3 Büro/10 Montage), weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 €, monatlich kündbar, Jahreszahlung zwei Monate gratis, Selbsteinrichtung kostenlos, Partner-Einrichtung 750 €. Keine Preise geändert.
+- Canonical/OG auf allen Seiten: [Domain]-Platzhalter durch GitHub-Pages-URL ersetzt; erfundene Kontaktangaben in strukturierten Daten entfernt.
+- Kontakt-Platzhalter ([Telefon]/[E-Mail]) werden nicht mehr angezeigt, solange in config.js keine echten Daten stehen.
+- Angebots-Check: Ergebnis-Abschnitt „Ergebnis besprechen“ als Hauptknopf, ehrlich „Liste bleibt in Ihrem Browser“.
+- Barrierefreiheit: Tippflächen mindestens 44 px für Sprungmarken, Links, FAQ und Sticky-CTA; Reduced-Motion respektiert.
+- Neuer Test tools/e2e_website_cta.js (in alle_tests.sh aufgenommen), iPhone-Screenshots 390 × 844 für index.html und angebots-check.html erstellt und angesehen.
+
+**Tests lokal:** e2e_website_cta grün, e2e_website_preise grün, test_provision/test_aufmass_sprache/test_beleg_lesen grün, JS-Syntax aller Dateien geprüft. Volle Suite und Supabase-Tests laufen in der CI nach dem Push auf app-entwicklung.
+
+**Was Dominik einspielen muss:** nichts (keine Datenbank-Änderung).
+
+**Was Dominik entscheiden/liefern muss:** Telefonnummer, E-Mail, WhatsApp-Nummer, Formspree-Adresse und eigene Domain in config.js eintragen (lassen). Live-Übertragung erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI.
+
+**Nächster Schritt:** CI-Ergebnis für diesen Commit prüfen; danach auf Dominiks „Veröffentlichen“ warten.
+
+## Sitzung 27.12.2026 – Konkurrenz-Paket (nur app-entwicklung, nicht live)
+
+**Fertig gebaut:**
+- Rechnungsreife light in der App: je Auftrag 6 Schritte (Angebot, Bericht, Zeiten, Material, Fotos, Rechnung), blockierter Betrag, Karte im Auftrag und Punkte in „Heute entscheiden“. Ehrlich „fehlt wahrscheinlich“.
+- Geldkalender light in Finanzen: erwartete Eingänge je Kunde, Zahlungsdauer-Median mit Rechenweg, fällig/erwartet getrennt, neue Kunden ohne Datum.
+- Preis-Feedback: Ablehnungs-Dialog mit optionalem Wettbewerberpreis, Auswertung mit Abstand % und Median. Braucht Supabase-Update 025; ohne Update speichert die App die Ablehnung ohne Preis und weist darauf hin.
+- Benachrichtigungs-Zähler (Badge) an Übersicht/Heute aus dringenden Heute-Punkten, Aktualisierung bei Routenwechsel und alle 60 Sekunden bei offenem Tab. Kein Push.
+- Service-Worker-Hülle repariert: alle 43 App-Skripte enthalten, einzelnes Cachen statt addAll, Cache kundario-app-20261227-33.
+- Website ehrlich gemacht: KI-Vorprüfung/WhatsApp/Eingangsbestätigung/automatischer Versand als geplant/Integration gekennzeichnet, Nachfassen mit Chef-Freigabe, Export- und Verfügbar-Texte korrigiert.
+- vergleich.html Kostenbeispiele Stand 27.12.2026 netto mit Quellen/Rechenweg: 1 Büro+2 Montage Kundario 39 € vs HERO 113, plancraft ca. 140, ToolTime 149, Meisterwerk ca. 120; 3 Büro+10 Montage Kundario 249 € vs HERO 427, plancraft ca. 399, ToolTime ca. 386, Meisterwerk ca. 390.
+- Neuer Test tools/e2e_konkurrenz.js in alle_tests.sh, iPhone-Screenshots 390 × 844 (Vergleich, Übersicht mit Badge, Auftrag, Finanzen, Auswertungen) erstellt und angesehen.
+
+**Was Dominik einspielen muss:** supabase/Kundario_Update_025.sql (Wettbewerberpreis), Reihenfolge nach 024. App läuft vorher weiter.
+**Pilot/Integration bleibt:** E-Mail-Versand statt E-Mail-Programm, KI-Telefon/Vorprüfung, WhatsApp-Kanal, Online-Bezahlen, Push, Lexware/sevDesk/DATEV-Live-Anbindung, ELSTER.
+**Offen entscheiden:** Laufzeit-Widerspruch vergleich.html (12 Monate) vs monatlich kündbar; Kontakt/Domain; Live erst nach „Veröffentlichen“ und grüner CI.
+
+## Sitzung 27.12.2026 – Perfekt-Runde (Audit-Fixes, nur app-entwicklung, nicht live)
+
+**Ausgangslage gesichert:** Lokaler Stand entsprach exakt `origin/app-entwicklung` f715747 (Konkurrenz-Paket); Arbeitsbaum darauf zurückgesetzt, nichts verloren.
+
+**Fertig gebaut (App):**
+- Startassistent: Hausverwaltung erreichbar (war durch HV-Menü blockiert), eigener HV-Zweig mit erstem Objekt statt Angebot, Folgen der Betriebsart offen erklärt, „fertig“ erst nach erfolgreichem Anlegen, Schrittstand mit aria-current.
+- Fehlerzustände statt leerer Seiten (Morgenbericht, Fehlerprotokoll, allgemeine Ansicht) mit „Erneut laden“; Leerzustände mit Aktion/Zurücksetzen.
+- Dialoge: Dirty-Check mit Rückfrage bei Abbrechen, ×, Tipp daneben und Esc.
+- Fokus/Scroll nur bei Routenwechsel; Filter-/Suchfokus und Positionseditor-Fokus bleiben erhalten.
+- Plantafel: Sonntag + mehrtägige Termine, Tastatur-Zielknöpfe, Esc beendet Verschieben, Montagekraft nur ansehen (Schreibrechte geprüft).
+- Kalender: Datumssprung, Chips mit Ende/Ort/Art, mehrtägige Termine, +-Knopf sichtbar und 44 px.
+- Rollen: Team-Text korrigiert, Einstellungen für Büro nur ansehen (Schreibaktionen ausgeblendet und abgesichert).
+- Import: Fortschrittsbalken, Abbrechen, Fehler je Zeile, Bilanz-Dialog mit Fehler-CSV.
+- Export: fehlende Tabellen ehrlich als FEHLER.txt benannt statt leer, Knopf während Export gesperrt, Dateiname mit Uhrzeit eindeutig.
+- Druck: Strg+P druckt die sichtbare Seite statt leer/alt, Dokument nur frisch, break-inside, afterprint räumt auf.
+- Session-Filter werden beim Abmelden gelöscht, Filter-Chip mit Zurücksetzen, Suchfelder mit aria-label, Trefferlimits mit Hinweis.
+- Kontrast (muted/faint/nav/pill), Fokus-Ring, 44-px-Tippflächen, Hauptknopf dunkler (signal-dark in allen drei Design-Dateien).
+- Auth: Kundentext statt Supabase-Anleitung, Fehler bleiben sichtbar im Formular (role=alert).
+
+**Fertig gebaut (Technik):**
+- Cache-Version einheitlich 20261227-34 auf allen App-Assets + Portal, SW-Hülle no-cache mit 4-Sekunden-Timeout-Race.
+- safeUrl blockiert javascript:/data: (Portal-Zahlungslink, Heute-Links), esc() in js/listen.js.
+- Stille Schreibfehler melden sich als Toast; Fetch-Timeout 20 s in db.js; Offline-Band zeigt Datenstand; Boot-Wächter gegen ewige Ladeanzeige; Bilder lazy; aria-current/aria-expanded.
+- CI-Update-Check: Workflow-Datei nicht angefasst (Push-Rechte für Workflows unklar) – der Check in `.github/workflows/pruefungen.yml` nennt noch 013–024 und muss dynamisch auf alle `Kundario_Update_*.sql` (inkl. 025) erweitert werden, sobald Workflow-Änderungen erlaubt sind.
+
+**Fertig gebaut (Website/Demo):**
+- was-passiert-wenn/umzug: mobile Navigation (Menü-Knopf + Skripte fehlten).
+- Desktop-Kopfzeile passt bei 1280 px in eine Zeile (Screenshot geprüft).
+- Demo: Entscheidungsliste/Geldkalender/Rechnungsreife/Preis-Feedback verlinkt, KI als „simuliert / geplant“ gekennzeichnet (auch Meta-Beschreibung).
+- Pilot-Chip auf Start, Preisen und Kontakt; [Foto]-Platzhalter durch Initialen DB ersetzt.
+- AV-Vertrag/Datenschutz: Entwurf, keine ISO-/Deutschland-Behauptung ohne Anbieter, EU-Region einzutragen.
+- Versprechen abgeschwächt: Umzug/Einrichtung als typischer Ablauf; Vergleichs-Überschrift nennt Datenexport und Fairness.
+- robots.txt mit projektpfad-sicheren Pfaden (u. a. app/, intern/, docs/); og:image auf allen Seiten.
+- Tabbar: Kontakt statt Anrufen ohne Nummer, Check statt Termin ohne Buchung; Termin-Knöpfe führen ehrlich zum Angebots-Check, solange Kontakt-Platzhalter stehen.
+
+**Tests:** Neuer `tools/e2e_perfekt.js` (45 Prüfungen, in alle_tests.sh) grün; e2e_konkurrenz, e2e_website_cta, e2e_website_preise, e2e_export, e2e_verwaltung_import grün; JS-Syntax aller Dateien geprüft. Screenshots 390×844 (Start, Demo, Umzug, Was-passiert-wenn, HV-Objekt, Plantafel, Kalender) und Desktop-Header 1280 erstellt und angesehen.
+
+**Was Dominik einspielen muss:** weiterhin `supabase/Kundario_Update_024.sql`, danach `supabase/Kundario_Update_025.sql` (Reihenfolge). Diese Runde braucht kein neues Update.
+**Was Dominik entscheiden/liefern muss:** Telefon/E-Mail/WhatsApp/Formspree/Domain und Foto in config.js; CI-Workflow-Änderung für Update-Check 025 erlauben; Live erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI.
+
+## Sitzung 27.12.2026 – Perfekt-Runde 2 (nur app-entwicklung, nicht live)
+
+**CI vorher:** Prüfungen #112 für ca986e9 erfolgreich (13m52s).
+**Website:** Laufzeit-Widerspruch neutral („Laufzeit und Kündigung stehen im Pilot-Angebot“, Entscheidung offen), falsche 721-€-/63-€-/„Ab 249“-Angaben und alte Modulpreise korrigiert, KI/Erinnerungen ehrlich geplant/vorbereitet, keine H1-Worttrennungen, Reveal schneller, 44-px-Ziele, Tabellen mobil sticky/Fade, Preisrechner-/Angebots-Check-Fixes, Kontakt-Platzhalter ohne Link-Optik, Cache-Version einheitlich, Hero-Bild priorisiert, Sitemap korrigiert.
+**Demo/App:** Toast verdeckt Reise nicht mehr, Fertig-Karte schließt bei Kundenakte/Portal, Demo-Kopf mobil 285→201 px, Durchspielen in jeder Breite, Fade-Kanten an Scroll-Leisten, KI-Abbruch ehrlich, Rollen-Leisten sinnvoll, Badge = Punktezahl, undefined-Schutz.
+**Performance/A11y:** pdf-lib/fontkit lazy beim Export, App-Start −51 % (2,56→1,25 MB), SW-Precache −58 %, Cache-Key normalisiert, btn.klein 44 px, aria-labels/Icon-Namen, Chart-Schrift größer.
+**Tests:** e2e_perfekt2_website, e2e_perfekt2_demo (36), e2e_perfekt2_perf (30) neu und grün; Bestand u. a. e2e_website_preise/cta, e2e_perfekt, e2e_rolle, e2e_ausbau, e2e_design grün. Screenshots 390×844 angesehen, nichts abgeschnitten.
+**Offen:** Kontakt/Domain/Foto, Updates 024/025 einspielen, Laufzeit entscheiden, live erst nach „Veröffentlichen“ + grüner CI.

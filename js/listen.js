@@ -17,6 +17,8 @@
   var GRUENDE = ["Preis", "Termin", "Kein Bedarf", "Stammkunde beim anderen", "unbekannt"];
 
   function kopie(x) { return JSON.parse(JSON.stringify(x)); }
+  /* Alles aus dem Speicher wird escaped, bevor es als HTML landet. */
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function el(id) { return document.getElementById(id); }
   function euro(n) { return Math.round(n).toLocaleString("de-DE") + " €"; }
   function zwei(n) { return (n < 10 ? "0" : "") + n; }
@@ -228,8 +230,8 @@
       return '<li class="nk-row">' +
         '<div class="nk-row-main">' +
           '<span class="nk-badge ist-' + x.gruppe + '">' + x.art + " · " + namen[x.gruppe] + "</span>" +
-          "<b>" + x.kunde + "</b>" +
-          "<small>" + x.text + "</small>" +
+          "<b>" + esc(x.kunde) + "</b>" +
+          "<small>" + esc(x.text) + "</small>" +
         "</div>" +
         '<div class="nk-row-wert"><b>' + euro(x.betrag) + "</b><small>" +
           (x.wartet ? "wartet seit " + x.wartet + " Tagen" : "kann heute raus") + "</small></div>" +
@@ -281,7 +283,7 @@
           : "erwartet am " + datum(i.rest);
         var hinweis = i.r.median ? "" : " · neuer Kunde, keine Historie";
         return '<div class="nk-zeile" id="nk-g-zeile-' + i.r.id + '">' +
-          '<div class="nk-zeile-kopf"><span>' + i.r.kunde + " · Rechnung " + i.r.nr +
+          '<div class="nk-zeile-kopf"><span>' + esc(i.r.kunde) + " · Rechnung " + esc(i.r.nr) +
             (i.r.neu ? ' <span class="nk-neu">neu</span>' : "") + "</span>" +
             "<b>" + euro(i.r.betrag) + "</b></div>" +
           '<div class="nk-balken"><i style="width:' + Math.round(i.r.betrag / max * 100) + '%"></i></div>' +

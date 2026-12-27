@@ -25,9 +25,9 @@
     var q = (sessionStorage.getItem("kat-suche") || "").toLowerCase(), alle = await K.liste("artikel", { wo: { aktiv: true }, sortiere: "text.asc" });
     var l = alle.filter(function (a) { return !q || K.sucheTrifft([a.nr, a.text, a.kategorie].join(" "), q); });
     return K.kopf("Katalog", "Ihre Leistungen, Materialien und Textbausteine – mit einem Tipp im Angebot.", '<button class="btn btn-outline" data-a="katImport">CSV importieren</button><button class="btn btn-signal" data-a="katNeu">Neuer Eintrag</button>') +
-      '<input class="suche" type="search" placeholder="Suchen …" value="' + h(q) + '" data-suche="kat-suche">' +
+      '<input class="suche" type="search" aria-label="Katalog suchen" placeholder="Suchen …" value="' + h(q) + '" data-suche="kat-suche">' + K.filterChip("kat-suche", "Suche „" + q + "“", "") +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Bezeichnung</th><th>Art</th><th>Einheit</th><th class="r">EK</th><th class="r">Zuschlag</th><th class="r">Preis</th><th></th></tr></thead><tbody>' + l.map(function (a) {
-        return "<tr><td><b>" + h(a.text) + "</b>" + (a.nr ? " <small>" + h(a.nr) + "</small>" : "") + (a.langtext ? "<br><small>" + h(a.langtext.slice(0, 120)) + "</small>" : "") + "</td><td>" + h(TYP[a.typ]) + "</td><td>" + h(a.einheit) + '</td><td class="r">' + (a.ek != null ? U.eur(a.ek) : "") + '</td><td class="r">' + (a.zuschlag != null ? U.zahlText(a.zuschlag) + " %" : "") + '</td><td class="r">' + (a.typ === "text" ? "" : U.eur(a.preis)) + '</td><td><button class="mini" data-a="katBearb" data-id="' + a.id + '" aria-label="bearbeiten">✎</button></td></tr>';
+        return "<tr><td><b>" + h(a.text) + "</b>" + (a.nr ? " <small>" + h(a.nr) + "</small>" : "") + (a.langtext ? "<br><small>" + h(a.langtext.slice(0, 120)) + "</small>" : "") + "</td><td>" + h(TYP[a.typ]) + "</td><td>" + h(a.einheit) + '</td><td class="r">' + (a.ek != null ? U.eur(a.ek) : "") + '</td><td class="r">' + (a.zuschlag != null ? U.zahlText(a.zuschlag) + " %" : "") + '</td><td class="r">' + (a.typ === "text" ? "" : U.eur(a.preis)) + '</td><td><button class="mini" data-a="katBearb" data-id="' + a.id + '" aria-label="Katalogeintrag bearbeiten: ' + h(a.text) + '">✎</button></td></tr>';
       }).join("") + "</tbody></table></div>" : K.leer(q ? "Nichts gefunden." : "Noch leer. Legen Sie Ihre häufigsten Leistungen an oder importieren Sie eine Preisliste (CSV)."));
   };
   async function katDialog(a) {
@@ -148,7 +148,7 @@
   V.vorlagen = async function () {
     var vs = await K.liste("vorlagen", { sortiere: "titel.asc" });
     return K.kopf("Angebotsvorlagen", "Wiederkehrende Angebote als Vorlage. Im Angebot über „+ Aus Vorlage“ einfügen.") +
-      (vs.length ? '<div class="karte"><ul class="liste">' + vs.map(function (v) { return "<li><b>" + h(v.titel) + "</b> · " + v.positionen.length + ' Positionen <button class="mini" data-a="vorlageWeg" data-id="' + v.id + '" aria-label="löschen">×</button></li>'; }).join("") + "</ul></div>" : K.leer("Noch keine Vorlagen. Öffnen Sie ein Angebot und tippen Sie „Als Vorlage speichern“."));
+      (vs.length ? '<div class="karte"><ul class="liste">' + vs.map(function (v) { return "<li><b>" + h(v.titel) + "</b> · " + v.positionen.length + ' Positionen <button class="mini" data-a="vorlageWeg" data-id="' + v.id + '" aria-label="Vorlage löschen: ' + h(v.titel) + '">×</button></li>'; }).join("") + "</ul></div>" : K.leer("Noch keine Vorlagen. Öffnen Sie ein Angebot und tippen Sie „Als Vorlage speichern“."));
   };
   K.aktion.vorlageWeg = async function (el) { if (!(await U.bestaetigen("Vorlage löschen?", "Löschen", true))) return; await DB.loeschen("vorlagen", el.dataset.id); K.neuLaden(); };
 
@@ -171,7 +171,7 @@
       (alle ? '<div class="zeile-form"><select data-a-change="zeitWer">' + K.ctx.team.map(function (m) { return '<option value="' + m.user_id + '"' + (m.user_id === wer ? " selected" : "") + ">" + h(m.name) + "</option>"; }).join("") + "</select></div>" : "") +
       (wer === ich ? '<section class="karte stempel ' + (laeuft ? "laeuft" : "") + '">' + (laeuft ? "<p>Sie sind seit <b>" + U.zeit(laeuft.beginn) + " Uhr</b> auf " + (laeuft.art === "fahrt" ? "Fahrt" : "Arbeit") + " (" + std(dauerMin(laeuft)) + ")</p>" + (laeuft.auftrag_id ? "" : "") + '<div class="knoepfe links"><button class="btn btn-signal" data-a="gehen" data-id="' + laeuft.id + '">Gehen</button></div>' :
         '<form class="zeile-form" data-f="kommen"><select name="auftrag_id"><option value="">ohne Auftrag</option>' + au.map(function (a) { return '<option value="' + a.id + '">' + h(a.nr + " · " + a.titel) + "</option>"; }).join("") + '</select><select name="art"><option value="arbeit">Arbeit</option>' + (zeitArtAktiv ? '<option value="fahrt">Fahrzeit</option>' : "") + '</select><button class="btn btn-signal">Kommen</button></form>') + "</section>" : "") +
-      '<div class="kopf-zeile"><h2>Woche ab ' + U.datum(mon) + " · " + std(summe) + '</h2><span><button class="btn btn-outline klein" data-a="zeitWoche" data-n="-1">‹</button> <button class="btn btn-outline klein" data-a="zeitWoche" data-n="0">Diese Woche</button> <button class="btn btn-outline klein" data-a="zeitWoche" data-n="1">›</button> <button class="btn btn-outline klein" data-a="zeitNachtrag">Nachtragen</button></span></div>' +
+      '<div class="kopf-zeile"><h2>Woche ab ' + U.datum(mon) + " · " + std(summe) + '</h2><span><button class="btn btn-outline klein" data-a="zeitWoche" data-n="-1" aria-label="Vorherige Woche">‹</button> <button class="btn btn-outline klein" data-a="zeitWoche" data-n="0">Diese Woche</button> <button class="btn btn-outline klein" data-a="zeitWoche" data-n="1" aria-label="Nächste Woche">›</button> <button class="btn btn-outline klein" data-a="zeitNachtrag">Nachtragen</button></span></div>' +
       '<div class="karte"><ul class="liste">' + tage.map(function (t) { var m = t.l.reduce(function (s, x) { return s + dauerMin(x); }, 0);
         return "<li><b>" + t.d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + "</b> " + (t.l.length ? t.l.map(function (x) { return U.zeit(x.beginn) + "–" + (x.ende ? U.zeit(x.ende) : "läuft") + " · " + (x.art === "fahrt" ? "Fahrt" : "Arbeit") + (x.pause_min ? " (Pause " + x.pause_min + " Min.)" : ""); }).join(", ") + " · <b>" + std(m) + "</b>" + (m > 600 ? ' <span class="pill rot">über 10 Std.</span>' : m > 360 && t.l.reduce(function (s, x) { return s + x.pause_min; }, 0) < 30 ? ' <span class="pill warn">Pause fehlt</span>' : "") : '<span class="still">–</span>') + "</li>"; }).join("") + "</ul></div>" +
       (zeitArtAktiv ? '<section class="karte"><h2>Wochenkonto: ' + h(saldo) + "</h2><p class=\"still\">Ist " + std(summe) + " · Richtwert " + std(zielMin) + " bei " + U.zahlText(sollStd) + " Sollstunden/Woche. Fahrtzeit zählt mit. Urlaub, Krankheit und Feiertage werden nicht verrechnet.</p></section>" : '<section class="karte"><h2>Wochenkonto</h2><p class="still">Wochenziel und Fahrzeit erscheinen nach Supabase-Update 020.</p></section>');
@@ -234,7 +234,7 @@
     return K.kopf("Wartungsverträge", "Wiederkehrende Wartungen – Kundario erinnert, bevor sie fällig werden.", '<button class="btn btn-signal" data-a="wartungNeu">Neuer Vertrag</button>') +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Anlage / Leistung</th><th>Kunde</th><th>Intervall</th><th>Nächste</th><th class="r">Preis</th><th></th></tr></thead><tbody>' + l.map(function (w) {
         var f = w.naechste < heute ? '<span class="pill rot">überfällig</span>' : w.naechste <= bald ? '<span class="pill warn">bald fällig</span>' : "";
-        return "<tr><td><b>" + h(w.titel) + "</b>" + (w.anlage ? "<br><small>" + h(w.anlage) + "</small>" : "") + "</td><td>" + h(km[w.kunde_id] ? km[w.kunde_id].name : "") + "</td><td>alle " + w.intervall_monate + " Monate</td><td>" + U.datum(w.naechste) + " " + f + '</td><td class="r">' + (w.preis ? U.eur(w.preis) : "") + '</td><td><button class="btn btn-outline klein" data-a="wartungTermin" data-id="' + w.id + '">Termin planen</button> <button class="mini" data-a="wartungBearb" data-id="' + w.id + '">✎</button></td></tr>';
+        return "<tr><td><b>" + h(w.titel) + "</b>" + (w.anlage ? "<br><small>" + h(w.anlage) + "</small>" : "") + "</td><td>" + h(km[w.kunde_id] ? km[w.kunde_id].name : "") + "</td><td>alle " + w.intervall_monate + " Monate</td><td>" + U.datum(w.naechste) + " " + f + '</td><td class="r">' + (w.preis ? U.eur(w.preis) : "") + '</td><td><button class="btn btn-outline klein" data-a="wartungTermin" data-id="' + w.id + '">Termin planen</button> <button class="mini" data-a="wartungBearb" data-id="' + w.id + '" aria-label="Wartungsvertrag bearbeiten: ' + h(w.titel) + '">✎</button></td></tr>';
       }).join("") + "</tbody></table></div>" : K.leer("Noch keine Wartungsverträge. Ideal für Heizungen, Klimaanlagen, Elektroprüfungen, Dachkontrollen."));
   };
   async function wartungDialog(w) {
@@ -308,7 +308,7 @@
   /* ======================= Suche über alles ======================= */
   V.suche = async function () {
     var q = (sessionStorage.getItem("such-q") || "").trim().toLowerCase();
-    var feld = '<input class="suche gross" type="search" placeholder="Name, Ort, Nummer, Betreff …" value="' + h(q) + '" data-suche="such-q" autofocus>';
+    var feld = '<input class="suche gross" type="search" aria-label="Alles durchsuchen" placeholder="Name, Ort, Nummer, Betreff …" value="' + h(q) + '" data-suche="such-q" autofocus>' + K.filterChip("such-q", "Suche „" + q + "“", "");
     if (q.length < 2) return K.kopf("Suche", "Findet Kunden, Anfragen, Angebote, Aufträge und Rechnungen.") + feld;
     var r = await Promise.all([K.liste("kunden"), K.darf("anfragen") ? K.liste("anfragen") : [], K.darf("angebote") ? K.liste("angebote") : [], K.liste("auftraege"), K.darf("rechnungen") ? K.liste("rechnungen") : []]);
     var passt = function (o, felder) { return felder.some(function (f) { return String(o[f] || "").toLowerCase().indexOf(q) > -1; }); };
@@ -321,7 +321,7 @@
     var kids = gr[0][1].map(function (k) { return k.id; });
     [[1, r[1]], [2, r[2]], [3, r[3]], [4, r[4]]].forEach(function (p) { p[1].forEach(function (x) { if (kids.indexOf(x.kunde_id) > -1 && gr[p[0]][1].indexOf(x) < 0) gr[p[0]][1].push(x); }); });
     var n = gr.reduce(function (s, g) { return s + g[1].length; }, 0);
-    return K.kopf("Suche", n + " Treffer für „" + q + "“") + feld + gr.filter(function (g) { return g[1].length; }).map(function (g) { return '<section class="karte"><h2>' + g[0] + " (" + g[1].length + ')</h2><ul class="liste">' + g[1].slice(0, 30).map(function (x) { return "<li>" + g[2](x) + "</li>"; }).join("") + "</ul></section>"; }).join("") + (n ? "" : K.leer("Nichts gefunden."));
+    return K.kopf("Suche", n + " Treffer für „" + q + "“") + feld + gr.filter(function (g) { return g[1].length; }).map(function (g) { return '<section class="karte"><h2>' + g[0] + " (" + g[1].length + ')</h2><ul class="liste">' + g[1].slice(0, 30).map(function (x) { return "<li>" + g[2](x) + "</li>"; }).join("") + (g[1].length > 30 ? '<p class="still">Nur die ersten 30 von ' + g[1].length + " Treffern – bitte die Suche verfeinern.</p>" : "") + "</ul></section>"; }).join("") + (n ? "" : K.leer("Nichts gefunden."));
   };
 
   /* ======================= Kundenlinks sperren ======================= */
@@ -461,7 +461,7 @@
   V.fehler = async function () {
     if (K.ctx.ich.rolle !== "gf") return K.leer("Nur für die Geschäftsführung.");
     if (DB.modus !== "supabase") return K.kopf("Fehlerprotokoll") + K.leer("Im Testmodus werden keine Fehler gespeichert.");
-    var l = await DB.liste("fehlerlog", { wo: { betrieb_id: K.bid() }, sortiere: "created_at.desc", limit: 100 }).catch(function () { return []; });
+    var l; try { l = await DB.liste("fehlerlog", { wo: { betrieb_id: K.bid() }, sortiere: "created_at.desc", limit: 100 }); } catch (e) { return K.kopf("Fehlerprotokoll") + K.fehlerHtml("Das Fehlerprotokoll konnte nicht geladen werden: " + (e.message || e)); }
     return K.kopf("Fehlerprotokoll", "Technische Fehler, die in der App bei Ihnen oder Ihrem Team aufgetreten sind. Hilft bei der Fehlersuche.") +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Zeit</th><th>Wer</th><th>Fehler</th><th>Wo</th></tr></thead><tbody>' + l.map(function (f) { return "<tr><td>" + U.datumZeit(f.created_at) + "</td><td>" + h(K.mitgliedName(f.user_id)) + "</td><td>" + h(f.text) + "</td><td><small>" + h(f.ort || "") + "<br>" + h(f.geraet || "") + "</small></td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Keine Fehler gespeichert."));
   };
@@ -497,11 +497,12 @@
   K.offlineBand = function () {
     var m = document.getElementById("inhalt"); if (!m) return; var alt = document.getElementById("offline-band"); if (alt) alt.remove();
     var off = DB.offline || navigator.onLine === false, n = wsLesen().length; if (!off && !n) return;
-    m.insertAdjacentHTML("afterbegin", '<p id="offline-band" class="offline-band">' + (off ? "<b>Offline – wird später gesendet.</b> Sie sehen den zuletzt geladenen Stand. Berichte, Fotos und Unterschriften speichert dieses Gerät und sendet sie, sobald wieder Netz da ist." : "") + (n ? " " + n + (n === 1 ? " Eintrag wartet" : " Einträge warten") + " auf Versand." + (off ? "" : ' <button class="btn btn-outline klein" data-a="wsSenden">Jetzt senden</button>') : "") + "</p>");
+    var stand = DB.offlineStand ? " Stand der Daten: " + U.datumZeit(new Date(DB.offlineStand)) + " Uhr – Änderungen anderer Geräte fehlen möglicherweise." : "";
+    m.insertAdjacentHTML("afterbegin", '<p id="offline-band" class="offline-band" role="status">' + (off ? "<b>Offline – wird später gesendet.</b> Sie sehen den zuletzt geladenen Stand." + stand + " Berichte, Fotos und Unterschriften speichert dieses Gerät und sendet sie, sobald wieder Netz da ist." : "") + (n ? " " + n + (n === 1 ? " Eintrag wartet" : " Einträge warten") + " auf Versand." + (off ? "" : ' <button class="btn btn-outline klein" data-a="wsSenden">Jetzt senden</button>') : "") + "</p>");
   };
   K.aktion.wsSenden = function () { return K.warteschlangeSenden(); };
   window.addEventListener("online", function () { DB.offline = false; K.warteschlangeSenden(); K.offlineBand(); });
   window.addEventListener("offline", function () { K.offlineBand(); });
   setTimeout(function () { K.warteschlangeSenden(); }, 4000);
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () { /* ohne Offline-Start weiter */ });
+  /* Service Worker wird früh in app/index.html registriert. */
 })();

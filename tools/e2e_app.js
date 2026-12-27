@@ -24,7 +24,8 @@ const BILD = process.argv[2] || '';
   await p.reload(); await warte(800); ok(await p.locator('.nav a[data-v=anfragen]').count() === 1, 'Nach Neuladen weiter angemeldet');
   ok(await p.locator('.checkliste').count() === 1, 'Start-Checkliste auf der Übersicht');
   ok(await p.locator('.kpis .kpi').count() === 0, 'Ohne Daten keine leeren Kacheln');
-  await p.click('.hilfe-knopf'); await warte(600); ok(await p.evaluate(() => location.hash === '#/hilfe/start' && document.getElementById('h-start').open), 'Hilfe-Knopf öffnet passende Anleitung'); await shot('0_hilfe');
+  ok(await p.locator('.hilfe-knopf').count() === 0, 'Zweiter Besuch der Übersicht: „So geht\'s“ ist ausgeblendet');
+  await p.goto(BASIS + '?testmodus#/hilfe/start'); await warte(600); ok(await p.evaluate(() => location.hash === '#/hilfe/start' && document.getElementById('h-start').open), 'Anleitung „Erste Schritte“ geöffnet'); await shot('0_hilfe');
 
   // Einstellungen
   await p.goto(BASIS + '?testmodus#/einstellungen/betrieb'); await warte(600);

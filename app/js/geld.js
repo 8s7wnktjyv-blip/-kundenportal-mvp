@@ -11,20 +11,27 @@
     var start = montag(sessionStorage.getItem("kal-start") || new Date()), ende = new Date(start.getTime() + 14 * 864e5);
     var alle = await K.liste("termine", { sortiere: "beginn.asc" }), km = await K.kundenMap();
     var nurMeine = sessionStorage.getItem("kal-meine") === "1" || K.ctx.ich.rolle === "monteur";
-    var l = alle.filter(function (t) { var b = new Date(t.beginn); return b >= start && b < ende && (!nurMeine || (t.mitarbeiter || []).indexOf(K.ctx.user.id) > -1); });
+    var l = alle.filter(function (t) { var b = new Date(t.beginn), e = t.ende ? new Date(t.ende) : new Date(b.getTime() + 36e5); return b < ende && e > start && (!nurMeine || (t.mitarbeiter || []).indexOf(K.ctx.user.id) > -1); });
     var tage = []; for (var i = 0; i < 14; i++) tage.push(new Date(start.getTime() + i * 864e5));
     var heute = U.isoTag();
     var kw = function (d) { var x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCDate(x.getUTCDate() + 4 - (x.getUTCDay() || 7)); return Math.ceil(((x - new Date(Date.UTC(x.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7); };
     return K.kopf("Kalender", "KW " + kw(tage[0]) + " und " + kw(tage[7]) + " · " + U.datum(tage[0]).slice(0, 6) + "–" + U.datum(tage[13]) + " · Tippen Sie auf + an einem Tag für einen neuen Termin.", '<button class="btn btn-outline" data-a="kalSchieben" data-n="-7">‹ Woche</button><button class="btn btn-outline" data-a="kalSchieben" data-n="0">Heute</button><button class="btn btn-outline" data-a="kalSchieben" data-n="7">Woche ›</button><button class="btn btn-outline" data-a="icsExport">In den Handy-Kalender</button><button class="btn btn-signal" data-a="terminNeu">Neuer Termin</button>') +
-      (K.ctx.ich.rolle !== "monteur" ? '<label class="chk"><input type="checkbox" data-a-change="kalMeine"' + (nurMeine ? " checked" : "") + "> Nur meine Termine</label>" : "") +
+      '<div class="kal-sprung"><div class="fld"><label for="kal-datum">Zu Datum springen</label><input type="date" id="kal-datum" value="' + U.isoTag(start) + '"></div><button class="btn btn-outline" data-a="kalDatum">Anzeigen</button>' +
+      (K.ctx.ich.rolle !== "monteur" ? '<label class="chk"><input type="checkbox" data-a-change="kalMeine"' + (nurMeine ? " checked" : "") + "> Nur meine Termine</label>" : "") + "</div>" +
       '<div class="kalender">' + tage.map(function (d) {
-        var iso = U.isoTag(d), ts = l.filter(function (t) { return U.isoTag(t.beginn) === iso; });
+        var iso = U.isoTag(d), tagA = new Date(iso + "T00:00"), tagE = new Date(tagA.getTime() + 864e5);
+        var ts = l.filter(function (t) { var b = new Date(t.beginn), e = t.ende ? new Date(t.ende) : new Date(b.getTime() + 36e5); return b < tagE && e > tagA; });
         return '<div class="kal-tag' + (iso === heute ? " heute" : "") + (d.getDay() % 6 === 0 ? " we" : "") + '"><div class="kal-kopf"><span>' + d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + '</span><button type="button" class="kal-plus" data-a="terminNeu" data-tag="' + iso + '" aria-label="Termin am ' + U.datum(iso) + ' anlegen" title="Termin an diesem Tag">+</button></div>' +
-          ts.map(function (t) { return '<a class="kal-t art-' + t.art + '" href="#/kalender/' + t.id + '"><b>' + U.zeit(t.beginn) + "</b> " + h(t.titel) + (t.kunde_id && km[t.kunde_id] ? "<small>" + h(km[t.kunde_id].name) + "</small>" : "") + "<small>" + h((t.mitarbeiter || []).map(K.mitgliedName).join(", ")) + "</small></a>"; }).join("") + "</div>";
+          ts.map(function (t) {
+            var mehrtaegig = t.ende && U.isoTag(t.beginn) !== U.isoTag(new Date(new Date(t.ende).getTime() - 1));
+            var chips = [ART[t.art] || t.art, t.ende ? "bis " + (mehrtaegig ? U.datum(t.ende) + ", " : "") + U.zeit(t.ende) + " Uhr" : "", t.ort || ""].filter(Boolean).join(" · ");
+            return '<a class="kal-t art-' + t.art + '" href="#/kalender/' + t.id + '"><b>' + U.zeit(t.beginn) + "</b> " + h(t.titel) + (mehrtaegig ? ' <span class="pill info">mehrtägig</span>' : "") + (t.kunde_id && km[t.kunde_id] ? "<small>" + h(km[t.kunde_id].name) + "</small>" : "") + "<small>" + h(chips) + "</small><small>" + h((t.mitarbeiter || []).map(K.mitgliedName).join(", ")) + "</small></a>";
+          }).join("") + "</div>";
       }).join("") + "</div>";
   };
   K.aktion.kalSchieben = function (el) { var n = +el.dataset.n, s = montag(sessionStorage.getItem("kal-start") || new Date()); sessionStorage.setItem("kal-start", n === 0 ? new Date().toISOString() : new Date(s.getTime() + n * 864e5).toISOString()); K.neuLaden(); };
   K.aktion.kalMeine = function (el) { sessionStorage.setItem("kal-meine", el.checked ? "1" : "0"); K.neuLaden(); };
+  K.aktion.kalDatum = function () { var i = document.getElementById("kal-datum"); if (!i || !i.value) throw new Error("Bitte ein Datum wählen."); sessionStorage.setItem("kal-start", new Date(i.value + "T12:00").toISOString()); K.neuLaden(); };
   async function terminForm(t) {
     t = t || {}; var b = t.beginn ? new Date(t.beginn) : null, e = t.ende ? new Date(t.ende) : null;
     var au = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "pausiert"] }, sortiere: "nr.desc" });
@@ -63,7 +70,7 @@
     var t = await DB.eins("termine", id); if (!t) return K.leer("Termin nicht gefunden.");
     var k = t.kunde_id ? await DB.eins("kunden", t.kunde_id) : null;
     return K.kopf(t.titel, U.datumZeit(t.beginn) + (t.ende ? " bis " + U.zeit(t.ende) + " Uhr" : "") + (k ? " · " + k.name : ""), '<a class="btn btn-outline" href="#/kalender">Zurück</a>' + (t.auftrag_id ? '<a class="btn btn-outline" href="#/auftraege/' + t.auftrag_id + '">Zum Auftrag</a>' : "") + (t.ort ? '<a class="btn btn-outline" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + encodeURIComponent(t.ort) + '">Karte</a>' : "")) +
-      '<form class="karte formular" data-f="termin" data-id="' + id + '">' + (await terminForm(t)) + '<div class="knoepfe"><button class="btn btn-signal">Speichern</button>' + (k && k.email ? '<button type="button" class="btn btn-outline" data-a="terminKunde" data-id="' + id + '">Kunde informieren</button>' : "") + (K.darf("rechnungen") ? '<button type="button" class="btn btn-ghost gefahr" data-a="terminLoeschen" data-id="' + id + '">Löschen</button>' : "") + "</div></form>";
+      '<form class="karte formular" data-f="termin" data-id="' + id + '">' + (await terminForm(t)) + '<div class="knoepfe"><button class="btn btn-signal">Speichern</button>' + (k && k.email ? '<button type="button" class="btn btn-outline" data-a="terminKunde" data-id="' + id + '">Kunde informieren</button>' : "") + (K.ctx.ich.rolle === "gf" || K.ctx.ich.rolle === "buero" ? '<button type="button" class="btn btn-ghost gefahr" data-a="terminLoeschen" data-id="' + id + '">Löschen</button>' : "") + "</div></form>";
   }
   K.formular.termin = async function (d, f) {
     var t = terminDaten(d), konf = ueberschneidung(t, await K.liste("termine"), f.dataset.id);
@@ -98,14 +105,14 @@
         U.feld("auftrag_id", "Auftrag", b.auftrag_id, { pflicht: true, optionen: [["", "– bitte wählen –"]].concat(au.map(function (a) { return [a.id, a.nr + " · " + a.titel]; })) }) + U.feld("datum", "Datum", b.datum, { typ: "date", pflicht: true }) +
         U.feld("stunden", "Stunden", b.stunden === "" ? "" : U.zahlText(b.stunden), { typ: "number", pflicht: true, hilfe: "z. B. 7,5" }) + U.feld("mitarbeiter", "Mitarbeiter", b.mitarbeiter, { optionen: K.ctx.team.map(function (m) { return [m.user_id, m.name]; }) }) +
         U.feld("taetigkeit", "Was wurde gemacht?", b.taetigkeit, { typ: "textarea", pflicht: true, breit: true, zeilen: 3 }) + U.feld("zusatzleistung", "Zusatzleistung (nicht im Angebot) – wird extra abgerechnet", b.zusatzleistung, { typ: "checkbox" }) + "</div>" +
-        '<h3>Material</h3><div class="tabelle"><table class="mat"><thead><tr><th>Material</th><th>Menge</th><th>Preis je Einheit €</th></tr></thead><tbody>' + mat.map(function (m, i) { return '<tr><td><input name="mt_' + i + '" value="' + h(m.text) + '" placeholder="z. B. Silikon weiß"></td><td><input name="mm_' + i + '" inputmode="decimal" value="' + (m.menge === "" ? "" : U.zahlText(m.menge)) + '"></td><td><input name="mp_' + i + '" inputmode="decimal" value="' + (m.preis === "" ? "" : U.zahlText(m.preis, 2)) + '"></td></tr>'; }).join("") + "</tbody></table></div>" +
+        '<h3>Material</h3><div class="tabelle"><table class="mat"><thead><tr><th>Material</th><th>Menge</th><th>Preis je Einheit €</th></tr></thead><tbody>' + mat.map(function (m, i) { return '<tr><td><input name="mt_' + i + '" value="' + h(m.text) + '" placeholder="z. B. Silikon weiß" aria-label="Material, z. B. Silikon weiß"></td><td><input aria-label="Menge" name="mm_' + i + '" inputmode="decimal" value="' + (m.menge === "" ? "" : U.zahlText(m.menge)) + '"></td><td><input aria-label="Preis je Einheit in Euro" name="mp_' + i + '" inputmode="decimal" value="' + (m.preis === "" ? "" : U.zahlText(m.preis, 2)) + '"></td></tr>'; }).join("") + "</tbody></table></div>" +
         (offen ? '<button type="button" class="btn btn-outline klein" data-a="berichtMatZeile">+ Zeile</button>' : "") + "</fieldset>" +
         "<h3>Fotos</h3>" + '<div class="fotos">' + fotos.map(function (u) { return u ? '<a href="' + h(u) + '" target="_blank" rel="noopener"><img src="' + h(u) + '" alt="Baustellenfoto" loading="lazy"></a>' : ""; }).join("") + "</div>" +
         (offen && b.id ? '<label class="btn btn-outline klein">Foto hinzufügen<input type="file" accept="image/*" capture="environment" hidden data-foto="' + b.id + '"></label>' : offen ? '<p class="still">Fotos können Sie nach dem ersten Speichern hinzufügen.</p>' : "") +
         (offen ? '<div class="knoepfe"><button class="btn btn-outline" type="submit">Speichern</button>' + (b.id ? '<button type="button" class="btn btn-signal" data-a="berichtUnterschrift" data-id="' + b.id + '">Kunde unterschreiben lassen</button>' : "") + "</div>" : "") + "</form>" +
       (b.unterschrift ? '<section class="karte"><h2>Unterschrift</h2><img class="unterschrift-bild" src="' + h(b.unterschrift) + '" alt="Unterschrift"><p>' + h(b.unterschrift_name || "") + ", " + U.datumZeit(b.unterschrieben_at) + "</p></section>" : "");
   }
-  K.aktion.berichtMatZeile = function () { var tb = document.querySelector("#ber-form table.mat tbody"), i = tb.rows.length; tb.insertAdjacentHTML("beforeend", '<tr><td><input name="mt_' + i + '"></td><td><input name="mm_' + i + '" inputmode="decimal"></td><td><input name="mp_' + i + '" inputmode="decimal"></td></tr>'); };
+  K.aktion.berichtMatZeile = function () { var tb = document.querySelector("#ber-form table.mat tbody"), i = tb.rows.length; tb.insertAdjacentHTML("beforeend", '<tr><td><input aria-label="Material" name="mt_' + i + '"></td><td><input aria-label="Menge" name="mm_' + i + '" inputmode="decimal"></td><td><input aria-label="Preis je Einheit in Euro" name="mp_' + i + '" inputmode="decimal"></td></tr>'); };
   function berichtDaten(d) {
     var mat = []; for (var i = 0; d["mt_" + i] !== undefined; i++) if (String(d["mt_" + i]).trim()) mat.push({ text: d["mt_" + i].trim(), menge: U.zahl(d["mm_" + i]) || 1, preis: U.zahl(d["mp_" + i]) });
     var std = U.zahl(d.stunden); if (std < 0 || std > 24) throw new Error("Stunden müssen zwischen 0 und 24 liegen.");
@@ -213,7 +220,7 @@
       var frueher = alte.filter(function (x) { return x.art === "abschlag"; });
       var bisher = frueher.reduce(function (s, x) { return s + (+x.netto || 0); }, 0);
       var rest = Math.round((wert - bisher) * 100) / 100;
-      if (!(rest > 0)) throw new Error("Alle Abschläge sind bereits gestellt. Jetzt die Schlussrechnung erstellen.");
+      if (!(rest > 0)) throw new Error("Alle Abschläge sind bereits gestellt. Jetzt die Schlussrechnung stellen.");
       var anteil = Math.min(30, Math.round(rest / wert * 100));
       var n = frueher.length + 1;
       pos.push({ id: U.uuid(), typ: "pos", text: n + ". Abschlag " + U.zahlText(anteil) + " % auf Auftrag " + au.nr + " – " + au.titel, menge: 1, einheit: "pausch.", preis: Math.min(Math.round(wert * anteil) / 100, rest) });
@@ -289,7 +296,7 @@
     await DB.aendern("rechnungen", r.id, { datum: heute, dokument: dok });
     var st = await DB.rpc("rechnung_stellen", { p_rechnung: r.id }), nr = st.nr;   // Nummer vergibt die Datenbank, atomar
     var ids = {}; r.positionen.forEach(function (p) { if (p.bericht) ids[p.bericht] = 1; });
-    for (var bid in ids) await DB.aendern("berichte", bid, { status: "abgerechnet" }).catch(function () {});
+    for (var bid in ids) await DB.aendern("berichte", bid, { status: "abgerechnet" }).catch(function (e) { U.toast("Hinweis: Ein Folgeschritt konnte nicht gespeichert werden (" + ((e && e.message) || e) + "). Bitte prüfen.", "fehler"); });
     await K.verlauf("rechnung", r.id, "Rechnung " + nr + " gestellt (" + U.eur(r.brutto) + ")"); if (r.auftrag_id) await K.verlauf("auftrag", r.auftrag_id, "Rechnung " + nr + " gestellt"); if (k) await K.verlauf("kunde", k.id, "Rechnung " + nr + " über " + U.eur(r.brutto));
     U.toast("Rechnung " + nr + " gestellt."); K.neuLaden();
     if (k && k.email && (await U.bestaetigen("Rechnung jetzt per E-Mail an " + k.email + " senden? (E-Mail-Programm öffnet sich, PDF bitte anhängen)", "E-Mail öffnen"))) {

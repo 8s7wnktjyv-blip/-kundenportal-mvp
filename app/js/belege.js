@@ -71,7 +71,7 @@
         var ue = b.status === "offen" && b.faellig && b.faellig < heute;
         return '<tr><td><b>' + h(b.lieferant) + "</b>" + (b.nr ? " <small>" + h(b.nr) + "</small>" : "") + (b.auftrag_id && au[b.auftrag_id] ? '<br><small>Auftrag <a href="#/auftraege/' + b.auftrag_id + '">' + h(au[b.auftrag_id].nr) + "</a></small>" : "") + (b.quelle && b.quelle !== "manuell" ? ' <span class="pill">' + h({ xrechnung: "E-Rechnung", zugferd: "ZUGFeRD", eingereicht: "vom Team" }[b.quelle] || b.quelle) + "</span>" : "") +
           "</td><td>" + U.datum(b.datum) + "</td><td>" + (b.status === "bezahlt" ? '<span class="pill ok">bezahlt ' + U.datum(b.bezahlt_am) + "</span>" : b.faellig ? (ue ? '<span class="pill rot">' + U.datum(b.faellig) + "</span>" : U.datum(b.faellig)) : "–") + "</td><td>" + h(b.kategorie || "–") + '</td><td class="r">' + U.eur(b.netto) + '</td><td class="r"><b>' + U.eur(b.brutto) + "</b></td>" +
-          '<td class="r">' + (b.datei ? '<button class="mini" data-a="belegDatei" data-id="' + b.id + '" title="Beleg ansehen">📄</button> ' : "") + (b.status === "offen" ? '<button class="btn btn-outline klein" data-a="belegBezahlt" data-id="' + b.id + '">Bezahlt</button> ' : "") + '<button class="mini" data-a="belegBearb" data-id="' + b.id + '" aria-label="bearbeiten">✎</button></td></tr>';
+          '<td class="r">' + (b.datei ? '<button class="mini" data-a="belegDatei" data-id="' + b.id + '" title="Beleg ansehen" aria-label="Beleg ansehen: ' + h(b.lieferant) + '">📄</button> ' : "") + (b.status === "offen" ? '<button class="btn btn-outline klein" data-a="belegBezahlt" data-id="' + b.id + '">Bezahlt</button> ' : "") + '<button class="mini" data-a="belegBearb" data-id="' + b.id + '" aria-label="Beleg bearbeiten: ' + h(b.lieferant) + '">✎</button></td></tr>';
       }).join("") + "</tbody></table></div>" : K.leer(f === "offen" ? "Keine offenen Belege." : "Noch keine Belege erfasst."));
   };
   K.aktion.belegFilter = function (el) { sessionStorage.setItem("beleg-filter", el.dataset.f); K.neuLaden(); };
@@ -122,8 +122,14 @@
     });
     return K._tess;
   };
-  // Lieferant, Datum und Betrag aus dem gelesenen Text vorschlagen – der Nutzer bestätigt
+  // Lieferant, Datum, Betrag und Nummer aus dem gelesenen Text vorschlagen –
+  // der Nutzer bestätigt. Die Erkennung selbst steht in beleg_lesen.js (K2).
   K.belegErkennen = function (text) {
+    var e = K.belegErkennenAlt(text), neu = window.KBelegLesen ? KBelegLesen.erkennen(text) : {};
+    ["lieferant", "nr", "datum", "brutto", "netto", "ust", "satz"].forEach(function (k) { if ((e[k] == null || e[k] === "") && neu[k] != null && neu[k] !== "") e[k] = neu[k]; });
+    return e;
+  };
+  K.belegErkennenAlt = function (text) {
     var t = String(text || "").replace(/\u00a0/g, " "), e = { datum: U.isoTag() };
     var mSumme = /(gesamt|summe|endbetrag|zu zahlen|zahlbetrag|betrag)\w*[^0-9]{0,24}(\d{1,3}(?:[.\s]\d{3})*,\d{2})/i.exec(t), betraege = (t.match(/\d{1,3}(?:[.\s]\d{3})*,\d{2}/g) || []).map(function (x) { return U.zahl(x); }).filter(function (x) { return x > 0; });
     var summe = mSumme ? U.zahl(mSumme[2]) : betraege.length ? Math.max.apply(null, betraege) : null;
@@ -154,8 +160,13 @@
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Erkennen", primaer: true }]);
     if (!r) return;
     var f = r.dlg.querySelector("input[type=file]").files[0]; if (!f) return;
-    var pfad = await dateiHoch(f).catch(function () { return null; });
+    var pfad = await dateiHoch(f).catch(function (e) { U.toast("Die Datei konnte nicht hochgeladen werden (" + ((e && e.message) || e) + ") – der Beleg wird ohne Datei gespeichert.", "fehler"); return null; });
     var erkannt = await K.belegOcr(f).catch(function (x) { U.toast((x && x.message) || "Texterkennung hat nicht geklappt – bitte selbst eintragen.", "fehler"); return {}; });
+    if (window.KBelegLesen && erkannt) {
+      var offene = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "abgeschlossen"] }, limit: 100 }).catch(function () { return []; });
+      var av = KBelegLesen.auftragVorschlag(String(f.name || "") + " " + (erkannt.lieferant || ""), offene);
+      if (av) { erkannt.auftrag_id = av.auftrag.id; U.toast("Auftrag vorgeschlagen: " + av.auftrag.nr + " (" + av.grund + ")."); }
+    }
     var o = await belegDialog(null, Object.assign({ quelle: "foto", datei: pfad }, erkannt));
     if (o) { U.toast("Beleg gespeichert – bitte Lieferant, Datum und Betrag geprüft."); K.neuLaden(); }
   };
@@ -173,7 +184,7 @@
     if (!xml) throw new Error("In diesem PDF sind keine Rechnungsdaten eingebettet. Es ist dann keine E-Rechnung – bitte als normalen Beleg erfassen.");
     var e = K.eRechnungLesen(xml), dop = e.nr ? (await K.liste("belege", { wo: { nr: e.nr } })).filter(function (b) { return b.lieferant === e.lieferant; }) : [];
     if (dop.length && !(await U.bestaetigen("Rechnung " + e.nr + " von " + e.lieferant + " ist schon erfasst. Trotzdem noch einmal anlegen?", "Trotzdem"))) return;
-    var pfad = await dateiHoch(f).catch(function () { return null; });
+    var pfad = await dateiHoch(f).catch(function (e) { U.toast("Die Datei konnte nicht hochgeladen werden (" + ((e && e.message) || e) + ") – der Beleg wird ohne Datei gespeichert.", "fehler"); return null; });
     var o = await belegDialog(null, { lieferant: e.lieferant, nr: e.nr, datum: e.datum || U.isoTag(), faellig: e.faellig, brutto: e.brutto, netto: e.netto, ust: e.ust, quelle: pdf ? "zugferd" : "xrechnung", datei: pfad, daten: { format: e.format, iban: e.iban, ust_id: e.ust_id, zahlbar: e.zahlbar, positionen: e.positionen } });
     if (o) { U.toast(e.format + " eingelesen" + (e.iban ? ", IBAN " + e.iban : "") + "."); K.neuLaden(); }
   };

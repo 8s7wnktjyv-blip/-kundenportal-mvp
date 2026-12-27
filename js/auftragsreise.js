@@ -31,6 +31,19 @@
   function heuteISO() { return new Date().toISOString().slice(0, 10); }
 
   function rs() { return R().state().reise; }
+  // Ehrlich statt ewig „wird geprüft“: Wer nach Schritt 1 abbricht (oder lange
+  // nichts tut), bekommt eine klare Aussage statt eines hängenden Zustands.
+  var kiTimer = null;
+  function kiEhrlich() {
+    var l = lead();
+    if (!l || l.ki !== "pruefen" || String(l.kiText || "").indexOf("Wird gerade geprüft") !== 0) return false;
+    l.kiText = "KI-Einschätzung in der Demo noch nicht ausgeführt – bitte selbst prüfen (simulierte KI, Schritt 2 im Durchspielen).";
+    l.kiRec = "Empfehlung: Anfrage selbst prüfen oder das Durchspielen fortsetzen.";
+    R().speichern();
+    if (R().state().view === "anfragen" && !document.querySelector(".drawer")) R().render();
+    return true;
+  }
+  function kiTimerStarten() { clearTimeout(kiTimer); kiTimer = setTimeout(kiEhrlich, 6000); }
   function lead() { var r = rs(); return r && R().leadVon(r.leadId); }
   function angebot() { var l = lead(); return l && R().angebotVon(l.id); }
   function auftrag() { var l = lead(); return l && R().auftragVon(l.id); }
@@ -45,9 +58,9 @@
         while (st.leads.some(function (x) { return x.name === name; })) name = "Familie Reisinger " + (++n);
         var id = st.leads.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1;
         var l = { id: id, name: name, ort: "Uttenreuth", kanal: "formular", betreff: b.betreff, wert: b.wert, stage: "neu", tage: 0, tel: "0151 000 0099", mail: "reisinger@beispiel.de",
-          nachricht: "Guten Tag, wir interessieren uns für: " + b.betreff + ". Wann könnten Sie vorbeikommen? (Beispielanfrage)", ki: "pruefen", kiText: "Wird gerade geprüft …", kiRec: "", erinnert: 0, reise: true };
+          nachricht: "Guten Tag, wir interessieren uns für: " + b.betreff + ". Wann könnten Sie vorbeikommen? (Beispielanfrage)", ki: "pruefen", kiText: "Wird gerade geprüft … (simuliert, im nächsten Schritt fertig)", kiRec: "", erinnert: 0, reise: true };
         l.verlauf = [{ t: 0, text: "Anfrage per Website eingegangen" }];
-        st.leads.unshift(l); st.reise.leadId = id;
+        st.leads.unshift(l); st.reise.leadId = id; kiTimerStarten();
         R().protokoll("Neue Anfrage von " + name + " über die Website (Auftragsreise)");
         zeige("anfragen");
       } },
@@ -129,6 +142,8 @@
   var $card = null;
   function karte() {
     var r = rs();
+    // Keine Kurzmeldung über der Reise-Karte (sie verdeckte „Weiter“).
+    var toasts = document.getElementById("toasts"); if (toasts) toasts.innerHTML = "";
     if (!r || r.aus) { if ($card) { $card.remove(); $card = null; } return; }
     if (!$card) { $card = document.createElement("div"); $card.className = "reise-card"; $card.setAttribute("role", "dialog"); $card.setAttribute("aria-label", "Auftrag durchspielen"); document.body.appendChild($card); }
     var E = R().esc, i = r.i, n = SCHRITTE.length;
@@ -151,7 +166,7 @@
 
   function starten() {
     var st = R().state(); R().closeDrawer(); R().tourEnd(); R().rolle("gf");
-    if (st.reise && !st.reise.aus && !st.reise.ende && st.reise.erledigt > 0) { karte(); return R().toast("Weiter, wo Sie aufgehört haben."); }
+    if (st.reise && !st.reise.aus && !st.reise.ende && st.reise.erledigt > 0) { karte(); return; }   // kein Start-Toast über der Karte
     st.reise = { i: 0, erledigt: 0 }; R().speichern(); karte();
   }
   function ausfuehren() {
@@ -169,9 +184,17 @@
     var r = rs(); if (!r) return;
     if (t.closest("[data-reise-los]")) return ausfuehren();
     if (t.closest("[data-reise-weiter]")) { r.i = Math.min(r.i + 1, SCHRITTE.length - 1); R().speichern(); return karte(); }
-    if (t.closest("[data-reise-aus]")) { r.aus = true; R().speichern(); return karte(); }
-    if (t.closest("[data-reise-kunde]")) { var l = lead(); R().state().portalKunde = l ? l.name : null; R().rolle("kunde"); R().toast("Ansicht: Kunde – so sieht " + (l ? l.name : "der Kunde") + " den Auftrag. Oben zurück zur Geschäftsführung."); return; }
-    var zu = t.closest("[data-reise-zu]"); if (zu) { var l2 = lead(); R().rolle("gf"); zeige(zu.getAttribute("data-reise-zu"), { akteKunde: l2 ? l2.name : null }); }
+    if (t.closest("[data-reise-aus]")) { r.aus = true; kiEhrlich(); R().speichern(); return karte(); }
+    if (t.closest("[data-reise-kunde]")) {
+      var l = lead(); R().state().portalKunde = l ? l.name : null;
+      if (r.ende) { r.aus = true; R().speichern(); karte(); }   // Fertig-Karte schließt beim Wechsel ins Kundenportal
+      R().rolle("kunde"); return;
+    }
+    var zu = t.closest("[data-reise-zu]"); if (zu) {
+      var l2 = lead();
+      if (r.ende) { r.aus = true; R().speichern(); karte(); }   // Fertig-Karte schließt beim Wechsel in die Kundenakte
+      R().rolle("gf"); zeige(zu.getAttribute("data-reise-zu"), { akteKunde: l2 ? l2.name : null });
+    }
   });
 
   // Nach „Demo zurücksetzen“ oder Neuladen: Karte anzeigen oder ausblenden
@@ -185,7 +208,7 @@
       '<button class="btn btn-signal" type="button" data-reise-start>' + (laeuft ? "Weiter durchspielen" : "Jetzt durchspielen") + "</button>";
     vh.parentNode.insertBefore(d, vh.nextSibling);
   }
-  function pruefen() { try { if (R() && R().state()) { karte(); banner(); } } catch (x) {} }
+  function pruefen() { try { if (R() && R().state()) { var r = rs(); if (r && r.aus) kiEhrlich(); karte(); banner(); } } catch (x) {} }
   var main = document.getElementById("app-main");
   if (main && window.MutationObserver) new MutationObserver(pruefen).observe(main, { childList: true });
   window.addEventListener("load", function () { setTimeout(pruefen, 300); });

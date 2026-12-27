@@ -2,6 +2,9 @@
 (function () {
   "use strict";
   var DB = window.KDB, h = U.h, V = K.views;
+  // Nie „undefined“ anzeigen: fehlende Nummer/Titel ehrlich benennen.
+  var txt = function (v, f) { return v == null || String(v).trim() === "" || String(v) === "undefined" || String(v) === "null" ? (f || "") : String(v); };
+  var nrTitel = function (o, f) { o = o || {}; var t = [txt(o.nr), txt(o.titel)].filter(Boolean); return t.length ? t.join(" · ") : (f || "Ohne Nummer und Titel"); };
 
   /* ---------- Material ---------- */
   V.material = async function (id, extra) {
@@ -11,9 +14,9 @@
     return K.kopf("Material", "Von der Baustelle angefordert, im Büro freigegeben und bestellt.", '<a class="btn btn-signal" href="#/material/neu">Material anfordern</a>') +
       (l.length ? gruppen.map(function (g) {
         var x = l.filter(function (m) { return m.status === g; }); if (!x.length) return "";
-        return '<section class="karte"><div class="kopf-zeile"><h2>' + K.MATST[g][0] + " (" + x.length + ")</h2>" + (g === "freigabe" && darfFrei ? '<button class="btn btn-signal klein" data-a="bestellMail">Bestellung per E-Mail</button>' : "") + '</div><ul class="liste">' + x.map(function (m) {
+        return '<section class="karte"><div class="kopf-zeile"><h2>' + K.MATST[g][0] + " (" + x.length + ")</h2>" + (g === "freigabe" && darfFrei ? '<button class="btn btn-outline klein" data-a="bestellMail">Bestellung per E-Mail</button>' : "") + '</div><ul class="liste">' + x.map(function (m) {
           var weiter = g === "warenkorb" ? ["freigabe", "Zur Freigabe"] : g === "freigabe" && darfFrei ? ["bestellt", "Als bestellt markieren"] : g === "bestellt" ? ["geliefert", "Geliefert"] : null;
-          return "<li><b>" + U.zahlText(m.menge) + " " + h(m.einheit) + " " + h(m.artikel) + "</b> " + (m.auftrag_id && au[m.auftrag_id] ? '<a href="#/auftraege/' + m.auftrag_id + '/material">' + h(au[m.auftrag_id].nr) + "</a>" : "Lager") + (m.lieferant ? " · " + h(m.lieferant) : "") + (m.preis ? " · " + U.eur(m.preis * m.menge) : "") + " <small>" + h(K.mitgliedName(m.erstellt_von)) + ", " + h(U.relativ(m.created_at)) + "</small> " +
+          return "<li><b>" + U.zahlText(m.menge) + " " + h(m.einheit) + " " + h(m.artikel) + "</b> " + (m.auftrag_id && au[m.auftrag_id] ? '<a href="#/auftraege/' + m.auftrag_id + '/material">' + h(txt(au[m.auftrag_id].nr, "Auftrag ohne Nummer")) + "</a>" : "Lager") + (m.lieferant ? " · " + h(m.lieferant) : "") + (m.preis ? " · " + U.eur(m.preis * m.menge) : "") + " <small>" + h(K.mitgliedName(m.erstellt_von)) + ", " + h(U.relativ(m.created_at)) + "</small> " +
             (weiter ? '<button class="btn btn-outline klein" data-a="matStatus" data-id="' + m.id + '" data-s="' + weiter[0] + '">' + weiter[1] + "</button>" : "") + (darfFrei ? ' <button class="mini" data-a="matWeg" data-id="' + m.id + '" aria-label="entfernen">×</button>' : "") + "</li>";
         }).join("") + "</ul></section>";
       }).join("") : K.leer("Noch kein Material angefordert."));
@@ -21,7 +24,7 @@
   async function materialForm(auftragId) {
     var au = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "pausiert"] }, sortiere: "nr.desc" });
     return K.kopf("Material anfordern") + '<form class="karte formular" data-f="material"><div class="raster">' + U.feld("artikel", "Artikel", "", { pflicht: true, ph: "z. B. Kupferrohr 15 mm, 5 m" }) + U.feld("menge", "Menge", "1", { typ: "number", pflicht: true }) + U.feld("einheit", "Einheit", "Stk.", { attr: ' list="einheiten"' }) +
-      U.feld("auftrag_id", "Für Auftrag", auftragId || "", { optionen: [["", "Lager / ohne Auftrag"]].concat(au.map(function (a) { return [a.id, a.nr + " · " + a.titel]; })) }) + U.feld("lieferant", "Lieferant", "") + U.feld("preis", "Preis je Einheit (€, falls bekannt)", "", { typ: "number" }) + "</div>" +
+      U.feld("auftrag_id", "Für Auftrag", auftragId || "", { optionen: [["", "Lager / ohne Auftrag"]].concat(au.map(function (a) { return [a.id, nrTitel(a, "Auftrag ohne Nummer und Titel")]; })) }) + U.feld("lieferant", "Lieferant", "") + U.feld("preis", "Preis je Einheit (€, falls bekannt)", "", { typ: "number" }) + "</div>" +
       '<datalist id="einheiten"><option>Stk.</option><option>m</option><option>m²</option><option>kg</option><option>l</option><option>Pck.</option><option>Rolle</option></datalist>' + U.feld("sofort", "Gleich zur Freigabe ans Büro", true, { typ: "checkbox" }) + '<div class="knoepfe"><a class="btn btn-outline" href="#/material">Abbrechen</a><button class="btn btn-signal">Speichern</button></div></form>';
   }
   K.formular.material = async function (d) {
@@ -33,7 +36,7 @@
   K.aktion.matWeg = async function (el) { await DB.loeschen("material", el.dataset.id); K.neuLaden(); };
   K.aktion.bestellMail = async function () {
     var l = await K.liste("material", { wo: { status: "freigabe" } }), au = {}; (await K.liste("auftraege", { select: "id,nr" })).forEach(function (a) { au[a.id] = a; });
-    var r = await U.dialog("Bestellung per E-Mail", U.feld("an", "An (Lieferant)", "", { typ: "email", pflicht: true }) + U.feld("text", "Bestellung", "Guten Tag,\n\nbitte liefern Sie folgende Artikel:\n\n" + l.map(function (m) { return "- " + U.zahlText(m.menge) + " " + m.einheit + " " + m.artikel + (m.auftrag_id && au[m.auftrag_id] ? " (Kommission " + au[m.auftrag_id].nr + ")" : ""); }).join("\n") + "\n\nLieferadresse: " + [K.ctx.betrieb.strasse, K.ctx.betrieb.plz, K.ctx.betrieb.ort].filter(Boolean).join(", ") + "\n\nMit freundlichen Grüßen\n" + K.ctx.ich.name + "\n" + K.ctx.betrieb.name, { typ: "textarea", zeilen: 12, breit: true }) + U.feld("markieren", "Artikel danach als bestellt markieren", true, { typ: "checkbox" }), [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "E-Mail öffnen", primaer: true }]);
+    var r = await U.dialog("Bestellung per E-Mail", U.feld("an", "An (Lieferant)", "", { typ: "email", pflicht: true }) + U.feld("text", "Bestellung", "Guten Tag,\n\nbitte liefern Sie folgende Artikel:\n\n" + l.map(function (m) { return "- " + U.zahlText(m.menge) + " " + m.einheit + " " + m.artikel + (m.auftrag_id && au[m.auftrag_id] ? " (Kommission " + txt(au[m.auftrag_id].nr, "ohne Nummer") + ")" : ""); }).join("\n") + "\n\nLieferadresse: " + [K.ctx.betrieb.strasse, K.ctx.betrieb.plz, K.ctx.betrieb.ort].filter(Boolean).join(", ") + "\n\nMit freundlichen Grüßen\n" + K.ctx.ich.name + "\n" + K.ctx.betrieb.name, { typ: "textarea", zeilen: 12, breit: true }) + U.feld("markieren", "Artikel danach als bestellt markieren", true, { typ: "checkbox" }), [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "E-Mail öffnen", primaer: true }]);
     if (!r) return; if (r.daten.markieren) for (var i = 0; i < l.length; i++) await DB.aendern("material", l[i].id, { status: "bestellt", lieferant: l[i].lieferant || r.daten.an });
     U.mail(r.daten.an, "Bestellung " + K.ctx.betrieb.name, r.daten.text); K.neuLaden();
   };
@@ -44,15 +47,15 @@
     if (id) return aufmassEditor(id);
     var l = await K.liste("aufmasse", { sortiere: "created_at.desc" });
     return K.kopf("Aufmaß", "Räume, Fenster, Türen und Sonnenschutz vermessen. Flächen werden sofort berechnet und lassen sich ins Angebot übernehmen.", '<a class="btn btn-signal" href="#/aufmass/neu">Neues Aufmaß</a>') +
-      (l.length ? '<ul class="liste karte">' + l.map(function (a) { var s = flaechen(a.daten); return '<li><a href="#/aufmass/' + a.id + '"><b>' + h(a.titel) + "</b> · " + (a.daten.raeume || []).length + " Räume · Boden " + U.zahlText(s.boden) + " m² · Wand " + U.zahlText(s.wand) + " m²" + (K.btSummen && K.btSummen(a.daten).stueck ? " · " + K.btSummen(a.daten).stueck + " Bauteile" : "") + "</a></li>"; }).join("") + "</ul>" : K.leer("Noch kein Aufmaß."));
+      (l.length ? '<ul class="liste karte">' + l.map(function (a) { var s = flaechen(a.daten || {}); return '<li><a href="#/aufmass/' + a.id + '"><b>' + h(txt(a.titel, "Aufmaß ohne Titel")) + "</b> · " + ((a.daten && a.daten.raeume) || []).length + " Räume · Boden " + U.zahlText(s.boden) + " m² · Wand " + U.zahlText(s.wand) + " m²" + (K.btSummen && K.btSummen(a.daten || {}).stueck ? " · " + K.btSummen(a.daten || {}).stueck + " Bauteile" : "") + "</a></li>"; }).join("") + "</ul>" : K.leer("Noch kein Aufmaß."));
   };
   function raum(r) { var l = U.zahl(r.l), b = U.zahl(r.b), hh = U.zahl(r.h), ab = U.zahl(r.abzug); return { boden: Math.round(l * b * 100) / 100, umfang: Math.round(2 * (l + b) * 100) / 100, wand: Math.max(0, Math.round((2 * (l + b) * hh - ab) * 100) / 100) }; }
   function flaechen(d) { return (d.raeume || []).reduce(function (s, r) { var x = raum(r); s.boden += x.boden; s.wand += x.wand; s.umfang += x.umfang; return s; }, { boden: 0, wand: 0, umfang: 0 }); }
   async function aufmassEditor(id) {
     var a = await DB.eins("aufmasse", id); if (!a) return K.leer("Aufmaß nicht gefunden."); K._aufmass = a;
     var s = flaechen(a.daten);
-    return K.kopf(a.titel, "Maße in Metern, Abzüge (Fenster, Türen) in m².", '<a class="btn btn-outline" href="#/aufmass">Zurück</a>' + (K.darf("angebote") ? '<button class="btn btn-signal" data-a="aufmassAngebot" data-id="' + id + '">Ins Angebot übernehmen</button>' : "")) +
-      '<form class="karte formular" data-f="aufmass" data-id="' + id + '" id="am-form">' + U.feld("titel", "Bezeichnung", a.titel, { pflicht: true }) + '<div class="tabelle"><table class="am"><thead><tr><th>Raum</th><th>Länge</th><th>Breite</th><th>Höhe</th><th>Abzüge m²</th><th class="r">Boden m²</th><th class="r">Wand m²</th><th></th></tr></thead><tbody>' +
+    return K.kopf(txt(a.titel, "Aufmaß ohne Titel"), "Maße in Metern, Abzüge (Fenster, Türen) in m².", '<a class="btn btn-outline" href="#/aufmass">Zurück</a>' + (K.darf("angebote") ? '<button class="btn btn-signal" data-a="aufmassAngebot" data-id="' + id + '">Ins Angebot übernehmen</button>' : "")) +
+      '<form class="karte formular" data-f="aufmass" data-id="' + id + '" id="am-form">' + U.feld("titel", "Bezeichnung", txt(a.titel), { pflicht: true }) + '<div class="tabelle"><table class="am"><thead><tr><th>Raum</th><th>Länge</th><th>Breite</th><th>Höhe</th><th>Abzüge m²</th><th class="r">Boden m²</th><th class="r">Wand m²</th><th></th></tr></thead><tbody>' +
         (a.daten.raeume || []).map(function (r, i) { var x = raum(r); return '<tr data-i="' + i + '"><td><input name="n_' + i + '" value="' + h(r.name) + '"></td><td><input name="l_' + i + '" inputmode="decimal" value="' + h(r.l) + '"></td><td><input name="b_' + i + '" inputmode="decimal" value="' + h(r.b) + '"></td><td><input name="h_' + i + '" inputmode="decimal" value="' + h(r.h) + '"></td><td><input name="a_' + i + '" inputmode="decimal" value="' + h(r.abzug) + '"></td><td class="r">' + U.zahlText(x.boden) + '</td><td class="r">' + U.zahlText(x.wand) + '</td><td><button type="button" class="mini" data-a="amWeg" data-i="' + i + '">×</button></td></tr>'; }).join("") +
         '</tbody><tfoot><tr><th colspan="5">Summe</th><th class="r">' + U.zahlText(s.boden) + '</th><th class="r">' + U.zahlText(s.wand) + "</th><th></th></tr></tfoot></table></div>" +
         '<div class="knoepfe"><button type="button" class="btn btn-outline" data-a="amNeu">+ Raum</button><button class="btn btn-signal">Speichern und rechnen</button></div></form>';
@@ -66,7 +69,7 @@
     var f = document.getElementById("am-form"); await DB.aendern("aufmasse", el.dataset.id, { titel: f.elements.titel.value, daten: K.amDaten(f, amLesen(f)) });
     var a = await DB.eins("aufmasse", el.dataset.id), s = flaechen(a.daten);
     var offen = (await K.liste("angebote", { wo: { status: "entwurf" }, sortiere: "created_at.desc" }));
-    var r = await U.dialog("Ins Angebot übernehmen", U.feld("ziel", "Angebot", offen[0] ? offen[0].id : "", { optionen: [["", "Neues Angebot"]].concat(offen.map(function (x) { return [x.id, x.nr + " · " + x.titel]; })) }) +
+    var r = await U.dialog("Ins Angebot übernehmen", U.feld("ziel", "Angebot", offen[0] ? offen[0].id : "", { optionen: [["", "Neues Angebot"]].concat(offen.map(function (x) { return [x.id, nrTitel(x, "Angebot ohne Nummer und Titel")]; })) }) +
       U.feld("boden", "Bodenfläche " + U.zahlText(s.boden) + " m² übernehmen", s.boden > 0, { typ: "checkbox" }) + U.feld("wand", "Wandfläche " + U.zahlText(s.wand) + " m² übernehmen", s.wand > 0, { typ: "checkbox" }) + U.feld("decke", "Deckenfläche " + U.zahlText(s.boden) + " m² übernehmen", false, { typ: "checkbox" }) + U.feld("sockel", "Sockelleisten " + U.zahlText(s.umfang) + " m übernehmen", false, { typ: "checkbox" }) + U.feld("raeume", "Je Raum eine eigene Position", false, { typ: "checkbox" }) + (K.amFormelPos && (a.daten.zeilen || []).length ? U.feld("formeln", "Positionen aus den Formelzeilen übernehmen", true, { typ: "checkbox" }) : "") +
       (K.amBauteilPos && K.btSummen(a.daten).stueck ? U.feld("bauteile", "Fenster, Türen, Sonnenschutz: je Bauteil eine Position (" + K.btSummen(a.daten).stueck + " Stk.)", true, { typ: "checkbox" }) + (K.btSummen(a.daten).fuge ? U.feld("fuge", "Anschlussfuge " + U.zahlText(K.btSummen(a.daten).fuge) + " lfm übernehmen", true, { typ: "checkbox" }) : "") + (K.btMontageDa && K.btMontageDa(a.daten) ? U.feld("montage", "Montage je Bauteil-Art als eigene Position (Preise aus „Bauteil-Preise“)", true, { typ: "checkbox" }) : "") : ""));
     if (!r) return;
@@ -77,7 +80,7 @@
     if (r.daten.bauteile) pos = pos.concat(K.amBauteilPos(a.daten, r.daten.fuge, r.daten.montage));
     var ziel;
     if (r.daten.ziel) { ziel = await DB.eins("angebote", r.daten.ziel); await DB.aendern("angebote", ziel.id, { positionen: ziel.positionen.filter(function (p) { return p.typ !== "pos" || String(p.text).trim(); }).concat(pos) }); }
-    else { var an = a.anfrage_id ? await DB.eins("anfragen", a.anfrage_id) : null; ziel = await K.neu("angebote", { nr: await K.nr("AN"), kunde_id: an ? an.kunde_id : null, anfrage_id: a.anfrage_id, titel: an ? an.betreff : a.titel, mwst: K.mwst(), positionen: pos }); }
+    else { var an = a.anfrage_id ? await DB.eins("anfragen", a.anfrage_id) : null; ziel = await K.neu("angebote", { nr: await K.nr("AN"), kunde_id: an ? an.kunde_id : null, anfrage_id: a.anfrage_id, titel: txt(an ? an.betreff : a.titel, "Aufmaß ohne Titel"), mwst: K.mwst(), positionen: pos }); }
     U.toast(pos.some(function (x) { return !x.preis; }) ? "Übernommen – bitte fehlende Preise eintragen." : "Übernommen – Preise aus Ihren Bauteil-Preisen."); K.go("angebote/" + ziel.id);
   };
 
@@ -86,8 +89,8 @@
     var l = await K.liste("dokumente", { sortiere: "created_at.desc" }), km = await K.kundenMap(), au = {}; (await K.liste("auftraege", { select: "id,nr" })).forEach(function (a) { au[a.id] = a; });
     var aus = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "pausiert"] }, sortiere: "nr.desc" });
     return K.kopf("Dokumente", "Pläne, Fotos, Lieferscheine, Verträge – sicher abgelegt.") +
-      '<form class="karte zeile-form" data-f="dokHoch"><input type="file" name="datei" required><select name="auftrag_id"><option value="">ohne Auftrag</option>' + aus.map(function (a) { return '<option value="' + a.id + '">' + h(a.nr + " · " + a.titel) + "</option>"; }).join("") + '</select><button class="btn btn-signal klein">Hochladen</button></form>' +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Auftrag</th><th>Kunde</th><th>Datum</th><th>Größe</th><th></th></tr></thead><tbody>' + l.map(function (d) { return "<tr><td><a href=\"#\" data-a=\"dokOeffnen\" data-pfad=\"" + h(d.pfad) + '">' + h(d.name) + "</a></td><td>" + h(d.auftrag_id && au[d.auftrag_id] ? au[d.auftrag_id].nr : "") + "</td><td>" + h(d.kunde_id && km[d.kunde_id] ? km[d.kunde_id].name : "") + "</td><td>" + U.datum(d.created_at) + "</td><td>" + (d.groesse ? Math.max(1, Math.round(d.groesse / 1024)) + " KB" : "") + "</td><td>" + (K.darf("rechnungen") ? '<button class="mini" data-a="dokWeg" data-id="' + d.id + '" aria-label="löschen">×</button>' : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Noch keine Dokumente."));
+      '<form class="karte zeile-form" data-f="dokHoch"><input type="file" name="datei" required><select name="auftrag_id"><option value="">ohne Auftrag</option>' + aus.map(function (a) { return '<option value="' + a.id + '">' + h(nrTitel(a, "Auftrag ohne Nummer und Titel")) + "</option>"; }).join("") + '</select><button class="btn btn-signal klein">Hochladen</button></form>' +
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Auftrag</th><th>Kunde</th><th>Datum</th><th>Größe</th><th></th></tr></thead><tbody>' + l.map(function (d) { return "<tr><td><a href=\"#\" data-a=\"dokOeffnen\" data-pfad=\"" + h(d.pfad) + '">' + h(d.name) + "</a></td><td>" + h(d.auftrag_id && au[d.auftrag_id] ? txt(au[d.auftrag_id].nr, "ohne Nummer") : "") + "</td><td>" + h(d.kunde_id && km[d.kunde_id] ? km[d.kunde_id].name : "") + "</td><td>" + U.datum(d.created_at) + "</td><td>" + (d.groesse ? Math.max(1, Math.round(d.groesse / 1024)) + " KB" : "") + "</td><td>" + (K.darf("rechnungen") ? '<button class="mini" data-a="dokWeg" data-id="' + d.id + '" aria-label="löschen">×</button>' : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Noch keine Dokumente."));
   };
   K.formular.dokHoch = async function (d, f) {
     var file = f.elements.datei.files[0]; if (!file) return; if (file.size > 20e6) throw new Error("Höchstens 20 MB je Datei.");
@@ -107,17 +110,17 @@
     var ang = await K.liste("angebote", { wo: { status: "gesendet" } }), faellig = ang.filter(function (a) { return K.nachfassFaellig(a).faellig; }).length;
     var re = await K.liste("rechnungen", { wo: { status: ["gestellt", "teilbezahlt"] } }), ueber = re.filter(function (r) { return r.faellig && r.faellig < U.isoTag(); }).length;
     return K.kopf("Abläufe", "Was Kundario für Sie vorbereitet – und was davon ausgeführt wurde.") +
-      '<div class="karten"><article class="karte"><h2>Nachfassen</h2><p>Erinnerung nach ' + b.nachfass_tage.join(", ") + " Tagen, danach Anruf-Hinweis. Jede Erinnerung geht erst nach Ihrer Freigabe raus.</p><p><b>" + faellig + "</b> heute fällig.</p><a class=\"btn btn-signal klein\" href=\"#/nachfassen\">Ansehen</a></article>" +
-      '<article class="karte"><h2>Zahlungserinnerung</h2><p>Überfällige Rechnungen werden markiert, die Erinnerung bereitet Kundario vor.</p><p><b>' + ueber + '</b> überfällig.</p><a class="btn btn-signal klein" href="#/rechnungen">Ansehen</a></article>' +
+      '<div class="karten"><article class="karte"><h2>Nachfassen</h2><p>Erinnerung nach ' + (b.nachfass_tage || []).join(", ") + " Tagen, danach Anruf-Hinweis. Jede Erinnerung geht erst nach Ihrer Freigabe raus.</p><p><b>" + faellig + "</b> heute fällig.</p><a class=\"btn btn-signal klein\" href=\"#/nachfassen\">Ansehen</a></article>" +
+      '<article class="karte"><h2>Zahlungserinnerung</h2><p>Überfällige Rechnungen werden markiert, die Erinnerung bereitet Kundario vor.</p><p><b>' + ueber + '</b> überfällig.</p><a class="btn btn-outline klein" href="#/rechnungen">Ansehen</a></article>' +
       '<article class="karte"><h2>Regiebericht → Rechnung</h2><p>Zusatzleistungen aus unterschriebenen Berichten landen automatisch in der Schlussrechnung.</p></article></div>' +
-      '<section class="karte"><h2>Protokoll</h2>' + (l.length ? '<ul class="liste">' + l.map(function (x) { return "<li>" + K.status(x.status, AST) + " <b>" + h(x.titel) + "</b> <small>" + U.datumZeit(x.created_at) + "</small>" + (x.grund ? "<br><small>" + h(x.grund) + "</small>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="still">Noch keine Ausführungen.</p>') +
+      '<section class="karte"><h2>Protokoll</h2>' + (l.length ? '<ul class="liste">' + l.map(function (x) { return "<li>" + K.status(x.status, AST) + " <b>" + h(txt(x.titel, "Ablauf ohne Titel")) + "</b> <small>" + U.datumZeit(x.created_at) + "</small>" + (x.grund ? "<br><small>" + h(x.grund) + "</small>" : "") + "</li>"; }).join("") + "</ul>" : '<p class="still">Noch keine Ausführungen.</p>') +
       '<p class="still">Automatischer Versand ohne Freigabe (z. B. E-Mails über einen Versanddienst) ist vorbereitet und wird eingeschaltet, sobald der E-Mail-Versand eingerichtet ist.</p></section>';
   };
 
   /* ---------- Auswertungen und wirtschaftlicher Nutzen ---------- */
   V.auswertungen = async function () {
-    var r = await Promise.all([K.liste("anfragen"), K.liste("angebote"), K.liste("rechnungen"), K.liste("zahlungen"), K.liste("berichte"), K.liste("auftraege"), K.liste("material")]);
-    var anf = r[0], ang = r[1], re = r[2].filter(function (x) { return x.status !== "entwurf" && x.status !== "storniert"; }), za = r[3], ber = r[4], au = r[5], mat = r[6];
+    var r = await Promise.all([K.liste("anfragen"), K.liste("angebote"), K.liste("rechnungen"), K.liste("zahlungen"), K.liste("berichte"), K.liste("auftraege"), K.liste("material"), K.kundenMap()]);
+    var anf = r[0], ang = r[1], re = r[2].filter(function (x) { return x.status !== "entwurf" && x.status !== "storniert"; }), za = r[3], ber = r[4], au = r[5], mat = r[6], km = r[7];
     var monate = []; for (var i = 5; i >= 0; i--) { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); monate.push(d.toISOString().slice(0, 7)); }
     var balken = function (titel, werte, fmt) { var max = Math.max.apply(null, werte.concat([1])); return '<section class="karte"><h2>' + h(titel) + '</h2><div class="balken">' + werte.map(function (w, i) { return '<div><span style="height:' + Math.round(w / max * 100) + '%" title="' + h(fmt(w)) + '"></span><b>' + h(fmt(w)) + "</b><small>" + new Date(monate[i] + "-15").toLocaleDateString("de-DE", { month: "short" }) + "</small></div>"; }).join("") + "</div></section>"; };
     var umsatz = monate.map(function (m) { return re.filter(function (x) { return String(x.datum).slice(0, 7) === m; }).reduce(function (s, x) { return s + (+x.netto); }, 0); });
@@ -133,6 +136,25 @@
     var abgOhneRe = au.filter(function (a) { return a.status === "abgeschlossen" && !re.some(function (x) { return x.auftrag_id === a.id; }); });
     var mitIst = au.map(function (a) { return { a: a, k: K.kalk(a, ber.filter(function (b) { return b.auftrag_id === a.id; }), mat.filter(function (m) { return m.auftrag_id === a.id; })) }; }).filter(function (x) { return x.k.istStd > 0; });
     var gruende = {}; anf.filter(function (a) { return a.status === "verloren" && a.verlustgrund; }).forEach(function (a) { gruende[a.verlustgrund] = (gruende[a.verlustgrund] || 0) + 1; });
+    // Preis-Feedback: abgelehnte Angebote mit Grund und genanntem Wettbewerberpreis (Update 025)
+    var abgelehnt = ang.filter(function (a) { return a.status === "abgelehnt"; });
+    var angGruende = {}; abgelehnt.forEach(function (a) { var g = a.ablehngrund || "Ohne Grund"; angGruende[g] = (angGruende[g] || 0) + 1; });
+    var mitPreis = abgelehnt.filter(function (a) { return +a.wettbewerber_preis > 0 && +a.netto > 0; }).map(function (a) {
+      return { a: a, abstand: Math.round((+a.netto / +a.wettbewerber_preis - 1) * 1000) / 10 };
+    }).sort(function (x, y) { return y.abstand - x.abstand; });
+    var abstaende = mitPreis.map(function (x) { return x.abstand; }).sort(function (a, b) { return a - b; });
+    var medianAbstand = abstaende.length ? (abstaende.length % 2 ? abstaende[Math.floor(abstaende.length / 2)] : Math.round((abstaende[abstaende.length / 2 - 1] + abstaende[abstaende.length / 2]) / 2 * 10) / 10) : null;
+    var abstandText = function (p) { return p === 0 ? "gleichauf mit dem Wettbewerberpreis" : Math.abs(p).toLocaleString("de-DE") + " % " + (p > 0 ? "über" : "unter") + " dem genannten Wettbewerberpreis"; };
+    var preisFeedbackHtml = '<section class="karte"><h2>Preis-Feedback: abgelehnte Angebote</h2>' +
+      (abgelehnt.length ? "<p><b>" + abgelehnt.length + "</b> " + (abgelehnt.length === 1 ? "abgelehntes Angebot" : "abgelehnte Angebote") + ", davon <b>" + mitPreis.length + "</b> mit genanntem Wettbewerberpreis." +
+        (medianAbstand != null ? " Ihr Preis lag im Median <b>" + h(abstandText(medianAbstand)) + "</b> (Rechenweg je Angebot: eigener Nettopreis ÷ Wettbewerberpreis netto − 1)." : "") + "</p>" +
+        '<h3>Gründe</h3><ul class="liste">' + Object.keys(angGruende).sort(function (a, b) { return angGruende[b] - angGruende[a]; }).map(function (g) { return "<li>" + h(g) + ": <b>" + angGruende[g] + "</b></li>"; }).join("") + "</ul>" +
+        (mitPreis.length ? '<h3>Mit Wettbewerberpreis</h3><ul class="liste">' + mitPreis.slice(0, 15).map(function (x) {
+          return '<li><a href="#/angebote/' + x.a.id + '">' + h(nrTitel(x.a, "Angebot ohne Nummer und Titel")) + "</a>" + (km[x.a.kunde_id] ? " · " + h(km[x.a.kunde_id].name) : "") +
+            "<br><small>Grund: " + h(x.a.ablehngrund || "Ohne Grund") + " · Ihr Preis " + U.eur(x.a.netto) + " netto · Wettbewerber " + U.eur(x.a.wettbewerber_preis) + " netto · <b>" + h(abstandText(x.abstand)) + "</b></small></li>";
+        }).join("") + "</ul>" + (mitPreis.length > 15 ? '<p class="still">… und ' + (mitPreis.length - 15) + " weitere.</p>" : "")
+          : '<p class="still">Noch kein Wettbewerberpreis erfasst. Beim Ablehnen eines Angebots können Sie ihn eintragen, wenn der Kunde ihn genannt hat (Speichern braucht Supabase-Update 025).</p>')
+        : '<p class="still">Noch keine abgelehnten Angebote. Beim Ablehnen können Sie Grund und – falls genannt – den Wettbewerberpreis erfassen.</p>') + "</section>";
     var karte = function (t, art, wert, text) { return '<article class="karte nz"><span class="pill">' + art + "</span><h3>" + h(t) + "</h3><b>" + wert + "</b><small>" + text + "</small></article>"; };
     return K.kopf("Auswertungen", "Ihre Zahlen – jede mit Rechenweg. Volumen ist kein Umsatz, Umsatz ist kein Zahlungseingang.") +
       '<div class="karten">' +
@@ -143,7 +165,7 @@
         karte("Nicht abgerechnet", "Umsatz", U.eur(nichtAbg), "Zusatzleistungen aus Regieberichten ohne Rechnung (Stunden × " + U.eur(K.ctx.betrieb.stundensatz) + " + Material)" + (abgOhneRe.length ? ", dazu " + abgOhneRe.length + " abgeschlossene Aufträge ohne Rechnung" : "")) +
         karte("Deckungsbeitrag", "Deckungsbeitrag", mitIst.length ? U.eur(mitIst.reduce(function (s, x) { return s + x.k.dbIst; }, 0)) : "fehlt", mitIst.length ? mitIst.length + " Aufträge mit erfassten Stunden" : "Noch keine Stunden in Regieberichten") +
       "</div>" + '<div class="raster-2">' + balken("Umsatz (gestellte Rechnungen, netto)", umsatz, U.eur) + balken("Zahlungseingang", eingang, U.eur) + balken("Anfragen je Monat", anfM, String) +
-      '<section class="karte"><h2>Warum Anfragen verloren gehen</h2>' + (Object.keys(gruende).length ? '<ul class="liste">' + Object.keys(gruende).sort(function (a, b) { return gruende[b] - gruende[a]; }).map(function (g) { return "<li>" + h(g) + ": <b>" + gruende[g] + "</b></li>"; }).join("") + "</ul>" : '<p class="still">Noch keine verlorenen Anfragen mit Grund.</p>') + "</section></div>";
+      '<section class="karte"><h2>Warum Anfragen verloren gehen</h2>' + (Object.keys(gruende).length ? '<ul class="liste">' + Object.keys(gruende).sort(function (a, b) { return gruende[b] - gruende[a]; }).map(function (g) { return "<li>" + h(g) + ": <b>" + gruende[g] + "</b></li>"; }).join("") + "</ul>" : '<p class="still">Noch keine verlorenen Anfragen mit Grund.</p>') + "</section>" + preisFeedbackHtml + "</div>";
   };
 
   /* ---------- Assistent (Regel-Erkennung, keine KI) ---------- */
@@ -170,21 +192,21 @@
     if (/was (ist|steht)|offen\b|meine aufgaben/.test(t) && !/bestell/.test(t)) {
       var ter = (await K.liste("termine", { sortiere: "beginn.asc" })).filter(function (x) { return U.isoTag(x.beginn) === U.isoTag() && (x.mitarbeiter || []).indexOf(K.ctx.user.id) > -1; });
       var auf = (await K.liste("aufgaben", { wo: { erledigt: false } })).filter(function (x) { return !x.zugewiesen_an || x.zugewiesen_an === K.ctx.user.id; });
-      sag("ki", "<b>Heute</b>" + (ter.length ? "<ul>" + ter.map(function (x) { return "<li>" + U.zeit(x.beginn) + " " + h(x.titel) + "</li>"; }).join("") + "</ul>" : "<p>Keine Termine.</p>") + "<b>Offene Aufgaben</b>" + (auf.length ? "<ul>" + auf.slice(0, 8).map(function (x) { return "<li>" + h(x.titel) + "</li>"; }).join("") + "</ul>" : "<p>Keine.</p>"));
+      sag("ki", "<b>Heute</b>" + (ter.length ? "<ul>" + ter.map(function (x) { return "<li>" + U.zeit(x.beginn) + " " + h(txt(x.titel, "Termin ohne Titel")) + "</li>"; }).join("") + "</ul>" : "<p>Keine Termine.</p>") + "<b>Offene Aufgaben</b>" + (auf.length ? "<ul>" + auf.slice(0, 8).map(function (x) { return "<li>" + h(txt(x.titel, "Aufgabe ohne Titel")) + "</li>"; }).join("") + "</ul>" : "<p>Keine.</p>"));
     } else if (/bestell|besorg|brauch/.test(t)) {
       var w = t.replace(/,/g, " ").split(/\s+/), menge = 1, st = 0, tr = w.findIndex(function (x) { return /bestell|besorg|brauch/.test(x); });
       for (var i = tr + 1; i < w.length; i++) { var z = /^\d+([.,]\d+)?$/.test(w[i]) ? U.zahl(w[i]) : ZW[w[i]]; if (z != null && !/^(mm|cm|m|meter)$/.test(w[i + 1] || "")) { menge = z; st = i + 1; break; } }
       if (!st) st = tr + 1;
       var art = w.slice(st).join(" ").split(/\s(?:für|an|ans|bei|beim|und)\s/)[0].replace(/^(mir|uns|bitte|noch|mal|x|stück)\s+/, "").replace(/\s(mal|stück)\b/, "").trim();
       var pos = text.toLowerCase().indexOf(art); if (pos > -1) art = text.substr(pos, art.length);
-      if (!art) sag("ki", "Was soll ich bestellen?"); else { var au = await auftragVon(k); v = { art: "bestellung", menge: menge, artikel: art.charAt(0).toUpperCase() + art.slice(1), auftrag: au }; sag("ki", "<b>Bestellung</b><ul><li>" + U.zahlText(menge) + " × " + h(v.artikel) + "</li><li>Für: " + (au ? h(au.nr + " · " + au.titel) : "Lager") + "</li><li>Geht ans Büro zur Freigabe</li></ul>"); }
+      if (!art) sag("ki", "Was soll ich bestellen?"); else { var au = await auftragVon(k); v = { art: "bestellung", menge: menge, artikel: art.charAt(0).toUpperCase() + art.slice(1), auftrag: au }; sag("ki", "<b>Bestellung</b><ul><li>" + U.zahlText(menge) + " × " + h(v.artikel) + "</li><li>Für: " + (au ? h(nrTitel(au, "Auftrag ohne Nummer und Titel")) : "Lager") + "</li><li>Geht ans Büro zur Freigabe</li></ul>"); }
     } else if (k && tagIn(t)) {
       var tag = tagIn(t), zeit = zeitIn(t), alt = (await K.liste("termine", { wo: { kunde_id: k.id }, sortiere: "beginn.asc" })).filter(function (x) { return new Date(x.beginn) >= new Date(Date.now() - 864e5); })[0];
       v = { art: "termin", k: k, tag: tag, zeit: zeit || (alt ? U.zeit(alt.beginn) : "08:00"), alt: alt };
       sag("ki", "<b>Termin " + (alt ? "verschieben" : "anlegen") + "</b><ul><li>" + h(k.name) + "</li>" + (alt ? "<li>Bisher: " + U.datumZeit(alt.beginn) + "</li>" : "") + "<li>Neu: " + tag.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "numeric" }) + " um " + v.zeit + " Uhr</li></ul>");
     } else if (k && /muss|soll|änder|nachtrag|zusätzlich|versetz|tausch|kaputt|möchte|wünscht/.test(t)) {
       var au2 = await auftragVon(k); v = { art: "aenderung", k: k, auftrag: au2, was: text };
-      sag("ki", "<b>Änderung melden</b><ul><li>" + h(k.name) + (au2 ? " (" + h(au2.nr) + ")" : "") + "</li><li>" + h(text) + "</li><li>Wird Aufgabe fürs Büro, Nachtrag prüfen</li></ul>");
+      sag("ki", "<b>Änderung melden</b><ul><li>" + h(k.name) + (au2 ? " (" + h(txt(au2.nr, "ohne Nummer")) + ")" : "") + "</li><li>" + h(text) + "</li><li>Wird Aufgabe fürs Büro, Nachtrag prüfen</li></ul>");
     } else { var ki = K.kiFrage ? await K.kiFrage(text) : null;
       sag("ki", ki ? h(ki).replace(/\n/g, "<br>") : k ? "Was soll ich bei " + h(k.name) + " tun? Bestellen, Termin ändern oder eine Änderung melden?" : "Das habe ich nicht verstanden. Nennen Sie bitte den Kunden mit Nachnamen und was zu tun ist."); }
     if (v) { K._kiVorschlag = v; sag("ki", '<div class="ki-knoepfe"><button class="btn btn-signal klein" data-a="kiOk">Passt</button><button class="btn btn-outline klein" data-a="kiNein">Abbrechen</button></div>'); }
@@ -195,7 +217,7 @@
     var v = K._kiVorschlag; if (!v) return; K._kiVorschlag = null;
     if (v.art === "bestellung") { await K.neu("material", { artikel: v.artikel, menge: v.menge, auftrag_id: v.auftrag ? v.auftrag.id : null, status: "freigabe", erstellt_von: K.ctx.user.id }); if (v.auftrag) await K.verlauf("auftrag", v.auftrag.id, "Material per Assistent angefordert: " + v.menge + " × " + v.artikel); sag("ki", "Erledigt: steht unter Material zur Freigabe."); }
     if (v.art === "termin") { var b = new Date(U.isoTag(v.tag) + "T" + v.zeit); if (v.alt) { var dauer = v.alt.ende ? new Date(v.alt.ende) - new Date(v.alt.beginn) : 36e5; await DB.aendern("termine", v.alt.id, { beginn: b.toISOString(), ende: new Date(b.getTime() + dauer).toISOString() }); } else await K.neu("termine", { titel: "Termin " + v.k.name, kunde_id: v.k.id, beginn: b.toISOString(), mitarbeiter: [K.ctx.user.id], art: "sonstiges" }); await K.verlauf("kunde", v.k.id, "Termin per Assistent auf " + U.datumZeit(b) + " gelegt"); sag("ki", "Erledigt: Termin steht im Kalender. Den Kunden informieren Sie im Termin über „Kunde informieren“."); }
-    if (v.art === "aenderung") { if (v.auftrag) await K.neu("aufgaben", { auftrag_id: v.auftrag.id, titel: "Änderung: " + v.was }); await K.verlauf(v.auftrag ? "auftrag" : "kunde", v.auftrag ? v.auftrag.id : v.k.id, "Änderung gemeldet: " + v.was); sag("ki", "Erledigt: " + (v.auftrag ? "Aufgabe im Auftrag " + h(v.auftrag.nr) : "im Verlauf des Kunden") + " vermerkt."); }
+    if (v.art === "aenderung") { if (v.auftrag) await K.neu("aufgaben", { auftrag_id: v.auftrag.id, titel: "Änderung: " + v.was }); await K.verlauf(v.auftrag ? "auftrag" : "kunde", v.auftrag ? v.auftrag.id : v.k.id, "Änderung gemeldet: " + v.was); sag("ki", "Erledigt: " + (v.auftrag ? "Aufgabe im Auftrag " + h(txt(v.auftrag.nr, "ohne Nummer")) : "im Verlauf des Kunden") + " vermerkt."); }
     K.neuLaden();
   };
   K.aktion.kiMic = function (el) {
@@ -210,7 +232,7 @@
     var ein = K.ctx.ich.rolle === "gf" ? await K.liste("einladungen", { wo: { angenommen_at: null }, sortiere: "created_at.desc" }) : [];
     K.ctx.team = await DB.liste("mitglieder", { wo: { betrieb_id: K.bid() }, sortiere: "name.asc" });
     var gf = K.ctx.ich.rolle === "gf", wochenzielAktiv = DB.modus === "lokal" || Object.prototype.hasOwnProperty.call(K.ctx.ich || {}, "wochenstunden_soll");
-    return K.kopf("Team", "Wer sieht was: Geschäftsführung alles, Büro alles außer Einstellungen, Außendienst ohne Rechnungen, Montagekraft nur Baustelle.", gf ? '<button class="btn btn-signal" data-a="einladen">Mitarbeiter einladen</button>' : "") +
+    return K.kopf("Team", "Wer sieht was: Geschäftsführung alles. Büro alles – Einstellungen nur ansehen, Ändern ist Geschäftsführung. Außendienst ohne Rechnungen und Finanzen. Montagekraft nur den eigenen Tag, Kalender, Zeiten und Berichte.", gf ? '<button class="btn btn-signal" data-a="einladen">Mitarbeiter einladen</button>' : "") +
       '<div class="tabelle"><table><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Wochenziel</th><th>Aktiv</th></tr></thead><tbody>' + K.ctx.team.map(function (m) {
         var ich = m.user_id === K.ctx.user.id, soll = m.wochenstunden_soll == null ? 40 : m.wochenstunden_soll;
         var ziel = !wochenzielAktiv ? '<span class="still">Nach Update 020</span>' : gf ? '<input type="number" min="0" max="60" step="0.25" value="' + soll + '" data-a-change="wochenSoll" data-u="' + m.user_id + '" aria-label="Wochenstunden Soll für ' + h(m.name) + '">' : U.zahlText(soll) + " Std.";
@@ -226,7 +248,7 @@
     U.toast("Einladung erstellt."); K.neuLaden();
   };
   K.aktion.einLink = function (el) { U.kopieren(location.origin + location.pathname + "?einladung=" + el.dataset.t); };
-  K.aktion.einWeg = async function (el) { await DB.loeschen("einladungen", el.dataset.id).catch(function () {}); K.neuLaden(); };
+  K.aktion.einWeg = async function (el) { await DB.loeschen("einladungen", el.dataset.id); U.toast("Einladung gelöscht."); K.neuLaden(); };
   K.aktion.rolle = async function (el) { await K.mitgliedAendern(el.dataset.u, { rolle: el.value }); U.toast("Rolle geändert."); };
   K.aktion.aktiv = async function (el) { await K.mitgliedAendern(el.dataset.u, { aktiv: el.checked }); U.toast(el.checked ? "Aktiviert." : "Deaktiviert – kein Zugriff mehr."); };
   K.aktion.wochenSoll = async function (el) { var n = Number(el.value); if (!Number.isFinite(n) || n < 0 || n > 60) throw new Error("Das Wochenziel muss zwischen 0 und 60 Stunden liegen."); await K.mitgliedAendern(el.dataset.u, { wochenstunden_soll: n }); U.toast("Wochenziel gespeichert."); };
@@ -234,8 +256,9 @@
 
   /* ---------- Einstellungen ---------- */
   V.einstellungen = async function (abschnitt) {
-    var b = K.ctx.betrieb = await DB.eins("betriebe", K.bid()), sektion = ["betrieb", "rechnung", "team", "anbindungen", "abo"].indexOf(abschnitt) > -1 ? abschnitt : "betrieb";
-    var nav = [["betrieb", "Betrieb"], ["rechnung", "Rechnung & Steuer"], ["team", "Team"], ["anbindungen", "Anbindungen"], ["abo", "Abo"]];
+    var b = K.ctx.betrieb = await DB.eins("betriebe", K.bid()), sektion = ["betrieb", "rechnung", "team", "anbindungen", "abo", "bereiche"].indexOf(abschnitt) > -1 ? abschnitt : "betrieb";
+    var gf = K.ctx.ich.rolle === "gf";
+    var nav = [["betrieb", "Betrieb"], ["rechnung", "Rechnung & Steuer"], ["team", "Team"], ["anbindungen", "Anbindungen"], ["abo", "Abo"], ["bereiche", "Bereiche"]];
     var reiter = '<nav class="tabs einst-reiter" aria-label="Einstellungen">' + nav.map(function (x) { return '<a href="#/einstellungen/' + x[0] + '" aria-pressed="' + (x[0] === sektion) + '">' + x[1] + '</a>'; }).join("") + "</nav>";
     var inhalt = "";
     var ds = Object.assign({ aufbewahrung_monate: 24, benachrichtigung: "app" }, (b.kalkulation || {}).datenschutz || {});
@@ -249,16 +272,19 @@
         U.feld("strasse", "Straße und Nr.", b.strasse) + U.feld("plz", "PLZ", b.plz) + U.feld("ort", "Ort", b.ort) + U.feld("telefon", "Telefon", b.telefon, { typ: "tel" }) + U.feld("email", "E-Mail", b.email, { typ: "email" }) + U.feld("website", "Website", b.website) +
         U.feld("stundensatz", "Stundensatz für Kunden (€ netto)", U.zahlText(b.stundensatz, 2), { typ: "number" }) + U.feld("angebot_gueltig_tage", "Angebote gültig (Tage)", b.angebot_gueltig_tage, { typ: "number" }) + U.feld("nachfass_tage", "Nachfassen nach … Tagen", (b.nachfass_tage || []).join(", "), { hilfe: "z. B. 3, 7, 14" }) +
         '</div><h2>Logo</h2><div class="logo-zeile">' + (b.logo ? '<img class="logo-vorschau" src="' + h(b.logo) + '" alt="Ihr Logo">' : '<p class="still">Noch kein Logo. Es erscheint auf Angeboten, Rechnungen und im Kundenportal.</p>') +
-        '<label class="btn btn-outline klein">Logo wählen<input type="file" accept="image/png,image/jpeg,image/svg+xml" hidden data-logo></label>' + (b.logo ? '<button type="button" class="btn btn-ghost klein" data-a="logoWeg">Entfernen</button>' : "") + '</div><div class="knoepfe"><button class="btn btn-signal">Speichern</button></div></form>' +
+        (gf ? '<label class="btn btn-outline klein">Logo wählen<input type="file" accept="image/png,image/jpeg,image/svg+xml" hidden data-logo></label>' : "") + (gf && b.logo ? '<button type="button" class="btn btn-ghost klein" data-a="logoWeg">Entfernen</button>' : "") + '</div><div class="knoepfe">' + (gf ? '<button class="btn btn-signal">Speichern</button>' : "") + '</div></form>' +
         '<section class="karte"><h2>Darstellung</h2><p>Nur für dieses Gerät.</p>' + U.feld("dunkel", "Dunkles Design verwenden", document.documentElement.getAttribute("data-theme") === "dark", { typ: "checkbox", attr: ' data-a-change="design"' }) + "</section>" +
-        '<section class="karte"><h2>Daten</h2><p>Alle Betriebsdaten als Datei herunterladen, zum Beispiel für den Steuerberater oder als Sicherung.</p><button class="btn btn-outline" data-a="export">Daten herunterladen</button> <button class="btn btn-outline" data-a="beispiel">Beispieldaten anlegen</button> <a class="btn btn-ghost" href="#/fehler">Fehlerprotokoll</a>' + (DB.modus === "lokal" ? ' <button class="btn btn-ghost gefahr" data-a="testReset">Testdaten löschen</button>' : "") + '</section>' + datenschutzKarte();
-    if (sektion === "rechnung") inhalt = '<form class="karte formular" data-f="betrieb" data-sektion="rechnung"><h2>Rechnung & Steuer</h2><div class="raster">' + U.feld("steuernummer", "Steuernummer", b.steuernummer) + U.feld("ust_id", "USt-IdNr.", b.ust_id) + U.feld("mwst", "Umsatzsteuer %", U.zahlText(b.mwst), { typ: "number" }) + U.feld("kleinunternehmer", "Kleinunternehmer (§ 19 UStG) – keine Umsatzsteuer", b.kleinunternehmer, { typ: "checkbox" }) + U.feld("bank", "Bank", b.bank) + U.feld("iban", "IBAN", b.iban) + U.feld("bic", "BIC", b.bic) + U.feld("zahlungsziel_tage", "Zahlungsziel (Tage)", b.zahlungsziel_tage, { typ: "number" }) + U.feld("skonto_prozent", "Skonto % (Standard, optional)", b.skonto_prozent ? U.zahlText(b.skonto_prozent) : "", { typ: "number" }) + U.feld("skonto_tage", "Skonto innerhalb Tagen", b.skonto_tage || "", { typ: "number" }) + '</div><div class="knoepfe"><button class="btn btn-signal">Speichern</button></div></form><section class="karte"><h2>Versteuerung</h2><p>Ist- oder Soll-Versteuerung für die Steuerübersicht.</p><button class="btn btn-outline" data-a="versteuerung">Art der Versteuerung ändern</button></section><section class="karte"><h2>Steuerberater</h2><p>Rechnungsausgangsbuch oder DATEV-Buchungsstapel für Ihren Steuerberater.</p><button class="btn btn-outline" data-a="steuerExport">Export für den Steuerberater</button> <button class="btn btn-outline" data-a="datevEinst">Konten und Beraternummer</button></section>';
+        '<section class="karte"><h2>Daten</h2><p>Alle Betriebsdaten als Datei herunterladen, zum Beispiel für den Steuerberater oder als Sicherung.</p><button class="btn btn-outline" data-a="export">Daten herunterladen</button> ' + (gf ? '<button class="btn btn-outline" data-a="beispiel">Beispieldaten anlegen</button> <a class="btn btn-ghost" href="#/fehler">Fehlerprotokoll</a>' : "") + (gf && DB.modus === "lokal" ? ' <button class="btn btn-ghost gefahr" data-a="testReset">Testdaten löschen</button>' : "") + '</section>' + datenschutzKarte();
+    if (sektion === "rechnung") inhalt = '<form class="karte formular" data-f="betrieb" data-sektion="rechnung"><h2>Rechnung & Steuer</h2><div class="raster">' + U.feld("steuernummer", "Steuernummer", b.steuernummer) + U.feld("ust_id", "USt-IdNr.", b.ust_id) + U.feld("mwst", "Umsatzsteuer %", U.zahlText(b.mwst), { typ: "number" }) + U.feld("kleinunternehmer", "Kleinunternehmer (§ 19 UStG) – keine Umsatzsteuer", b.kleinunternehmer, { typ: "checkbox" }) + U.feld("bank", "Bank", b.bank) + U.feld("iban", "IBAN", b.iban) + U.feld("bic", "BIC", b.bic) + U.feld("zahlungsziel_tage", "Zahlungsziel (Tage)", b.zahlungsziel_tage, { typ: "number" }) + U.feld("skonto_prozent", "Skonto % (Standard, optional)", b.skonto_prozent ? U.zahlText(b.skonto_prozent) : "", { typ: "number" }) + U.feld("skonto_tage", "Skonto innerhalb Tagen", b.skonto_tage || "", { typ: "number" }) + '</div><div class="knoepfe">' + (gf ? '<button class="btn btn-signal">Speichern</button>' : "") + '</div></form><section class="karte"><h2>Versteuerung</h2><p>Ist- oder Soll-Versteuerung für die Steuerübersicht.</p>' + (gf ? '<button class="btn btn-outline" data-a="versteuerung">Art der Versteuerung ändern</button>' : '<p class="still">Nur die Geschäftsführung kann das ändern.</p>') + '</section><section class="karte"><h2>Steuerberater</h2><p>Rechnungsausgangsbuch oder DATEV-Buchungsstapel für Ihren Steuerberater.</p><button class="btn btn-outline" data-a="steuerExport">Export für den Steuerberater</button> <button class="btn btn-outline" data-a="datevEinst">Konten und Beraternummer</button></section>';
     if (sektion === "team") inhalt = await V.team();
     if (sektion === "anbindungen") inhalt = '<section class="karte" id="einstellungen-anbindungen"><h2>Anbindungen</h2><p>Verbinden Sie Kundario mit Ihren Arbeitsabläufen. Verfügbare Anbindungen werden hier angezeigt.</p><div id="anbindungen-liste"></div></section>';
-    if (sektion === "abo") inhalt = '<section class="karte"><h2>Abo</h2><p>Tarifübersicht: 249 € pro Monat mit allen Funktionen und zwei Büro-Nutzern.</p><ul class="liste"><li>Weiterer Büro-Nutzer: 49 € pro Monat</li><li>Außendienst-Nutzer: 59 € pro Monat</li><li>Montagekraft: 19 € pro Monat; die ersten zwei sind kostenlos</li><li>Fristen-Service: 5 € je Objekt und Monat, mindestens zehn Objekte</li></ul><p class="still">Selbsteinrichtung mit Assistent: kostenlos. Einrichtung über Vertriebspartner: 750 € einmalig. Vertrags- und Abrechnungsdetails vereinbaren Sie direkt mit Kundario.</p>' + (K.ctx.ich.rolle === "gf" ? K.kuendigungKarte() : "") + '</section>';
-    return K.kopf("Einstellungen", "Betriebsdaten, Rechnungen, Team und Anbindungen.") + reiter + inhalt;
+    if (sektion === "abo") inhalt = '<section class="karte"><h2>Paket</h2><p>Ihr Paket: <b>' + (K.paket ? h(K.paketName()) : "Pro") + '</b>. Jederzeit monatlich kündbar; bei Jahreszahlung sind zwei Monate gratis.</p><ul class="liste"><li><b>Start</b> 39 € pro Monat: 1 Büro-Nutzer, 2 Montagekräfte, Anfrage → Angebot → Auftrag → Rechnung, Mahnung, Kunden, Termine, Zeiterfassung, Montage-App</li><li><b>Pro</b> 249 € pro Monat: 3 Büro-Nutzer, 10 Montagekräfte, alle Funktionen inkl. Lager, Plantafel, GAEB/Datanorm, Bankabgleich, Automatisierung, Auswertungen, Hausverwaltung</li><li>Weiterer Büro-Nutzer: 39 € pro Monat (beide Pakete)</li><li>Weitere Montagekraft: 12 € pro Monat (beide Pakete)</li><li>Fristen-Service: 5 € je Objekt und Monat, mindestens zehn Objekte</li></ul><p class="still">Selbsteinrichtung mit Assistent: kostenlos. Einrichtung über Vertriebspartner: 750 € einmalig. Wechselt ein Start-Betrieb auf Pro, bleiben alle Daten lesbar. Vertrags- und Abrechnungsdetails vereinbaren Sie direkt mit Kundario.</p>' + (K.ctx.ich.rolle === "gf" ? K.kuendigungKarte() : "") + '</section>';
+    if (sektion === "bereiche") inhalt = K.bereicheHtml ? K.bereicheHtml() : "";
+    return K.kopf("Einstellungen", "Betriebsdaten, Rechnungen, Team und Anbindungen.") + reiter +
+      (gf ? "" : '<p class="hinweis" role="note">Sie sehen die Einstellungen nur an. Ändern kann sie die Geschäftsführung.</p>') + inhalt;
   };
   K.formular.datenschutz = async function (d) {
+    if (K.ctx.ich.rolle !== "gf") throw new Error("Einstellungen kann nur die Geschäftsführung ändern.");
     var mon = parseInt(d.aufbewahrung_monate, 10);
     if (!(mon >= 1 && mon <= 120)) throw new Error("Bitte eine Aufbewahrung zwischen 1 und 120 Monaten angeben.");
     var alt = K.ctx.betrieb.kalkulation || {};
@@ -266,6 +292,7 @@
     U.toast("Gespeichert: Aufbewahrung " + mon + " Monate."); K.neuLaden();
   };
   K.formular.betrieb = async function (d, f) {
+    if (K.ctx.ich.rolle !== "gf") throw new Error("Einstellungen kann nur die Geschäftsführung ändern.");
     var patch = {}, sektion = f.dataset.sektion;
     if (sektion === "betrieb") {
       if (!String(d.name || "").trim()) throw new Error("Bitte einen Betriebsnamen eingeben.");

@@ -78,7 +78,7 @@ def aufsteller():
   <h1 style="font-size:36px;margin-top:16mm">Weniger Büro am Abend.<br><span class="blau">Kein Auftrag geht verloren.</span></h1>
   <ul style="margin-top:12mm;font-size:15px;line-height:1.45;display:grid;gap:10px">
     <li>Alle Anfragen an einem Ort – Telefon, WhatsApp, E-Mail</li>
-    <li>Angebote werden automatisch nachgefasst</li>
+    <li>Angebote nachfassen: Erinnerungen vorbereitet, Sie geben frei</li>
     <li>Kalender und App für das ganze Team</li>
     <li>Eingerichtet und betreut – ohne Technik-Stress</li>
   </ul>

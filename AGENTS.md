@@ -1,5 +1,5 @@
-## 0. Dauerhafte Freigabe von Dominik
-> Dauerfreigabe: Selbstständig weiterarbeiten, ohne nach Zustimmung zu fragen. Commits und Pushes auf app-entwicklung sind erlaubt. Übertragen auf Live ist erlaubt, sobald die CI für genau diesen Commit grün ist. Anhalten nur, wenn Dominik wörtlich „STOPP“ schreibt. Andere Wörter (z. B. „chill“, „ok“, „warte“) sind kein Stopp. Nachfragen nur bei: Geld ausgeben, Verträge, Anträge, unumkehrbares Löschen.
+## 0. Freigabe von Dominik
+> Selbstständig weiterarbeiten, ohne nach Zustimmung zu fragen. Commits und Pushes auf app-entwicklung sind erlaubt. **Auf Live wird nur nach Dominiks ausdrücklichem Wort „Veröffentlichen“ übertragen** – eine grüne CI allein genügt nicht. Anhalten nur, wenn Dominik wörtlich „STOPP“ schreibt. Andere Wörter (z. B. „chill“, „ok“, „warte“) sind kein Stopp. Nachfragen nur bei: Geld ausgeben, Verträge, Anträge, unumkehrbares Löschen.
 
 # AGENTS.md – Regeln für jede KI, die an Kundario arbeitet
 
@@ -14,7 +14,7 @@ Inhaber: Dominik Böhm, Einzelgründer, arbeitet vom iPhone, kein Entwickler.
 
 ## 2. Branches (wichtig)
 - **Live** = `claude/auftragsassistent-website-jpkcpg` (GitHub Pages).
-- Gearbeitet wird auf `app-entwicklung`. Auf Live erst übertragen, wenn die CI für genau diesen Commit grün ist.
+- Gearbeitet wird auf `app-entwicklung`. Auf Live erst übertragen, wenn die CI für genau diesen Commit grün ist **und Dominik ausdrücklich „Veröffentlichen“ schreibt**.
 - `main` nicht benutzen. Keine Branches löschen.
 - Vor jedem Push: `git pull --rebase`.
 
@@ -41,13 +41,15 @@ Neue Ideen nicht bauen, sondern in `docs/NACH-LAUNCH.md` eintragen.
 - Behauptungen „GoBD-zertifiziert“, „ISO 27001“, „Server in Deutschland“ (richtig: Server in der EU)
 - Geheimnisse (Schlüssel, Passwörter) in Code, Commits, Logs; echte Personendaten in Tests/Demo
 
-## 5. Preise (Stand 01.12.2026, Entscheidung Dominik)
-- 249 €/Monat, **alle Funktionen inklusive**, inkl. 2 Büro-Nutzer
-- weiterer Büro-Nutzer 49 €, Außendienst 59 €, Montagekraft 19 € (erste 2 frei)
+## 5. Preise (Stand 04.12.2026, Entscheidung Dominik – Auftrag 3, Teil 4)
+- **Kundario Start 39 €/Monat**: 1 Büro-Nutzer, 2 Montagekräfte; Anfrage → Angebot → Auftrag → Rechnung (E-Rechnung, GiroCode), Mahnung, Kunden, Termine, Zeiterfassung, Aufmaß, Montage-App
+- **Kundario Pro 249 €/Monat**: 3 Büro-Nutzer, 10 Montagekräfte, **alle Funktionen inklusive** (Lager, Plantafel, GAEB/Datanorm, Bankabgleich, Automatisierung, Auswertungen, Hausverwaltung)
+- Weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 € (beide Pakete)
+- Monatlich kündbar; bei Jahreszahlung 2 Monate gratis
 - Einrichtung über Vertriebspartner 750 € einmalig; Selbsteinrichtung mit Assistent kostenlos
 - Fristen-Service 5 € je Objekt/Monat, mindestens 10 Objekte
-- Edition Start: Preis offen; auf der Website nicht zeigen
-- Website-Preise gemäß diesen Angaben; weitere Änderungen nur nach ausdrücklicher Freigabe von Dominik.
+- Die Rolle „Außendienst 59 €“ entfällt; jede Kraft mit Büroarbeit zählt als Büro-Nutzer
+- Edition Start ist auf der Website sichtbar (39 €); weitere Änderungen nur nach ausdrücklicher Freigabe von Dominik.
 
 ## 6. Qualität
 - Zu jeder Funktion Tests. Vor jedem Push: `sh supabase/tests/lauf.sh` und `sh tools/alle_tests.sh`. Push auf Live nur bei grüner CI.

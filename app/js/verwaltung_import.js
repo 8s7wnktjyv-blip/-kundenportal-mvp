@@ -60,11 +60,38 @@
       return "<tr><td>" + z.zeile + "</td><td>" + h(z.name) + "</td><td>" + (z.einheiten || "") + "</td><td>" + h(z.heizungText || "–") + (z.einbau_jahr ? " · " + (z.einbau_monat ? ("0" + z.einbau_monat).slice(-2) + "/" : "") + z.einbau_jahr : "") + "</td><td>" + hin + "</td></tr>";
     }).join("") + "</tbody></table></div>", [{ wert: "", text: "Abbrechen" }].concat(gut.length ? [{ wert: "ok", text: gut.length + " Objekte anlegen", primaer: true }] : []));
     if (!r2 || !gut.length) return;
-    for (var z of gut) {
-      var o = await K.neu("objekte", { name: z.name, strasse: z.strasse, plz: z.plz, ort: z.ort, einheiten: z.einheiten, eigentuemer: z.eigentuemer });
-      if (z.art) { await K.neu("anlagen", { objekt_id: o.id, art: z.art, bezeichnung: z.bezeichnung || z.heizungText || null, einbau_jahr: z.einbau_jahr, einbau_monat: z.einbau_monat }); await K.fristen60bAbgleichen(o.id); }
+    /* Fortschritt mit Abbrechen, Fehler je Zeile sammeln statt abzubrechen,
+       am Ende eine ehrliche Bilanz mit Fehler-CSV zum Herunterladen. */
+    var abbruch = { wert: false }, angelegt = 0, fehlerZeilen = zeilen.filter(function (z) { return z.fehler.length; }).map(function (z) { return { zeile: z.zeile, name: z.name, fehler: z.fehler.join(", ") }; });
+    var doppelt = zeilen.filter(function (z) { return z.doppelt; }).length;
+    var m = document.getElementById("inhalt");
+    if (m) m.insertAdjacentHTML("afterbegin", '<section class="karte" id="import-fortschritt" role="status"><h2>Objekte werden importiert …</h2><progress class="import-fortschritt" max="' + gut.length + '" value="0"></progress><p class="still" data-import-stand>0 von ' + gut.length + '</p><button class="btn btn-outline" data-import-abbruch>Abbrechen</button></section>');
+    var abbruchKnopf = document.querySelector("[data-import-abbruch]");
+    if (abbruchKnopf) abbruchKnopf.addEventListener("click", function () { abbruch.wert = true; abbruchKnopf.disabled = true; abbruchKnopf.textContent = "Wird abgebrochen …"; });
+    for (var i = 0; i < gut.length; i++) {
+      if (abbruch.wert) break;
+      var z = gut[i];
+      try {
+        var o = await K.neu("objekte", { name: z.name, strasse: z.strasse, plz: z.plz, ort: z.ort, einheiten: z.einheiten, eigentuemer: z.eigentuemer });
+        if (z.art) { await K.neu("anlagen", { objekt_id: o.id, art: z.art, bezeichnung: z.bezeichnung || z.heizungText || null, einbau_jahr: z.einbau_jahr, einbau_monat: z.einbau_monat }); await K.fristen60bAbgleichen(o.id); }
+        angelegt++;
+      } catch (e) { fehlerZeilen.push({ zeile: z.zeile, name: z.name, fehler: (e && e.message) || String(e) }); }
+      var balken = document.querySelector("#import-fortschritt progress"), stand = document.querySelector("[data-import-stand]");
+      if (balken) balken.value = i + 1; if (stand) stand.textContent = (i + 1) + " von " + gut.length + " bearbeitet, " + angelegt + " angelegt";
     }
-    U.toast(gut.length + " Objekte angelegt, Fristen berechnet."); K.go("uebersicht");
+    var nichtBearbeitet = abbruch.wert ? gut.length - angelegt - fehlerZeilen.filter(function (f) { return gut.some(function (g) { return g.zeile === f.zeile; }); }).length : 0;
+    var bilanz = angelegt + " Objekte angelegt, Fristen berechnet." +
+      (doppelt ? " " + doppelt + " übersprungen (gibt es schon)." : "") +
+      (fehlerZeilen.length ? " " + fehlerZeilen.length + " Zeilen mit Fehlern." : "") +
+      (abbruch.wert ? " Import abgebrochen – " + nichtBearbeitet + " Objekte wurden nicht bearbeitet." : "");
+    var karte = document.getElementById("import-fortschritt"); if (karte) karte.remove();
+    if (fehlerZeilen.length) {
+      var csv = "Zeile;Objekt;Fehler\n" + fehlerZeilen.map(function (f) { return [f.zeile, String(f.name || "").replace(/;/g, ","), String(f.fehler).replace(/;/g, ",")].join(";"); }).join("\n");
+      var url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+      await U.dialog("Import abgeschlossen", "<p>" + h(bilanz) + '</p><p><a class="btn btn-outline" href="' + url + '" download="kundario-import-fehler-' + U.isoTag() + '.csv">Fehlerliste als CSV herunterladen</a></p><ul class="liste">' + fehlerZeilen.slice(0, 20).map(function (f) { return "<li>Zeile " + f.zeile + ": " + h(f.name || "") + " – " + h(f.fehler) + "</li>"; }).join("") + "</ul>", [{ wert: "ok", text: "Fertig", primaer: true }]);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    } else U.toast(bilanz);
+    K.go("uebersicht");
   };
 
   // Fristenliste zum Drucken / als PDF (alle offenen Fristen, nach Objekt)

@@ -34,8 +34,8 @@
     var tag = seller ? "SellerTradeParty" : "BuyerTradeParty";
     return '<ram:' + tag + '><ram:Name>' + esc(p.name) + '</ram:Name>' + legal + contact + address + email + tax + '</ram:' + tag + '>';
   };
-  K.zugferdXml = function (r, kundeAktuell) {
-    var d = r.dokument || {}, b = d.absender || K.ctx.betrieb, k = d.empfaenger || kundeAktuell || {};
+  K.zugferdXml = function (r, kundeAktuell, betriebAktuell) {
+    var d = r.dokument || {}, b = betriebAktuell || d.absender || K.ctx.betrieb, k = d.empfaenger || kundeAktuell || {};
     var pos = (r.positionen || []).filter(function (p) { return p.typ === "pos" && !p.optional && String(p.text || "").trim(); });
     if (!pos.length) throw new Error("Für die E-Rechnung ist mindestens eine Rechnungsposition erforderlich.");
     var issue = iso(r.datum), due = iso(r.faellig), tx = taxInfo(r);
@@ -79,12 +79,37 @@
       '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + esc(title) + '</rdf:li></rdf:Alt></dc:title><dc:creator><rdf:Seq><rdf:li>' + esc(seller || "") + '</rdf:li></rdf:Seq></dc:creator><xmp:CreateDate>' + stamp + '</xmp:CreateDate><xmp:ModifyDate>' + stamp + '</xmp:ModifyDate><xmp:MetadataDate>' + stamp + '</xmp:MetadataDate></rdf:Description>' +
       '</rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
   };
+  /* pdf-lib + fontkit (zusammen rund 1,3 MB) erst beim ZUGFeRD-/PDF-Export
+     laden, nicht beim App-Start – gleiches Muster wie die Texterkennung in
+     belege.js. Nach dem ersten Online-Export liegen beide im SW-Runtime-Cache
+     und gehen dann auch offline. */
+  K.pdfLibLaden = function () {
+    if (window.PDFLib && window.fontkit) return Promise.resolve();
+    if (K._pdfLib) return K._pdfLib;
+    var laden = function (src, da) {
+      return new Promise(function (ok, nein) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.onload = function () { da() ? ok() : nein(new Error(src)); };
+        s.onerror = function () { nein(new Error(src)); };
+        document.head.appendChild(s);
+      });
+    };
+    K._pdfLib = Promise.all([
+      laden("vendor/pdf-lib-1.17.1.min.js?v=20261227-35", function () { return !!window.PDFLib; }),
+      laden("vendor/fontkit-1.1.1.umd.min.js?v=20261227-35", function () { return !!window.fontkit; })
+    ]).catch(function () {
+      K._pdfLib = null;   // Fehlversuch nicht merken: nächster Export darf es erneut versuchen
+      throw new Error("Die PDF-Bibliothek für den ZUGFeRD-Export konnte nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen – ohne Netz geht der Export nur, wenn er auf diesem Gerät schon einmal online lief.");
+    });
+    return K._pdfLib;
+  };
   var pdfBytes = async function (r, k, b) {
-    if (!window.PDFLib || !window.fontkit) throw new Error("Die lokale PDF-Bibliothek konnte nicht geladen werden. Bitte Kundario online öffnen und erneut versuchen.");
+    await K.pdfLibLaden();
     var PDF = window.PDFLib, doc = await PDF.PDFDocument.create(), today = new Date();
     doc.registerFontkit(window.fontkit);
     var fontRes = await fetch("../fonts/Figtree-Regular.ttf"), iccRes = await fetch("vendor/sRGB2014.icc");
-    if (!fontRes.ok || !iccRes.ok) throw new Error("Schrift oder sRGB-Farbprofil für PDF/A fehlen.");
+    if (!fontRes.ok || !iccRes.ok) throw new Error("Schrift oder sRGB-Farbprofil für das PDF/A konnten nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen – ohne Netz geht der Export nur, wenn er auf diesem Gerät schon einmal online lief.");
     var font = await doc.embedFont(await fontRes.arrayBuffer(), { subset: true }), icc = new Uint8Array(await iccRes.arrayBuffer());
     var black = PDF.rgb(0.15, 0.16, 0.17), muted = PDF.rgb(0.38, 0.4, 0.42), signal = PDF.rgb(0.13, 0.32, 0.55), pale = PDF.rgb(0.93, 0.95, 0.97);
     var page, y, left = 48, right = 547, width = right - left;
@@ -93,7 +118,7 @@
     var line = function (x1, y1, x2, y2, color, thickness) { page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, color: color || muted, thickness: thickness || 0.5 }); };
     var wrap = function (value, max, size) { var words = String(value || "").split(/\s+/), out = [], row = ""; words.forEach(function (word) { var trial = row ? row + " " + word : word; if (row && font.widthOfTextAtSize(trial, size) > max) { out.push(row); row = word; } else row = trial; }); if (row) out.push(row); return out.length ? out : [""]; };
     var text = function (value, x, yy, max, size, color, leading) { var rows = wrap(value, max, size), gap = leading || size * 1.35; rows.forEach(function (s, i) { page.drawText(s, { x: x, y: yy - i * gap, size: size, font: font, color: color || black }); }); return yy - rows.length * gap; };
-    var xml = K.zugferdXml(r, k), tx = taxInfo(r), pos = (r.positionen || []).filter(function (p) { return p.typ === "pos" && !p.optional && String(p.text || "").trim(); });
+    var xml = K.zugferdXml(r, k, b), tx = taxInfo(r), pos = (r.positionen || []).filter(function (p) { return p.typ === "pos" && !p.optional && String(p.text || "").trim(); });
     var title = (r.art === "gutschrift" ? "Gutschrift " : r.art === "abschlag" ? "Abschlagsrechnung " : "Rechnung ") + (r.nr || "");
     var header = function () { page.drawRectangle({ x: left, y: y - 5, width: width, height: 20, color: pale }); page.drawText("Leistung", { x: left + 6, y: y + 1, size: 8, font: font, color: muted }); rightText("Menge", 380, y + 1, 8, muted); rightText("Einzelpreis netto", 468, y + 1, 8, muted); rightText("Netto", right - 6, y + 1, 8, muted); y -= 24; };
     newPage();
@@ -152,6 +177,8 @@
     await doc.attach(new TextEncoder().encode(xml), "factur-x.xml", { mimeType: "text/xml", description: "Factur-X EN 16931 invoice data", creationDate: today, modificationDate: today, afRelationship: PDF.AFRelationship.Alternative });
     return doc.save({ useObjectStreams: false });
   };
+  // Für den Gesamtexport (V1): dieselbe PDF/A-3b-Rechnung als Bytes
+  K.zugferdPdf = async function (r, k, b) { return pdfBytes(r, k || {}, b || K.ctx.betrieb); };
   K.aktion.zugferd = async function (el) {
     var r = await DB.eins("rechnungen", el.dataset.id);
     if (!r || r.status === "entwurf" || r.status === "storniert") throw new Error("Nur eine gestellte, nicht stornierte Rechnung kann als ZUGFeRD erstellt werden.");

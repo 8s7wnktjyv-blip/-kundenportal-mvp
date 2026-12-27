@@ -285,12 +285,44 @@
   if (window.MutationObserver) new MutationObserver(function () { if (state) kopfSchmuecken(); }).observe($main, { childList: true });
 
   function toast(text) {
+    // Während die Reise-Karte offen ist, keine Kurzmeldung darüber legen –
+    // sie verdeckte den „Weiter“-Knopf. Die Karte selbst sagt, was passiert ist.
+    if (document.querySelector(".reise-card")) return;
     var el = document.createElement("div");
     el.className = "toast";
     el.innerHTML = svg(ICON.check) + "<span>" + text + "</span>";
     $toasts.appendChild(el);
     while ($toasts.children.length > 2) $toasts.removeChild($toasts.firstChild);   // höchstens 2 Meldungen gleichzeitig
     setTimeout(function () { el.remove(); }, 4200);
+  }
+
+  // Fade-Kante an waagerecht scrollbaren Leisten (Kennzahlen, Chips, Tabs,
+  // Tabellen): nur, solange rechts wirklich noch etwas kommt – am Ende
+  // verschwindet sie, statt Inhalt wegzublenden.
+  var SCROLL_LEISTEN = ".kpis, .filter, .kat-chips, .al-chips, .br-tabs, .kal-ansicht, .flow-chain, .board-wrap, .an-tab-wrap, .pl-scroll, .rk-tab-wrap, .gw-liste, .wf-liste, .wf-scroll, .demo-vorteile, #am-ergebnis table, .gw-vorschau table";
+  function scrollFaden() {
+    document.querySelectorAll(SCROLL_LEISTEN).forEach(function (el) {
+      var pruefen = function () {
+        el.classList.toggle("fade-rechts", el.scrollWidth > el.clientWidth + 4 && el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+      };
+      if (!el.dataset.fadeGebunden) { el.dataset.fadeGebunden = "1"; el.addEventListener("scroll", pruefen, { passive: true }); }
+      pruefen();
+    });
+  }
+  window.addEventListener("resize", scrollFaden);
+
+  // Lange Gewerk-Namen im Kopf kürzen, damit der gewählte Text auf dem Handy
+  // nicht abgeschnitten wird (voller Name bleibt als Titel erhalten).
+  function kurzSelects() {
+    var kurz = { "Heizung, Wärmepumpe & Klima": "Heizung", "Garten, Pflaster & Zaun": "Garten / Pflaster",
+      "Sicherheits- & Klimatechnik": "Sicherheit / Klima", "Gebäudereinigung": "Reinigung", "Hausmeister & GaLaBau": "Hausmeister",
+      "Dach & Spengler": "Dach", "Boden & Parkett": "Boden / Parkett", "Schreiner, Küche & Treppen": "Schreiner / Küche",
+      "Metallbau & Schlosserei": "Metallbau", "Fenster, Türen & Tore": "Fenster / Türen",
+      "Trockenbau & Estrich": "Trockenbau", "Solar & Photovoltaik": "Solar / PV", "Maler & Fassade": "Maler",
+      "Sonnenschutz & Terrassendach": "Sonnenschutz" };
+    document.querySelectorAll(".app-top select option").forEach(function (o) {
+      if (kurz[o.textContent]) { o.title = o.textContent; o.textContent = kurz[o.textContent]; }
+    });
   }
 
   // Abgeleitete Zahlen
@@ -381,13 +413,22 @@
     var restAktiv = rest.filter(function (v) { return aktiv(v.id); })[0];
     var restCount = rest.reduce(function (s, v) { return s + (counts[v.id] || 0); }, 0);
     // Immer „Mehr“ als Beschriftung – der Bereich steht im aria-label, sonst wird der Text abgeschnitten.
+    // „Mehr“ nur, wenn es wirklich weitere Bereiche gibt (Kunde/Betreiber/
+    // Montagekraft haben sonst eine sinnlose Leiste mit nur einem Knopf).
     document.getElementById("app-tabs").innerHTML = haupt.map(function (v) { return knopf(v, true); }).join("") +
-      '<button type="button" data-mehr aria-haspopup="dialog"' + (restAktiv ? ' aria-current="page"' : "") +
+      (rest.length ? '<button type="button" data-mehr aria-haspopup="dialog"' + (restAktiv ? ' aria-current="page"' : "") +
         ' aria-label="' + (restAktiv ? "Mehr – weitere Bereiche, gerade " + esc(restAktiv.label) : "Mehr – weitere Bereiche") + '">' + svg(ICON.more) +
-        "<span>Mehr</span>" + (restCount ? '<span class="count">' + restCount + "</span>" : "") + "</button>";
-    document.body.classList.toggle("is-montage", state.rolle === "monteur");
+        "<span>Mehr</span>" + (restCount ? '<span class="count">' + restCount + "</span>" : "") + "</button>" : "");
+    // Montage-Vollbild nur in der Montage-App selbst; im KI-Assistenten
+    // braucht die Montagekraft die untere Leiste zum Zurückkommen.
+    document.body.classList.toggle("is-montage", state.rolle === "monteur" && state.view === "monteure");
   }
-  function hauptFuer() { if (state.rolle === "betreiber") return ["vermittlung", "ablaeufe"]; return state.rolle === "aussen" ? ["uebersicht", "anfragen", "aufmass", "kunden", "termine"] : ["uebersicht", "anfragen", "kunden", "aufmass", "termine"]; }
+  function hauptFuer() {
+    if (state.rolle === "betreiber") return ["vermittlung", "ablaeufe"];
+    if (state.rolle === "kunde") return ["portal"];            // Kunde: nur sein Kundenportal
+    if (state.rolle === "monteur") return ["monteure", "assistent"];
+    return state.rolle === "aussen" ? ["uebersicht", "anfragen", "aufmass", "kunden", "termine"] : ["uebersicht", "anfragen", "kunden", "aufmass", "termine"];
+  }
   // „Mehr“ auf dem Handy: Liste in Gruppen, zugeklappt; nur Bereiche, die nicht unten in der Leiste stehen
   var sheetOffen = {};
   function sheetInhalt() {
@@ -2471,7 +2512,10 @@
     renderNav();
     if (sprache.laeuft) setTimeout(function () { document.querySelectorAll("[data-vorlesen]").forEach(function (b) { b.classList.add("spricht"); b.lastChild.textContent = "Stopp"; }); });
     syncVermittlung();
+    var vorteile = document.getElementById("demo-vorteile");
+    if (vorteile) vorteile.hidden = state.view !== "uebersicht";   // Vorteile/KI-Zeile nur auf der Übersicht, sonst frisst sie Kopfhöhe
     ({ branchen: viewBranchen, vermittlung: viewVermittlung, aufmass: viewAufmass, berichte: function () { $main.innerHTML = window.BERICHTSGEN ? BERICHTSGEN.ansicht() : head("Berichte", "Wird geladen …"); }, dokumente: viewDokumente, ablaeufe: viewAblaeufe,  uebersicht: viewUebersicht, anfragen: viewAnfragen, nachfassen: viewNachfassen, kunden: viewKunden, rechnungen: viewRechnungen, zahlungen: viewZahlungen, baustellen: viewBaustellen, finanzen: viewFinanzen, auswertungen: viewAuswertungen, assistent: function () { $main.innerHTML = window.DEMO_KI ? DEMO_KI.ansicht() : head("KI-Assistent", "Wird geladen …"); }, nutzen: function () { $main.innerHTML = window.DEMO_ERW_UI ? DEMO_ERW_UI.nutzen() : head("Wirtschaftlicher Nutzen", "Wird geladen …"); }, marketing: viewMarketing, einstellungen: viewEinstellungen, preise: viewPreise, sonder: viewSonder, funktionen: viewFunktionen, boerse: viewBoerse, vertrieb: viewVertrieb, angebote: viewAngebote, auftraege: viewAuftraege, termine: viewTermine, monteure: viewMonteure, wartung: viewWartung, portal: viewPortal, akte: viewKundenakte, ausschreibungen: viewAusschreibungen, netzwerk: viewNetzwerk, personal: viewPersonal, fristen: viewFristen, material: viewMaterial })[state.view]();
+    if (window.requestAnimationFrame) requestAnimationFrame(scrollFaden); else scrollFaden();
   }
 
   function go(view) {
@@ -5725,8 +5769,9 @@
   if (startHash && startHash.length > 1) state.view = hashZiel(startHash);
   else if (geladen && state.view === "akte" && !state.akteKunde) state.view = "kunden";
   if (geladen) { var rsel0 = document.getElementById("rolle"); if (rsel0) rsel0.value = state.rolle || "gf"; }
+  kurzSelects();
   render();
-  if (geladen) setTimeout(function () { toast("Ihre Änderungen von vorher sind wieder da (nur in diesem Browser gespeichert)."); }, 400);
+  // Kein Start-Toast: Er legte sich über Reise-Karte und Inhalt.
   // #tour startet die Tour, #durchspielen die Auftragsreise, #mehr öffnet „Mehr“
   if (startHash === "#durchspielen" || startHash === "#auftrag-durchspielen") setTimeout(function () { var rb = document.getElementById("reise-start"); if (rb) rb.click(); }, 350);
   if (startHash === "#mehr") setTimeout(mehrOeffnen, 300);

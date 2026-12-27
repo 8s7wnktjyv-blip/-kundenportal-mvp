@@ -76,3 +76,9 @@ main > .section:nth-of-type(even) .vk-check { background: var(--surface); }
 .vk-ergebnis p.meinung { color: var(--text); }
 .vk-ergebnis .sc-link { font-size: .95rem; }
 .vk-klein { margin: 0; font-size: .82rem; color: var(--muted); }
+
+/* Kostenbeispiele: zwei Besetzungen mit Rechenweg, Tabelle schiebt auf dem Handy */
+.vk-kosten-titel { max-width: 980px; margin: 28px auto 10px; font-size: 1.15rem; letter-spacing: -.01em; }
+.vk-kosten { min-width: 600px; }
+.vk-kosten td:last-child, .vk-kosten th:last-child { white-space: nowrap; font-weight: 650; }
+.vk-quellen a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }

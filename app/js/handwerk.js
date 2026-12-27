@@ -25,7 +25,7 @@
     var mehr = l.length > 200; l = l.slice(0, 200);
     return K.kopf("Katalog", "Leistungen mit Kalkulation, Material vom Großhändler und Textbausteine – mit einem Tipp im Angebot.",
         '<button class="btn btn-outline" data-a="datanorm">Datanorm einlesen</button><button class="btn btn-outline" data-a="katImport">CSV importieren</button><button class="btn btn-signal" data-a="katNeu">Neuer Eintrag</button>') +
-      '<div class="zeile-form"><input class="suche" type="search" placeholder="Bezeichnung, Artikelnummer oder EAN …" value="' + h(q) + '" data-suche="kat-suche">' +
+      '<div class="zeile-form"><input class="suche" type="search" aria-label="Katalog suchen" placeholder="Bezeichnung, Artikelnummer oder EAN …" value="' + h(q) + '" data-suche="kat-suche">' +
       (liefs.length ? '<select data-a-change="katLief"><option value="">Alle Quellen</option><option value="-"' + (lf === "-" ? " selected" : "") + '>Eigene Einträge</option>' + liefs.sort().map(function (x) { return '<option value="' + h(x) + '"' + (x === lf ? " selected" : "") + ">" + h(x) + "</option>"; }).join("") + "</select>" : "") + "</div>" +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Bezeichnung</th><th>Art</th><th>Einheit</th><th class="r">Kalkulation</th><th class="r">Preis</th><th></th></tr></thead><tbody>' + l.map(function (a) {
         var kalk = a.typ === "leistung" && (a.minuten || a.material_ek) ? U.zahlText(a.minuten || 0) + " Min." + (a.material_ek ? " + Mat. " + U.eur(a.material_ek) : "") :
@@ -88,7 +88,7 @@
     var rang = function (a) { var i = zuletzt.indexOf(a.id); return i < 0 ? 999 : i; };
     var suche = function (q) { return K.liste("artikel", { wo: { aktiv: true }, suche: { q: q, felder: FELDER }, sortiere: "text.asc", limit: 60 }); };
     var zeile = function (a) { return '<label class="chk"><input type="checkbox" data-kat-id="' + a.id + '"' + (gewaehlt[a.id] ? " checked" : "") + "> <span><b>" + h(a.text) + "</b>" + (rang(a) < 999 ? ' <span class="pill ok">zuletzt</span>' : "") + " <small>" + (a.nr ? h(a.nr) + " · " : "") + (a.typ === "text" ? "Textbaustein" : U.eur(a.preis) + " / " + h(a.einheit)) + "</small></span></label>"; };
-    var p = U.dialog("Aus dem Katalog", '<input type="search" class="suche" placeholder="Suchen: Name, Art.-Nr. oder EAN" data-kat-q data-kat-filter>' +
+    var p = U.dialog("Aus dem Katalog", '<input type="search" class="suche" aria-label="Katalog durchsuchen" placeholder="Suchen: Name, Art.-Nr. oder EAN" data-kat-q data-kat-filter>' +
       '<div class="kat-wahl" data-kat-liste><p class="still" data-kat-laden>Katalog wird geladen …</p></div><p class="still" data-kat-info>Zuletzt genutzte Positionen stehen oben.</p>',
       [{ wert: "", text: "Abbrechen" }, { wert: "ok", text: "Einfügen", primaer: true }]);
     var alleDlg = document.querySelectorAll("dialog.dlg"), dlg = alleDlg[alleDlg.length - 1];

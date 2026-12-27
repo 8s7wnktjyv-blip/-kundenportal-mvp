@@ -58,10 +58,10 @@
         "applicationSubCategory": "Software für Handwerksbetriebe",
         "operatingSystem": "Webbrowser, iOS, Android",
         "url": "https://8s7wnktjyv-blip.github.io/-kundenportal-mvp/",
-        "description": "Betriebscockpit für das gesamte Handwerk: Anfragen aus allen Kanälen, KI-Vorprüfung, Angebote mit Nachfassen, Aufträge, Aufmaß, Montage-App, Regieberichte mit Unterschrift, Rechnungen, Zahlungen und Finanzübersicht – mit Freigabe durch den Betrieb.",
+        "description": "Betriebscockpit für das gesamte Handwerk: Anfragen manuell oder per Anfrage-Link erfassen (Kanal als Etikett vermerkt; KI-Vorprüfung und WhatsApp-Anbindung geplant), Angebote mit vorbereiteten Erinnerungen und Freigabe durch den Chef, Aufträge, Aufmaß, Montage-App, Regieberichte mit Unterschrift, Rechnungen, Zahlungen und Finanzübersicht – mit Freigabe durch den Betrieb.",
         "featureList": [
-          "Anfragen aus Telefon, E-Mail, WhatsApp und Website an einem Ort",
-          "Angebote erstellen und automatisch nachfassen",
+          "Anfragen manuell oder per Anfrage-Link an einem Ort, Kanal (Telefon, E-Mail, WhatsApp) als Etikett vermerkt",
+          "Angebote erstellen, Erinnerungen nach 3, 7 und 14 Tagen vorbereitet – Freigabe durch den Chef, Versand über das eigene E-Mail-Programm",
           "Aufmaß auf dem Handy mit sofortigen Flächen und Mengen",
           "Regiebericht mit Fotos und Unterschrift des Kunden",
           "Rechnung aus Regiebericht und Aufmaß, auch als E-Rechnung",
@@ -74,7 +74,7 @@
           "price": "249",
           "priceCurrency": "EUR",
           "availability": "https://schema.org/PreOrder",
-          "description": "Ab 249 € im Monat netto mit 1 Büro-Nutzer, Einrichtung und Betreuung. Einrichtung einmalig 750 € netto. Die ersten 2 Montagekräfte sind kostenlos."
+          "description": "Start 39 €, Pro 249 € im Monat netto. In Pro alle verfügbaren Funktionen, 3 Büro-Nutzer und 10 Montagekräfte, Einrichtung und Betreuung. Einrichtung einmalig 750 € netto oder selbst kostenlos."
         },
         "publisher": { "@id": "https://8s7wnktjyv-blip.github.io/-kundenportal-mvp/#organisation" }
       },
@@ -91,7 +91,7 @@
           { "@type": "Question", "name": "Muss ich eine Software lernen?",
             "acceptedAnswer": { "@type": "Answer", "text": "Nein. Die Einrichtung übernimmt Kundario, die Einweisung des Teams dauert etwa eine Stunde. Genutzt wird es am PC und auf dem Handy." } },
           { "@type": "Question", "name": "Was kostet es?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Ab 249 € im Monat netto, Einrichtung einmalig 750 € netto. Die ersten zwei Montagekräfte sind kostenlos, es gibt keine Kosten pro Anfrage." } }
+            "acceptedAnswer": { "@type": "Answer", "text": "Start 39 €, Pro 249 € im Monat netto. In Pro sind alle verfügbaren Funktionen, 3 Büro-Nutzer und 10 Montagekräfte enthalten, in Start 1 Büro-Nutzer und 2 Montagekräfte. Weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 € im Monat. Laufzeit und Kündigung stehen im Pilot-Angebot. Einrichtung einmalig 750 € netto über einen Vertriebspartner oder selbst kostenlos; es gibt keine Kosten pro Anfrage." } }
         ]
       }
     ]
@@ -109,10 +109,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kundario">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261129-01">
+  <link rel="stylesheet" href="css/style.css?v=20261227-35">
   <link rel="stylesheet" href="css/portal.css?v=20261129-01">
-  <link rel="stylesheet" href="css/start.css?v=20261129-01">
-  <link rel="stylesheet" href="css/site-design.css?v=20261129-01">
+  <link rel="stylesheet" href="css/start.css?v=20261227-01">
+  <link rel="stylesheet" href="css/site-design.css?v=20261227-35">
 </head>
 <body class="start-body">
   <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -134,11 +134,12 @@
           <li><a href="preise.html">Preise</a></li>
           <li><a href="rechner.html">Rechner</a></li>
           <li><a href="demo.html">Demo</a></li>
+          <li><a href="was-passiert-wenn.html">Was passiert, wenn …</a></li>
           <li><a href="ueber-mich.html">Über mich</a></li>
           <li><a href="kontakt.html">Kontakt</a></li>
           <li><a href="anmelden.html" data-konto>Anmelden</a></li>
         </ul>
-        <div class="nav-cta"><a class="btn btn-dark" href="kontakt.html#termin">Kostenloser Angebots-Check</a></div>
+        <div class="nav-cta"><a class="btn btn-dark" href="angebots-check.html">Kostenloser Angebots-Check</a></div>
       </nav>
       <div class="header-actions">
         <!-- Umschalter hell / dunkel -->
@@ -158,18 +159,19 @@
     <div class="container start-wrap">
       <!-- 1. Hauptbotschaft -->
       <section class="sc-hero" aria-labelledby="sc-h1">
-        <span class="sc-tag">Für Handwerksbetriebe aller Gewerke</span>
-        <h1 id="sc-h1">Ein Programm für Handwerk und Büro – alle Funktionen inklusive.</h1>
-        <p class="lead">Von der ersten Anfrage über Angebot, Auftrag und Baustelle bis zur Rechnung und Zahlung. Alle Funktionen in einem Programm, ohne Zusatzmodule. <b>Ihre Bankdaten bleiben bei Ihnen:</b> Kundario liest Kontoauszüge nur als Datei ein – ohne Bankanbindung, ohne Zugriff auf Ihr Konto.</p>
+        <span class="sc-tag">Für Handwerksbetriebe aller Gewerke</span> <span class="pilot-chip">Pilot ab Januar 2027 · Mittelfranken</span>
+        <h1 id="sc-h1">Ein Programm für Handwerk und Büro – in Pro alle Funktionen inklusive.</h1>
+        <p class="lead">Von der ersten Anfrage über Angebot, Auftrag und Baustelle bis zur Rechnung und Zahlung. In Pro sind alle verfügbaren Funktionen in einem Programm enthalten, ohne Zusatzmodule; Start enthält den Kern von der Anfrage bis zur Rechnung. Geplante Bereiche (z. B. KI-Vorprüfung, WhatsApp-Anbindung) sind als geplant gekennzeichnet. <b>Ihre Bankdaten bleiben bei Ihnen:</b> Kundario liest Kontoauszüge nur als Datei ein – ohne Bankanbindung, ohne Zugriff auf Ihr Konto.</p>
         <ul class="nutzen sc-versprechen">
           <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Nichts geht unbemerkt verloren</b>Kein wichtiger Auftrag und keine Anfrage gehen unbemerkt verloren.</span></li>
-          <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Alle arbeiten mit denselben Informationen</b>Büro, Baustelle, Mitarbeiter und Kunden sehen denselben Stand.</span></li>
+          <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Alle arbeiten mit denselben Informationen</b>Büro und Baustelle sehen denselben Stand; Kunden sehen nur ihren eigenen Vorgang.</span></li>
           <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Sie sehen, wo Geld liegen bleibt</b>Wo Umsatz verloren geht, Arbeit liegen bleibt und Leistung nicht abgerechnet wird.</span></li>
         </ul>
         <div class="start-btns sc-btns">
-          <a class="btn btn-signal" href="demo.html" data-merk="betrieb">Cockpit-Demo ansehen</a>
-          <a class="btn btn-outline" href="kontakt.html#termin" data-merk="betrieb">Kostenloser Angebots-Check</a>
+          <a class="btn btn-signal" href="angebots-check.html" data-merk="betrieb">Kostenlosen Angebots-Check starten</a>
+          <a class="btn btn-outline" href="demo.html" data-merk="betrieb">Cockpit-Demo ansehen</a>
         </div>
+        <p class="sc-cta-notiz">Kostenlos und ohne Anmeldung. Ihre Angebotsliste bleibt in Ihrem Browser – nichts wird hochgeladen oder gespeichert.</p>
         <nav class="sc-sprung" aria-label="Direkt zum Abschnitt">
           <a href="#sc-vgl">Vergleich</a><a href="#sc-neu">Neu</a><a href="#sc-ablauf">Ablauf</a><a href="#sc-demo">Demo</a><a href="#sc-preise">Preise</a><a href="#sc-faq">Fragen</a>
         </nav>
@@ -180,8 +182,8 @@
       <section class="sc-sec" aria-labelledby="sc-problem">
         <h2 id="sc-problem">Der Alltag im Handwerk – und was Kundario daran ändert.</h2>
         <div class="sc-pl">
-          <div><b>Anfragen kommen über fünf Kanäle</b><span>Zettel, Mailbox, WhatsApp, Mail – und manches geht unter.</span><em>Alle Anfragen an einem Ort, vorgeprüft und mit Eingangsbestätigung.</em></div>
-          <div><b>Angebote liegen ohne Antwort</b><span>Nachfassen geht im Tagesgeschäft unter.</span><em>Freundliche Erinnerungen nach festen Tagen, Sie geben frei.</em></div>
+          <div><b>Anfragen kommen über fünf Kanäle</b><span>Zettel, Mailbox, WhatsApp, Mail – und manches geht unter.</span><em>Alle Anfragen an einem Ort – manuell oder per Anfrage-Link erfasst, der Kanal (Telefon, E-Mail, WhatsApp) wird vermerkt. Eine automatische Eingangsbestätigung per E-Mail ist geplant; heute sieht der Kunde nach dem Formular eine Danke-Seite.</em></div>
+          <div><b>Angebote liegen ohne Antwort</b><span>Nachfassen geht im Tagesgeschäft unter.</span><em>Freundliche Erinnerungen nach 3, 7 und 14 Tagen werden vorbereitet – Sie geben frei, der Versand läuft über Ihr E-Mail-Programm.</em></div>
           <div><b>Die Baustelle schreibt auf Papier</b><span>Stunden und Material kommen spät und unvollständig ins Büro.</span><em>Regiebericht mit Fotos und Unterschrift auf dem Handy, sofort im Büro.</em></div>
           <div><b>Leistung wird nicht abgerechnet</b><span>Zusatzarbeiten und Nachträge fallen durch.</span><em>Rechnungsvorlage aus dem Bericht und eine Liste, was noch offen ist.</em></div>
         </div>
@@ -216,7 +218,7 @@
             <span class="sc-vgl-tag">Kundario</span>
             <b>Ein Ablauf von der Anfrage bis zur Zahlung.</b>
             <ul>
-              <li>Alle Anfragen an einem Ort, vorgeprüft und bestätigt.</li>
+              <li>Alle Anfragen an einem Ort, manuell oder per Anfrage-Link erfasst, Kanal vermerkt.</li>
               <li>Nachfassen und Erinnerungen sind vorbereitet – Sie geben frei.</li>
               <li>Die Baustelle erfasst auf dem Handy, das Büro sieht es sofort.</li>
               <li>Jede Zahl im Cockpit hat einen Rechenweg bis zur Rechnung.</li>
@@ -233,22 +235,22 @@
       <section class="sc-sec" aria-labelledby="sc-cockpit">
         <h2 id="sc-cockpit">Ein Cockpit für den ganzen Betrieb.</h2>
         <p class="sc-text">Nicht nur Anfragen und Angebote: Alle Bereiche greifen auf dieselben Daten zu. Was die Baustelle erfasst, sieht das Büro sofort – und der Kunde nur das, was für ihn bestimmt ist.</p>
-        <figure class="sc-bild"><img decoding="async" loading="lazy" src="img/screens/cockpit.webp?v=20261102" alt="Cockpit am PC: Morgenbericht, Anfragen und Zahlen auf einen Blick" width="1440" height="900"><figcaption>Beispielansicht mit erfundenen Daten.</figcaption></figure>
-        <ul class="sc-chips"><li><span>Dashboard und Morgenbericht</span><em class="st st-avail">Verfügbar</em></li><li><span>Anfragen und Leadmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>CRM und Kundenakte</span><em class="st st-avail">Verfügbar</em></li><li><span>Angebotsmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>Auftragsverwaltung</span><em class="st st-avail">Verfügbar</em></li><li><span>Termin- und Ressourcenplanung</span><em class="st st-avail">Verfügbar</em></li><li><span>Mitarbeiter und Montage-App</span><em class="st st-avail">Verfügbar</em></li><li><span>Baustellenmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>Aufmaß</span><em class="st st-avail">Verfügbar</em></li><li><span>Fotodokumentation</span><em class="st st-avail">Verfügbar</em></li><li><span>Regieberichte und Abnahmen</span><em class="st st-avail">Verfügbar</em></li><li><span>Material und Einkauf</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Rechnungen und Zahlungen</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Finanzübersicht</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Kundenportal</span><em class="st st-avail">Verfügbar</em></li><li><span>Dokumentenmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>Automatisierungszentrale</span><em class="st st-avail">Verfügbar</em></li><li><span>KI-Assistent</span><em class="st st-plan">Geplant</em></li><li><span>Auswertungen und Wirtschaftlichkeit</span><em class="st st-avail">Verfügbar</em></li><li><span>Schnittstellen</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Benutzer- und Rechteverwaltung</span><em class="st st-avail">Verfügbar</em></li></ul>
-        <p class="st-legende"><span class="st st-avail">Verfügbar</span> in der App nutzbar · <span class="st st-start">Pilot</span> ab Januar 2027 mit den Pilotbetrieben · <span class="st st-plan">Geplant</span> mit Quartal · <span class="st st-int">Integration erforderlich</span> braucht eine Verbindung zu einem anderen Programm.</p>
+        <figure class="sc-bild"><img decoding="async" loading="eager" fetchpriority="high" src="img/screens/cockpit.webp?v=20261102" alt="Cockpit am PC: Morgenbericht, Anfragen und Zahlen auf einen Blick" width="1440" height="900"><figcaption>Beispielansicht mit erfundenen Daten.</figcaption></figure>
+        <ul class="sc-chips"><li><span>Dashboard und „Heute entscheiden“</span><em class="st st-avail">Verfügbar</em></li><li><span>Anfragen und Leadmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>CRM und Kundenakte</span><em class="st st-avail">Verfügbar</em></li><li><span>Angebotsmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>Auftragsverwaltung</span><em class="st st-avail">Verfügbar</em></li><li><span>Termin- und Ressourcenplanung</span><em class="st st-avail">Verfügbar</em></li><li><span>Mitarbeiter und Montage-App</span><em class="st st-avail">Verfügbar</em></li><li><span>Baustellenmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>Aufmaß</span><em class="st st-avail">Verfügbar</em></li><li><span>Fotodokumentation</span><em class="st st-avail">Verfügbar</em></li><li><span>Regieberichte und Abnahmen</span><em class="st st-avail">Verfügbar</em></li><li><span>Material und Einkauf</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Rechnungen und Zahlungen</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Finanzübersicht</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Kundenportal</span><em class="st st-avail">Verfügbar</em></li><li><span>Dokumentenmanagement</span><em class="st st-avail">Verfügbar</em></li><li><span>Erinnerungen und Abläufe mit Freigabe</span><em class="st st-start">Pilot</em></li><li><span>KI-Assistent</span><em class="st st-plan">Geplant</em></li><li><span>Auswertungen und Wirtschaftlichkeit</span><em class="st st-avail">Verfügbar</em></li><li><span>Schnittstellen</span><em class="st st-start">Pilot</em><em class="st st-int">Integration erforderlich</em></li><li><span>Benutzer- und Rechteverwaltung</span><em class="st st-avail">Verfügbar</em></li></ul>
+        <p class="st-legende"><span class="st st-avail">Verfügbar</span> in der App gebaut, Einsatz im Pilot ab Januar 2027 · <span class="st st-start">Pilot</span> ab Januar 2027 mit den Pilotbetrieben · <span class="st st-plan">Geplant</span> mit Quartal · <span class="st st-int">Integration erforderlich</span> braucht eine Verbindung zu einem anderen Programm.</p>
       </section>
 
       <!-- 4. Ablauf -->
       <section class="sc-sec start-ablauf" id="sc-ablauf" aria-labelledby="ab-h">
         <h2 id="ab-h">Von der Anfrage bis zur Zahlung.</h2>
-        <ol class="sc-ablauf"><li><b>Anfrage</b><span>Telefon, E-Mail, WhatsApp oder Formular – alles landet an einem Ort.</span></li><li><b>KI-Vorprüfung</b><span>Zusammenfassung, passt der Auftrag, ist der Kunde schon bekannt.</span></li><li><b>Besichtigung und Aufmaß</b><span>Termin, Maße auf dem Handy, Flächen sofort berechnet.</span></li><li><b>Angebot</b><span>Positionen aus dem Aufmaß, Versand nach Ihrer Freigabe.</span></li><li><b>Nachfassen</b><span>Erinnerung nach 3, 7 und 14 Tagen, danach ein Anruf-Hinweis an Sie.</span></li><li><b>Auftrag</b><span>Annahme online oder vor Ort, Termin und Material werden geplant.</span></li><li><b>Baustelle</b><span>Tagesplan, Fotos, Regiebericht mit Unterschrift auf dem Handy.</span></li><li><b>Rechnung und Zahlung</b><span>Rechnungsvorlage aus dem Bericht, Zahlungseingang im Blick.</span></li></ol>
+        <ol class="sc-ablauf"><li><b>Anfrage</b><span>Manuell erfassen oder per Anfrage-Link/Formular entgegennehmen; den Kanal (Telefon, E-Mail, WhatsApp) vermerken Sie als Etikett. Ein WhatsApp- oder E-Mail-Postfach ist als Integration geplant.</span></li><li><b>Prüfung durch Sie</b><span>Passt der Auftrag, ist der Kunde schon bekannt? Eine KI-Vorprüfung ist geplant, aber noch nicht ausgeliefert.</span></li><li><b>Besichtigung und Aufmaß</b><span>Termin, Maße auf dem Handy, Flächen sofort berechnet.</span></li><li><b>Angebot</b><span>Positionen aus dem Aufmaß, Versand nach Ihrer Freigabe.</span></li><li><b>Nachfassen</b><span>Erinnerungen nach 3, 7 und 14 Tagen werden vorbereitet; Sie geben frei und senden über Ihr E-Mail-Programm. Danach ein Anruf-Hinweis an Sie.</span></li><li><b>Auftrag</b><span>Annahme online oder vor Ort, Termin und Material werden geplant.</span></li><li><b>Baustelle</b><span>Tagesplan, Fotos, Regiebericht mit Unterschrift auf dem Handy.</span></li><li><b>Rechnung und Zahlung</b><span>Rechnungsvorlage aus dem Bericht, Zahlungseingang im Blick.</span></li></ol>
         <p class="sc-text">In der Demo können Sie diesen Ablauf mit einem Beispielauftrag Schritt für Schritt durchspielen: oben auf „Auftrag durchspielen“. <a href="demo.html">Zur Demo</a></p>
       </section>
 
       <!-- 5. Funktionsbereiche -->
       <section class="sc-sec" aria-labelledby="sc-bereiche">
         <h2 id="sc-bereiche">Die wichtigsten Funktionsbereiche.</h2>
-        <div class="sc-karten"><a class="sc-karte" href="leistungen.html#kundengewinnung"><b>Kundengewinnung</b><span>Anfrageeingang, KI-Vorprüfung, Dublettenprüfung, Google-Profil, Ausschreibungen</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#vertrieb"><b>Kunden und Vertrieb</b><span>CRM, Kundenakte, Angebote, Nachfassen</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#steuerung"><b>Auftragssteuerung</b><span>Aufträge, Termine, Mitarbeiter, Aufgaben, Baustellen</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#ausfuehrung"><b>Ausführung</b><span>Montage-App, Aufmaß, Fotos, Regieberichte, Abnahmen, Nachträge</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#finanzen"><b>Verwaltung und Finanzen</b><span>Rechnungen, Zahlungen, Erinnerungen, Rentabilität</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#automatisierung"><b>Automatisierung und KI</b><span>Abläufe mit Freigabe, KI-Vorprüfung, Fehlererkennung</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#erweiterungen"><b>Kunden und Erweiterungen</b><span>Kundenportal, Telefonassistent, Hausverwaltung, Makler</span><em>Mehr erfahren →</em></a></div>
+        <div class="sc-karten"><a class="sc-karte" href="leistungen.html#l2"><b>Kundengewinnung</b><span>Anfrageeingang, Dublettenprüfung, Google-Profil, Ausschreibungen (KI-Vorprüfung geplant)</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#l1"><b>Kunden und Vertrieb</b><span>CRM, Kundenakte, Angebote, Nachfassen</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#l1"><b>Auftragssteuerung</b><span>Aufträge, Termine, Mitarbeiter, Aufgaben, Baustellen</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#l6"><b>Ausführung</b><span>Montage-App, Aufmaß, Fotos, Regieberichte, Abnahmen, Nachträge</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#l4"><b>Verwaltung und Finanzen</b><span>Rechnungen, Zahlungen, Erinnerungen, Rentabilität</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#l4"><b>Automatisierung und KI</b><span>Erinnerungen und Abläufe mit Freigabe, Fehlererkennung (KI geplant)</span><em>Mehr erfahren →</em></a><a class="sc-karte" href="leistungen.html#l7"><b>Kunden und Erweiterungen</b><span>Kundenportal, Telefonassistent, Hausverwaltung, Makler</span><em>Mehr erfahren →</em></a></div>
       </section>
 
       <!-- 6. Gewerke -->
@@ -256,31 +258,36 @@
         <h2 id="sc-gewerke">Ein Kern für alle Gewerke.</h2>
         <p class="sc-text">Kundario ist kein Programm für ein einzelnes Gewerk. Der Kern ist für alle gleich, angepasst werden Abläufe, Formulare, Checklisten, Aufmaß- und Dokumentvorlagen.</p>
         <ul class="sc-gw"><li>Maler und Lackierer</li><li>SHK</li><li>Elektro</li><li>Dachdecker</li><li>Fenster- und Türenbau</li><li>Tischler und Schreiner</li><li>Metallbau und Schlosserei</li><li>Trockenbau</li><li>Zimmerer</li><li>Maurer und Betonbau</li><li>Fliesenleger</li><li>Bodenleger</li><li>Gerüstbau</li><li>Bauunternehmen</li><li>Garten- und Landschaftsbau</li><li>Gebäudereinigung</li><li>Hausmeisterdienste</li><li>Kälte- und Lüftungstechnik</li><li>Solar und Photovoltaik</li><li>weitere Handwerks- und Montagebetriebe</li></ul>
+        <div class="sc-gewerk-beispiele">
+          <article><h3>SHK</h3><p>Vorlagen für Bad, Heizung und Wartung, Checklisten für Notdienst und Abnahme. Aufmaß und Fotos vom Termin landen sofort in der Kundenakte.</p><a class="sc-link" href="gewerk-shk.html">Kundario für SHK →</a></article>
+          <article><h3>Elektro</h3><p>Angebotsvorlagen für Zählerschrank, Wallbox und Prüfung, mit Nachfassen nach 3, 7 und 14 Tagen. Regieberichte mit Unterschrift kommen direkt von der Baustelle.</p><a class="sc-link" href="gewerk-elektro.html">Kundario für Elektro →</a></article>
+          <article><h3>Maler</h3><p>Aufmaß auf dem Handy mit Flächen und Mengen, Vorlagen für Räume, Fassade und Zusatzarbeiten. So wird aus dem Besichtigungstermin schneller ein Angebot.</p><a class="sc-link" href="gewerk-maler.html">Kundario für Maler →</a></article>
+        </div>
         <p><a class="sc-link" href="branchen.html">Was Kundario je Gewerk einrichtet →</a></p>
       </section>
 
       <!-- 7. Programme -->
       <section class="sc-sec" aria-labelledby="sc-programme">
         <h2 id="sc-programme">Ihre Programme bleiben – Kundario verbindet sie.</h2>
-        <p class="sc-text">Wechseln möchten Sie trotzdem? <a class="btn btn-signal" href="umzug.html">Umzug in einem Tag – Schritt für Schritt</a></p>
-        <div class="sc-pl sc-prog"><div><b>Lexware Office oder sevDesk</b><span>Rechnungen schreiben Sie direkt in Kundario. Wer sein Rechnungsprogramm behalten will, bucht weiter dort – Kundario gleicht dann ab.</span><em class="st st-int">Integration erforderlich</em></div><div><b>DATEV-Export</b><span>Für Ihren Steuerberater als Datei, dazu ein Rechnungsausgangsbuch für jedes Programm.</span><em class="st st-start">Pilot</em></div><div><b>WhatsApp, E-Mail und Telefon</b><span>Anfragen aus Ihren Kanälen kommen in einer Übersicht an.</span><em class="st st-int">Integration erforderlich</em></div><div><b>Google-Unternehmensprofil</b><span>Bewertungsbitten und Antwortvorschläge.</span><em class="st st-int">Integration erforderlich</em></div><div><b>Großhändler-Preislisten (Datanorm)</b><span>Artikel mit Ihren Rabatten und Zuschlägen direkt in den Katalog. Direkt im Shop bestellen braucht eine Anbindung.</span><em class="st st-start">Pilot</em></div><div><b>Ausschreibungen (GAEB)</b><span>Leistungsverzeichnis einlesen, Preise eintragen, als GAEB-Datei zurückgeben.</span><em class="st st-start">Pilot</em></div><div><b>E-Rechnungen von Lieferanten</b><span>XRechnung und ZUGFeRD einlesen, Vorsteuer und Zahlung im Blick.</span><em class="st st-start">Pilot</em></div><div><b>Kassenbuch und Umsatzsteuer</b><span>Kassenbuch mit fester Nummerierung und die Zahlen für die Umsatzsteuer-Voranmeldung fertig gerechnet. Senden an ELSTER braucht eine Anbindung.</span><em class="st st-start">Pilot</em></div></div>
+        <p class="sc-text">Wechseln möchten Sie trotzdem? <a class="btn btn-signal" href="umzug.html">Umzug – typischer Ablauf Schritt für Schritt</a></p>
+        <div class="sc-pl sc-prog"><div><b>Lexware Office oder sevDesk</b><span>Rechnungen schreiben Sie direkt in Kundario. Wer sein Rechnungsprogramm behalten will, bucht weiter dort – Kundario gleicht dann ab.</span><em class="st st-int">Integration erforderlich</em></div><div><b>DATEV-Export</b><span>Für Ihren Steuerberater als Datei, dazu ein Rechnungsausgangsbuch für jedes Programm.</span><em class="st st-start">Pilot</em></div><div><b>WhatsApp, E-Mail und Telefon</b><span>Anfragen erfassen Sie manuell oder per Anfrage-Link und vermerken den Kanal; ein WhatsApp- oder E-Mail-Postfach in Kundario ist als Integration geplant.</span><em class="st st-int">Integration erforderlich</em></div><div><b>Google-Unternehmensprofil</b><span>Bewertungsbitten und Antwortvorschläge.</span><em class="st st-int">Integration erforderlich</em></div><div><b>Großhändler-Preislisten (Datanorm)</b><span>Artikel mit Ihren Rabatten und Zuschlägen direkt in den Katalog. Direkt im Shop bestellen braucht eine Anbindung.</span><em class="st st-start">Pilot</em></div><div><b>Ausschreibungen (GAEB)</b><span>Leistungsverzeichnis einlesen, Preise eintragen, als GAEB-Datei zurückgeben.</span><em class="st st-start">Pilot</em></div><div><b>E-Rechnungen von Lieferanten</b><span>XRechnung und ZUGFeRD einlesen, Vorsteuer und Zahlung im Blick.</span><em class="st st-start">Pilot</em></div><div><b>Kassenbuch und Umsatzsteuer</b><span>Kassenbuch mit fester Nummerierung und die Zahlen für die Umsatzsteuer-Voranmeldung fertig gerechnet. Senden an ELSTER braucht eine Anbindung.</span><em class="st st-start">Pilot</em></div></div>
       </section>
 
       <!-- 8. Automatisierung und KI -->
       <section class="sc-sec" aria-labelledby="sc-auto">
-        <h2 id="sc-auto">Automatisierung und KI – mit Ihrer Freigabe.</h2>
+        <h2 id="sc-auto">Erinnerungen und Abläufe – mit Ihrer Freigabe.</h2>
         <ul class="sc-liste">
-          <li><b>KI-Vorprüfung:</b> Jede Anfrage wird zusammengefasst und vorgeprüft. Sie entscheiden.</li>
+          <li><b>KI-Vorprüfung (geplant):</b> Noch nicht ausgeliefert und nicht Teil des Pilot-Starts. Heute prüfen Sie jede Anfrage selbst; eine KI-Zusammenfassung braucht eine Integration.</li>
           <li><b>Abläufe:</b> Nachfassen, Auftragsbestätigung, Regiebericht zur Rechnungsvorlage, Zahlungserinnerung – Schritt für Schritt sichtbar.</li>
           <li><b>Kontrolle:</b> Jede Ausführung zeigt ihren Status. Fehler bleiben sichtbar, bis sie erledigt sind, und lassen sich neu starten.</li>
-          <li><b>Freigabe:</b> An Kunden geht nur, was Sie freigegeben oder ausdrücklich auf automatisch gestellt haben.</li>
+          <li><b>Freigabe:</b> An Kunden geht nur, was Sie freigegeben haben; gesendet wird über Ihr E-Mail-Programm. Automatischer Versand ohne Freigabe ist geplant (Integration erforderlich).</li>
         </ul>
       </section>
 
       <!-- 8b. Zehn Funktionen, die es so nicht gibt -->
       <section class="sc-sec" id="sc-neu" aria-labelledby="neu-h">
         <h2 id="neu-h">Zehn Funktionen, die es so nicht gibt.</h2>
-        <p class="sc-text">Keine weiteren Kacheln: eine Entscheidungsliste statt Dashboard, ein Geldkalender je Kunde, eine Rechnungsreife-Ampel und Preis-Feedback aus verlorenen Angeboten. Vier davon können Sie als Prototyp durchklicken – mit Beispieldaten, ohne Anmeldung.</p>
+        <p class="sc-text">Keine weiteren Kacheln: eine Entscheidungsliste statt Dashboard, ein Geldkalender je Kunde, eine Rechnungsreife-Ampel und Preis-Feedback aus verlorenen Angeboten. Vier davon können Sie als Prototyp durchklicken – mit Beispieldaten, ohne Anmeldung. Rechnungsreife, Geldkalender und Preis-Feedback sind Übersichten und Hinweise aus Ihren Daten, keine Garantie, dass Geld kommt oder ein Preis passt.</p>
         <p><a class="sc-link" href="nur-bei-kundario.html">Die zehn Ideen ansehen und vier davon ausprobieren →</a></p>
       </section>
 
@@ -318,22 +325,32 @@
           <li>
             <span aria-hidden="true">3</span>
             <b>Pilot mit Ihrem Team</b>
-            <p>Ab Januar 2027 arbeiten Sie mit echten Aufträgen. Nach vier Wochen sehen wir gemeinsam auf die Zahlen: nachgefasste Angebote, abgerechnete Leistung, gesparte Zeit.</p>
+            <p>Ab Januar 2027 arbeiten Sie mit echten Aufträgen – im Pilot Januar bis März 2027 mit zwei bis drei Betrieben aus Mittelfranken, weil Einrichtung und Betreuung persönlich erfolgen. Nach vier Wochen sehen wir gemeinsam auf die Zahlen: nachgefasste Angebote, abgerechnete Leistung, gesparte Zeit.</p>
             <a class="sc-link" href="kontakt.html#termin">Termin buchen →</a>
           </li>
         </ol>
+        <p class="sc-ehrlich"><b>Ihre Daten bleiben Ihre Daten:</b> Bei einer Kündigung können Sie Ihre Kern-Daten exportieren und mitnehmen (CSV/JSON, Rechnungen als XML/PDF; Fotos und Dokumentdateien sind im Gesamt-Export noch nicht enthalten). Was an Kunden geht, gibt vorher ein Mensch frei – Automatisierung läuft nur mit Ihrer Freigabe.</p>
       </section>
 
       <!-- 11. Preise und Angebots-Check -->
       <section class="sc-sec" aria-labelledby="sc-preise">
         <h2 id="sc-preise">Preise.</h2>
-        <p class="sc-text"><b>Ab 249 € im Monat netto</b> mit 1 Büro-Nutzer, Einrichtung und Betreuung. Einrichtung einmalig 750 € netto. Die ersten 2 Montagekräfte sind kostenlos, Module sind dazubuchbar. <a href="preise.html">Alle Preise und Preisrechner</a></p>
+        <p class="sc-text"><b>Start 39 €, Pro 249 € im Monat netto.</b> Start: 1 Büro-Nutzer und 2 Montagekräfte. Pro: alle verfügbaren Funktionen, 3 Büro-Nutzer und 10 Montagekräfte. Weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 € im Monat. Bei Jahreszahlung zwei Monate gratis. Laufzeit und Kündigung stehen im Pilot-Angebot. Selbsteinrichtung kostenlos, Einrichtung über einen Vertriebspartner einmalig 750 € netto. <a href="preise.html">Alle Preise und Preisrechner</a></p>
       </section>
       <section class="start-check" aria-labelledby="check-h">
         <div>
           <span class="start-check-tag">Für Handwerksbetriebe · kostenlos</span>
           <h2 id="check-h">Kostenloser Angebots-Check</h2>
           <p>Angebotsliste hochladen und sofort sehen, wie viel Umsatz in offenen Angeboten steckt – oder wir schauen gemeinsam auf Ihre Angebote und Abläufe. Sie erfahren, wo Aufträge verloren gehen – persönlich, unverbindlich und ohne Fachchinesisch.</p>
+          <div class="sc-beispiel" aria-label="Beispiel-Ergebnis eines Angebots-Checks">
+            <span class="sc-beispiel-tag">Beispiel mit erfundenen Zahlen</span>
+            <ul>
+              <li><b>23</b><span>offene Angebote</span></li>
+              <li><b>148.000 €</b><span>Angebotsvolumen – kein Umsatz, aber der Blick darauf lohnt sich</span></li>
+              <li><b>9</b><span>davon ohne Nachfassen seit über 14 Tagen</span></li>
+            </ul>
+            <p>So sieht ein Check-Ergebnis aus. Ihre Liste wird nur in Ihrem Browser ausgewertet.</p>
+          </div>
         </div>
         <div class="start-btns">
           <a class="btn btn-signal" href="angebots-check.html">Jetzt selbst prüfen</a>
@@ -373,9 +390,9 @@
           </div>
         </div>
         <ul class="nutzen nutzen-reihe">
-          <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span><b>Schäden in 1 Minute gemeldet</b>Mieter und Eigentümer melden per Formular oder WhatsApp, mit Foto.</span></li>
+          <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span><b>Schäden in 1 Minute gemeldet</b>Mieter und Eigentümer melden Schäden per QR-Formular am Objekt – als Textmeldung, noch ohne Foto. Eine WhatsApp-Anbindung ist geplant.</span></li>
           <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Status je Objekt</b>Wer beauftragt ist, wann er kommt, was erledigt ist – auf einen Blick.</span></li>
-          <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><b>Makler: kein Interessent geht verloren</b>Anfragen und Besichtigungen werden automatisch nachgefasst.</span></li>
+          <li><span class="n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><b>Makler: kein Interessent geht verloren</b>Erinnerungen zum Nachfassen von Anfragen und Besichtigungen werden vorbereitet – Sie geben frei.</span></li>
         </ul>
         <div class="start-btns">
           <a class="btn btn-signal" href="hausverwaltungen.html" data-merk="hv">Für Hausverwaltungen</a>
@@ -388,7 +405,7 @@
       <!-- 12. FAQ und Kontakt -->
       <section class="sc-sec" aria-labelledby="sc-faq">
         <h2 id="sc-faq">Kurz beantwortet.</h2>
-        <div class="sc-faq"><details><summary>Für welche Gewerke ist Kundario?</summary><p>Für das gesamte Handwerk. Der Kern ist für alle gleich: Anfragen, Angebote, Aufträge, Baustelle, Rechnung. Formulare, Aufmaßvorlagen, Checklisten und Abläufe werden für Ihr Gewerk eingerichtet. <a href="branchen.html">Alle Gewerke</a></p></details><details><summary>Was ist heute schon fertig?</summary><p>Kundario ist in Gründung. Die als Pilot gekennzeichneten Bereiche starten im Januar 2027 mit den Pilotbetrieben, alles andere steht mit Quartal dabei. Die Demo zeigt alle Bereiche mit Beispieldaten.</p></details><details><summary>Ersetzt Kundario mein Rechnungsprogramm?</summary><p>Nein. Rechnungen schreiben und buchen Sie weiter in Lexware Office oder sevDesk. Kundario bereitet die Rechnung aus Auftrag und Regiebericht vor und behält die Zahlungen im Blick.</p></details><details><summary>Muss ich eine Software lernen?</summary><p>Nein. Ich richte alles ein und weise Ihr Team in etwa einer Stunde ein. Sie nutzen es am PC und auf dem Handy.</p></details><details><summary>Was kostet es?</summary><p>Ab 249 € im Monat netto, Einrichtung einmalig 750 € netto. Die ersten 2 Montagekräfte sind kostenlos. Keine Kosten pro Anfrage. <a href="preise.html">Alle Preise</a></p></details><details><summary>Wer sieht welche Daten?</summary><p>Jede Rolle sieht nur ihren Teil: Geschäftsführung und Büro sehen Zahlen und Freigaben, der Außendienst seine Kunden und Angebote, die Montagekraft ihren Tagesplan. Kundinnen und Kunden sehen nur ihren eigenen Vorgang. Was an Kunden geht, gibt vorher ein Mensch frei. <a href="datenschutz.html">Datenschutz</a></p></details><details><summary>Was passiert in der Demo mit meinen Eingaben?</summary><p>Nichts. Die Demo läuft nur in Ihrem Browser, es gibt kein Konto und keinen Server. Eingaben liegen höchstens in diesem Browser (localStorage) und sind nach dem Zurücksetzen oder auf einem anderen Gerät weg. Es wird nichts verschickt.</p></details><details><summary>Für wen ist Kundario nicht gedacht?</summary><p>Für Betriebe, die ausschließlich Rechnungen schreiben wollen – dafür ist Ihr Rechnungsprogramm die bessere Wahl. Ebenso, wenn niemand unterwegs ist und alle Aufträge aus Stammkundschaft kommen. Was Kundario heute noch nicht kann, steht offen auf der Seite. <a href="#sc-vgl">Zum Vergleich</a></p></details></div>
+        <div class="sc-faq"><details><summary>Für welche Gewerke ist Kundario?</summary><p>Für das gesamte Handwerk. Der Kern ist für alle gleich: Anfragen, Angebote, Aufträge, Baustelle, Rechnung. Formulare, Aufmaßvorlagen, Checklisten und Abläufe werden für Ihr Gewerk eingerichtet. <a href="branchen.html">Alle Gewerke</a></p></details><details><summary>Was ist heute schon fertig?</summary><p>Kundario ist in Gründung. Die als Pilot gekennzeichneten Bereiche starten im Januar 2027 mit den Pilotbetrieben, alles andere steht mit Quartal dabei. Die Demo zeigt alle Bereiche mit Beispieldaten.</p></details><details><summary>Ersetzt Kundario mein Rechnungsprogramm?</summary><p>Nein. Rechnungen schreiben und buchen Sie weiter in Lexware Office oder sevDesk. Kundario bereitet die Rechnung aus Auftrag und Regiebericht vor und behält die Zahlungen im Blick.</p></details><details><summary>Muss ich eine Software lernen?</summary><p>Nein. Ich richte alles ein und weise Ihr Team ein – typischerweise in etwa einer Stunde, je nach Teamgröße und Fragen. Sie nutzen es am PC und auf dem Handy.</p></details><details><summary>Was kostet es?</summary><p>Start 39 €, Pro 249 € im Monat netto. Start enthält 1 Büro-Nutzer und 2 Montagekräfte, Pro alle verfügbaren Funktionen mit 3 Büro-Nutzern und 10 Montagekräften. Weiterer Büro-Nutzer 39 €, weitere Montagekraft 12 € im Monat. Bei Jahreszahlung zwei Monate gratis. Laufzeit und Kündigung stehen im Pilot-Angebot. Selbsteinrichtung kostenlos, Einrichtung über einen Vertriebspartner einmalig 750 € netto. Keine Kosten pro Anfrage. <a href="preise.html">Alle Preise</a></p></details><details><summary>Was passiert mit meinen Daten, wenn ich kündige?</summary><p>Sie können Ihre Kern-Daten exportieren und mitnehmen (CSV/JSON, Rechnungen als XML/PDF; Fotos und Dokumentdateien sind im Gesamt-Export noch nicht enthalten). Ihre Daten gehören Ihrem Betrieb, nicht Kundario.</p></details><details><summary>Wer sieht welche Daten?</summary><p>Jede Rolle sieht nur ihren Teil: Geschäftsführung und Büro sehen Zahlen und Freigaben, der Außendienst seine Kunden und Angebote, die Montagekraft ihren Tagesplan. Kundinnen und Kunden sehen nur ihren eigenen Vorgang. Was an Kunden geht, gibt vorher ein Mensch frei. <a href="datenschutz.html">Datenschutz</a></p></details><details><summary>Was passiert in der Demo mit meinen Eingaben?</summary><p>Nichts. Die Demo läuft nur in Ihrem Browser, es gibt kein Konto und keinen Server. Eingaben liegen höchstens in diesem Browser (localStorage) und sind nach dem Zurücksetzen oder auf einem anderen Gerät weg. Es wird nichts verschickt.</p></details><details><summary>Für wen ist Kundario nicht gedacht?</summary><p>Für Betriebe, die ausschließlich Rechnungen schreiben wollen – dafür ist Ihr Rechnungsprogramm die bessere Wahl. Ebenso, wenn niemand unterwegs ist und alle Aufträge aus Stammkundschaft kommen. Was Kundario heute noch nicht kann, steht offen auf der Seite. <a href="#sc-vgl">Zum Vergleich</a></p></details></div>
         <p class="sc-text sc-kontakt">Fragen? <a href="kontakt.html">Kontakt</a> · <a href="ueber-mich.html">Über mich</a> · <a href="partner.html">Partner werden</a></p>
         <p class="sc-nachoben"><a href="#inhalt">↑ Nach oben</a></p>
       </section>
@@ -396,15 +413,19 @@
     </div>
   </main>
 
+  <nav class="sc-sticky-cta" aria-label="Kostenloser Angebots-Check">
+    <a class="btn btn-signal" href="angebots-check.html">Kostenlosen Angebots-Check starten</a>
+  </nav>
+
   <footer class="portal-foot">
     <div class="container">
-      <span>© <span data-year>2026</span> <span data-site="name">Kundario</span></span>
+      <span>© <span data-year>2026</span> <span data-site="name">Kundario</span> – Alle Rechte vorbehalten</span>
       <span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a></span>
     </div>
   </footer>
 
   <script src="config.js?v=20261129-01"></script>
-  <script src="js/main.js?v=20261129-01"></script>
+  <script src="js/main.js?v=20261227-35"></script>
   <script>
     /* Letzte Wahl merken (nur in diesem Browser) und markieren */
     (function () {

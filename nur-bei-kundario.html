@@ -64,8 +64,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kundario">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261129-01">
-  <link rel="stylesheet" href="css/site-design.css?v=20261129-01">
+  <link rel="stylesheet" href="css/style.css?v=20261227-35">
+  <link rel="stylesheet" href="css/site-design.css?v=20261227-35">
   <link rel="stylesheet" href="css/nur.css?v=20261128-01">
 </head>
 <body>
@@ -113,7 +113,7 @@
         <h1>Zehn Funktionen, die es so <span class="mark">nicht gibt.</span></h1>
         <p class="lead">In den Funktionslisten von HERO, plancraft, ToolTime und Meisterwerk steht keine davon. Nicht weil es technisch schwer wäre – alle vier verbessern den Ablauf <em>im</em> Programm. Diese Ideen setzen eine Ebene früher an: bei der Entscheidung, beim Geld und beim Kunden, der wartet.</p>
         <p class="nk-hinweis">
-          <span><b>Die ersten vier sind hier gebaut</b> – und zwar als ein System, nicht als vier Einzelbilder: Eine Rechnung, die Sie unten in der Rechnungsreife stellen, erscheint sofort im Geldkalender und verändert die Prognose. Ein fehlender Verlustgrund wird oben zur Entscheidung.</span>
+          <span><b>Die ersten vier sind hier als Prototyp gebaut</b> – und zwar als ein System, nicht als vier Einzelbilder. In der App gibt es Entscheidungsliste („Heute entscheiden“), Rechnungsreife, Geldkalender und Preis-Feedback als Übersicht und Hilfe für den Pilot ab Januar 2027: Hinweise aus Ihren Daten, keine Garantie, dass Geld kommt oder ein Preis passt. Eine Rechnung, die Sie unten in der Rechnungsreife stellen, erscheint sofort im Geldkalender und verändert die Prognose. Ein fehlender Verlustgrund wird oben zur Entscheidung.</span>
           <span>Alles rechnet mit erfundenen Beispieldaten, in Ihrem Browser. Ihre Klicks bleiben auf diesem Gerät gespeichert (localStorage) und gehen an keinen Server. „Beispiel zurücksetzen“ steht in jeder Ansicht.</span>
         </p>
         <div class="btn-row" style="margin-top:22px">
@@ -165,19 +165,19 @@
           <li class="nk-idee ist-gebaut">
             <span class="nr" aria-hidden="true">2</span>
             <b>Geldkalender je Kunde</b>
-            <p>Jede offene Rechnung bekommt ein erwartetes Zahldatum aus dem Zahlungsverhalten <em>dieses</em> Kunden – nicht aus einer allgemeinen Frist.</p>
+            <p>Jede offene Rechnung bekommt ein erwartetes Zahldatum aus dem bisherigen Zahlungsverhalten <em>dieses</em> Kunden – eine Schätzung als Planungshilfe, keine Zusage.</p>
             <span class="was"><a href="#p2">Prototyp ansehen →</a></span>
           </li>
           <li class="nk-idee ist-gebaut">
             <span class="nr" aria-hidden="true">3</span>
             <b>Rechnungsreife-Ampel</b>
-            <p>Was fehlt, bis die Rechnung raus kann: Unterschrift, Stunden, Material, Fotos. Mit dem Betrag, der daran hängt.</p>
+            <p>Übersicht, was bis zur Rechnung wahrscheinlich noch fehlt: Unterschrift, Stunden, Material, Fotos. Mit dem Betrag, der daran hängt – ein Hinweis, keine Prüfung mit Garantie.</p>
             <span class="was"><a href="#p3">Prototyp ansehen →</a></span>
           </li>
           <li class="nk-idee ist-gebaut">
             <span class="nr" aria-hidden="true">4</span>
             <b>Preis-Feedback aus verlorenen Angeboten</b>
-            <p>Verlustgrund erfassen und den genannten Wettbewerberpreis danebenlegen: Wo sind wir wirklich zu teuer, wo war der Preis nur eine Ausrede?</p>
+            <p>Verlustgrund erfassen und den genannten Wettbewerberpreis danebenlegen: Wo sind wir wirklich zu teuer, wo war der Preis nur eine Ausrede? Eine Auswertung als Hilfe – sie ersetzt keine eigene Preisentscheidung.</p>
             <span class="was"><a href="#p4">Prototyp ansehen →</a></span>
           </li>
           <li class="nk-idee">
@@ -264,8 +264,8 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow plain">Prototyp 2 · Geldkalender</span>
-          <h2 id="p2-titel">Wann das Geld wirklich kommt.</h2>
-          <p>Nicht die Zahlungsfrist, sondern das Verhalten: Jeder Kunde bekommt sein eigenes erwartetes Zahldatum aus seinen letzten Rechnungen. Daraus entsteht eine Summe, auf die Sie planen können – und ein Betrag, der unsicher ist.</p>
+          <h2 id="p2-titel">Wann das Geld voraussichtlich kommt.</h2>
+          <p>Nicht die Zahlungsfrist, sondern das Verhalten: Jeder Kunde bekommt sein eigenes erwartetes Zahldatum aus seinen letzten Rechnungen. Daraus entsteht eine Summe, mit der Sie vorsichtig planen können – und ein Betrag, der unsicher ist. Das ist eine Schätzung aus bisherigen Zahlungen, keine Garantie.</p>
         </div>
         <div class="nk-screen">
           <div class="nk-screen-kopf"><b>Geldkalender</b><span>offene Rechnungen · Beispieldaten</span></div>
@@ -273,7 +273,7 @@
             <div class="nk-kpi">
               <div><b id="nk-g-offen">0 €</b><small>offen gesamt</small></div>
               <div><b id="nk-g-erwartet">0 €</b><small>erwartet, nach Wahrscheinlichkeit</small></div>
-              <div><b id="nk-g-sicher">0 €</b><small>davon sicher verfügbar</small></div>
+              <div><b id="nk-g-sicher">0 €</b><small>davon vorsichtig geplant</small></div>
             </div>
             <div class="nk-regler">
               <label for="nk-abschlag"><span>Sicherheitsabschlag</span> <output id="nk-abschlag-aus">10 %</output></label>
@@ -297,7 +297,7 @@
         <div class="section-head">
           <span class="eyebrow plain">Prototyp 3 · Rechnungsreife</span>
           <h2 id="p3-titel">Fertig gearbeitet ist nicht fertig abgerechnet.</h2>
-          <p>Jeder Auftrag zeigt, was bis zur Rechnung fehlt. Nehmen Sie ein Häkchen weg und sehen Sie, wie aus „kann heute raus“ ein blockierter Betrag wird – und wie der Fall oben in der Entscheidungsliste auftaucht.</p>
+          <p>Jeder Auftrag zeigt als Übersicht, was bis zur Rechnung wahrscheinlich noch fehlt. Nehmen Sie ein Häkchen weg und sehen Sie, wie aus „kann heute raus“ ein blockierter Betrag wird – und wie der Fall oben in der Entscheidungsliste auftaucht.</p>
         </div>
         <div class="nk-screen">
           <div class="nk-screen-kopf"><b>Rechnungsreife</b><span>Aufträge · Beispieldaten</span></div>
@@ -361,7 +361,7 @@
           <h2 id="grenzen-titel">Was diese Seite nicht ist.</h2>
         </div>
         <ul class="checklist" style="max-width:80ch">
-          <li><span><strong>Kein Produkt, ein Prototyp.</strong> Die vier Ansichten <em>auf dieser Seite</em> laufen im Browser mit erfundenen Daten. Sie rechnen echt und greifen aufeinander zu, aber sie kennen kein Konto und keine Datenbank. Das Programm selbst (Kundario, unter „App“) hat Anmeldung und Datenbank – es ist nur noch nicht allgemein verfügbar, sondern im Aufbau.</span></li>
+          <li><span><strong>Diese Seite ist ein Prototyp.</strong> Die vier Ansichten <em>auf dieser Seite</em> laufen im Browser mit erfundenen Daten. In der App sind Rechnungsreife, Geldkalender und Preis-Feedback als Übersicht und Hilfe vorhanden (Pilot ab Januar 2027) – Hinweise aus Ihren Daten, keine Garantie für Zahlungseingang oder Preis. Sie rechnen echt und greifen aufeinander zu, aber sie kennen kein Konto und keine Datenbank. Das Programm selbst (Kundario, unter „App“) hat Anmeldung und Datenbank – es ist nur noch nicht allgemein verfügbar, sondern im Aufbau.</span></li>
           <li><span><strong>Keine neue Idee um der Idee willen.</strong> Vier der zehn sind gebaut, sechs stehen mit Quartal dabei. Wenn sich eine als unbrauchbar erweist, fällt sie raus – auch das gehört zu einer Gründung.</span></li>
           <li><span><strong>Keine Behauptung über Wettbewerber.</strong> „Haben die anderen nicht“ bezieht sich auf die öffentlichen Funktionslisten und Preisseiten, die ich am 28.11.2026 gelesen habe. Was intern in Arbeit ist, weiß ich nicht. <a href="vergleich.html">Der Vergleich mit Quelle und Datum</a></span></li>
           <li><span><strong>Kein Ersatz für die Grundfunktionen.</strong> Anfragen, Angebote, Aufträge, Baustellen, Rechnungen und Zahlungen müssen zuerst funktionieren. Diese zehn kommen obendrauf.</span></li>
@@ -431,7 +431,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© <span data-year>2026</span> <span data-site="name">Kundario</span></span>
+        <span>© <span data-year>2026</span> <span data-site="name">Kundario</span> – Alle Rechte vorbehalten</span>
         <span>Keine Cookies. Kein Tracking.</span>
       </div>
     </div>
@@ -443,7 +443,7 @@
   <noscript><p style="padding:16px 20px">Die vier Prototypen brauchen JavaScript. Die Beschreibung der Ideen steht auch ohne JavaScript auf dieser Seite.</p></noscript>
 
   <script src="config.js?v=20261128-01"></script>
-  <script src="js/main.js?v=20261128-01"></script>
+  <script src="js/main.js?v=20261227-35"></script>
   <script src="js/listen.js?v=20261128-01"></script>
 </body>
 </html>

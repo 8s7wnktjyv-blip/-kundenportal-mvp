@@ -14,8 +14,8 @@
 :root:not([data-theme="dark"]) body.app-body {
   --bg: #FFFFFF; --surface: #FFFFFF; --soft: #EEF0F3; --sunken: #E9ECF0; --seite: #F4F5F7;
   --line: #E3E6EA; --line-strong: #CDD2D8;
-  --text: #111418; --text-2: #3F4750; --muted: #6B737D; --faint: #8A929B;
-  --signal: #C2410C; --signal-dark: #A3360A; --signal-hover: #A3360A; --on-signal: #FFFFFF;
+  --text: #111418; --text-2: #3F4750; --muted: #525B65; --faint: #5F6872;
+  --signal: #A83A08; --signal-dark: #8F3106; --signal-hover: #8F3106; --on-signal: #FFFFFF;
   --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
   --kritisch: #C62828; --kritisch-soft: #FDECEC; --heute: #B45309; --heute-soft: #FEF3E2;
   --laeuft: #1D4ED8; --laeuft-soft: #E8EEFD; --erledigt: #15803D; --erledigt-soft: #E8F5EC;

@@ -258,7 +258,7 @@
     }
     // Erledigen und Wiedervorlage macht die Datenbank in einem Schritt (Migration 016)
     var e = await DB.rpc("frist_erledigen", { p_frist: f.id, p_datum: d.erledigt_am, p_nachweis: dname });
-    if (pfad) await K.neu("frist_nachweise", { frist_id: f.id, name: dname, pfad: pfad, typ: datei.type || null, groesse: datei.size || null }).catch(function () { /* Nachweis bleibt in der Frist vermerkt */ });
+    if (pfad) await K.neu("frist_nachweise", { frist_id: f.id, name: dname, pfad: pfad, typ: datei.type || null, groesse: datei.size || null }).catch(function (e) { U.toast("Der Nachweis ist an der Frist vermerkt, konnte aber nicht in die Dokumentenliste übernommen werden: " + ((e && e.message) || e), "fehler"); });
     U.toast(e && e.naechste ? "Erledigt. Nächste Frist angelegt." : "Erledigt."); K.neuLaden();
   };
   K.aktion.fristNachweis = async function (el) {

@@ -50,25 +50,28 @@
   V.plantafel = async function () {
     var mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7)); mon.setDate(mon.getDate() + (+(sessionStorage.getItem("pt-woche") || 0)) * 7);
     var ende = new Date(mon.getTime() + 7 * 864e5), alle = await K.liste("termine", { sortiere: "beginn.asc" });
-    var t = alle.filter(function (x) { var b = new Date(x.beginn); return b >= mon && b < ende; });
-    var team = K.ctx.team.filter(function (m) { return m.aktiv; }), tage = []; for (var i = 0; i < 6; i++) tage.push(new Date(mon.getTime() + i * 864e5));
+    /* Auch mehrtägige Termine, die in die Woche hineinragen, und der Sonntag. */
+    var t = alle.filter(function (x) { var b = new Date(x.beginn), e = x.ende ? new Date(x.ende) : new Date(b.getTime() + 36e5); return b < ende && e > mon; });
+    var team = K.ctx.team.filter(function (m) { return m.aktiv; }), tage = []; for (var i = 0; i < 7; i++) tage.push(new Date(mon.getTime() + i * 864e5));
+    var darfSchreiben = K.ctx.ich.rolle !== "monteur";   // Montagekraft sieht die Tafel, plant aber nicht um
     var modus = sessionStorage.getItem("pt-modus") === "1", wahl = K._ptWahl || {}, woche = +((((K.ctx.betrieb.kalkulation || {}).eingaben) || {}).woche) || 40;
     var heute = U.isoTag(), au = K.darf("auftraege") ? await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit"] }, sortiere: "nr.asc" }) : [];
     var geplant = {}; alle.forEach(function (x) { if (x.auftrag_id && U.isoTag(x.beginn) >= heute) geplant[x.auftrag_id] = 1; });
     var offenAu = au.filter(function (a) { return !geplant[a.id]; });
     var zelle = function (m, d) {
-      var iso = U.isoTag(d), l = t.filter(function (x) { return U.isoTag(x.beginn) === iso && (x.mitarbeiter || []).indexOf(m.user_id) > -1; }), weg = l.filter(istAbwesend), konf = K.ptKonflikte(l), arbeit = l.filter(function (x) { return !istAbwesend(x); });
+      var iso = U.isoTag(d), tagAnfang = new Date(iso + "T00:00"), tagEnde = new Date(tagAnfang.getTime() + 864e5);
+      var l = t.filter(function (x) { var b = new Date(x.beginn), e = x.ende ? new Date(x.ende) : new Date(b.getTime() + 36e5); return b < tagEnde && e > tagAnfang && (x.mitarbeiter || []).indexOf(m.user_id) > -1; }), weg = l.filter(istAbwesend), konf = K.ptKonflikte(l), arbeit = l.filter(function (x) { return !istAbwesend(x); });
       var warn = weg.length && arbeit.length;
       return '<td data-drop data-m="' + m.user_id + '" data-tag="' + iso + '" class="' + (weg.length ? "abwesend " : "") + (warn || Object.keys(konf).length ? "konflikt" : "") + '">' +
         weg.map(function (x) { return '<a class="pt-weg" href="#/kalender/' + x.id + '">' + h(x.titel) + "</a>"; }).join("") +
-        arbeit.map(function (x) { return '<a class="pt-t art-' + x.art + (konf[x.id] ? " pt-konf" : "") + (wahl.t === x.id ? " gewaehlt" : "") + '" draggable="true" data-t="' + x.id + '" data-von="' + m.user_id + '" href="#/kalender/' + x.id + '"><b>' + U.zeit(x.beginn) + "</b> " + h(x.titel) + (konf[x.id] ? ' <span class="pill rot">Überschneidung</span>' : "") + "</a>"; }).join("") +
-        (warn ? '<span class="pill rot">abwesend</span>' : "") + (modus && (wahl.t || wahl.au) ? '<span class="pt-ziel">hierher</span>' : "") + "</td>";
+        arbeit.map(function (x) { var mehrtaegig = x.ende && U.isoTag(x.beginn) !== U.isoTag(new Date(new Date(x.ende).getTime() - 1)); return '<a class="pt-t art-' + x.art + (konf[x.id] ? " pt-konf" : "") + (wahl.t === x.id ? " gewaehlt" : "") + '"' + (darfSchreiben ? ' draggable="true"' : "") + ' data-t="' + x.id + '" data-von="' + m.user_id + '" href="#/kalender/' + x.id + '"><b>' + U.zeit(x.beginn) + "</b> " + h(x.titel) + (mehrtaegig ? ' <span class="pill info">mehrtägig bis ' + U.datum(x.ende) + "</span>" : "") + (konf[x.id] ? ' <span class="pill rot">Überschneidung</span>' : "") + "</a>"; }).join("") +
+        (warn ? '<span class="pill rot">abwesend</span>' : "") + (modus && darfSchreiben && (wahl.t || wahl.au) ? '<button type="button" class="pt-ziel-btn" data-pt-ziel aria-label="Hierher verschieben: ' + h(m.name) + ", " + U.datum(iso) + '">hierher</button>' : "") + "</td>";
     };
     var last = function (m) { return Math.round(t.filter(function (x) { return (x.mitarbeiter || []).indexOf(m.user_id) > -1 && !istAbwesend(x); }).reduce(function (s, x) { return s + std(x); }, 0) * 10) / 10; };
     var offenT = t.filter(function (x) { return !(x.mitarbeiter || []).length; });
     return K.kopf("Plantafel", modus ? "Verschieben: Erst einen Termin oder Auftrag antippen, dann das Feld, wohin er soll." : "Wer ist wann wo? Termine auf andere Mitarbeiter oder Tage ziehen. Am Handy: „Verschieben“ antippen.",
         '<button class="btn btn-outline" data-a="ptWoche" data-n="-1">‹ Woche</button><button class="btn btn-outline" data-a="ptWoche" data-n="0">Heute</button><button class="btn btn-outline" data-a="ptWoche" data-n="1">Woche ›</button>' +
-        '<button class="btn ' + (modus ? "btn-signal" : "btn-outline") + '" data-a="ptModus" aria-pressed="' + modus + '">' + (modus ? "Verschieben beenden" : "Verschieben") + '</button><button class="btn btn-outline" data-a="ptAbwesend">Abwesenheit</button><button class="btn btn-signal" data-a="terminNeu">Neuer Termin</button>') +
+        (darfSchreiben ? '<button class="btn ' + (modus ? "btn-signal" : "btn-outline") + '" data-a="ptModus" aria-pressed="' + modus + '">' + (modus ? "Verschieben beenden" : "Verschieben") + '</button><button class="btn btn-outline" data-a="ptAbwesend">Abwesenheit</button><button class="btn btn-signal" data-a="terminNeu">Neuer Termin</button>' : '<span class="pill">Nur ansehen</span>')) +
       '<div class="tabelle plantafel' + (modus ? " pt-modus" : "") + '"><table><thead><tr><th>Mitarbeiter</th>' + tage.map(function (d) { return "<th" + (U.isoTag(d) === heute ? ' class="heute"' : "") + ">" + d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         team.map(function (m) { var l = last(m), p = Math.round(l / woche * 100); return "<tr><th>" + h(m.name) + "<br><small>" + h(K.rolleName[m.rolle]) + '</small><span class="pt-last' + (p > 100 ? " voll" : "") + '" title="verplant">' + U.zahlText(l) + " / " + woche + ' Std.<i style="width:' + Math.min(100, p) + '%"></i></span></th>' + tage.map(function (d) { return zelle(m, d); }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" +
       '<div class="raster-2">' + (offenAu.length ? '<section class="karte"><h2>Noch nicht eingeplant</h2><p class="still">Aufträge ohne kommenden Termin. In die Tafel ziehen' + (modus ? " oder antippen und dann ein Feld wählen" : "") + '.</p><ul class="liste pt-auftraege">' +
@@ -77,6 +80,7 @@
   };
   K.aktion.ptModus = function () { var an = sessionStorage.getItem("pt-modus") === "1"; sessionStorage.setItem("pt-modus", an ? "0" : "1"); K._ptWahl = null; K.neuLaden(); };
   K.ptVerschieben = async function (tid, von, tag, m) {
+    if (K.ctx.ich.rolle === "monteur") throw new Error("Die Plantafel kann nur Büro, Außendienst und Geschäftsführung ändern.");
     var t = await DB.eins("termine", tid), alt = new Date(t.beginn), neu = new Date(tag + "T" + ("0" + alt.getHours()).slice(-2) + ":" + ("0" + alt.getMinutes()).slice(-2)), dauer = t.ende ? new Date(t.ende) - alt : 0;
     var ma = (t.mitarbeiter || []).filter(function (x) { return x !== von; }); if (ma.indexOf(m) < 0) ma.push(m);
     await DB.aendern("termine", t.id, { beginn: neu.toISOString(), ende: dauer ? new Date(neu.getTime() + dauer).toISOString() : null, mitarbeiter: ma });
@@ -84,11 +88,17 @@
     U.toast("Termin verschoben.");
   };
   K.ptEinplanen = async function (auId, tag, m) {
+    if (K.ctx.ich.rolle === "monteur") throw new Error("Die Plantafel kann nur Büro, Außendienst und Geschäftsführung ändern.");
     var a = await DB.eins("auftraege", auId), b = new Date(tag + "T07:30"), e = new Date(tag + "T16:00");
     await K.neu("termine", { auftrag_id: a.id, kunde_id: a.kunde_id || null, art: "ausfuehrung", titel: a.titel, beginn: b.toISOString(), ende: e.toISOString(), ort: a.ort || null, mitarbeiter: [m], kunde_sichtbar: true });
     await K.verlauf("auftrag", a.id, "Eingeplant am " + U.datum(b) + " (" + K.mitgliedName(m) + ")");
     U.toast("Eingeplant von 7:30 bis 16:00 Uhr. Uhrzeit können Sie im Termin ändern.");
   };
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || K.aktView !== "plantafel") return;
+    if (K._ptWahl) { K._ptWahl = null; K.neuLaden(); }
+    else if (sessionStorage.getItem("pt-modus") === "1") { sessionStorage.setItem("pt-modus", "0"); K.neuLaden(); }
+  });
   // Tippen statt Ziehen (Handy) – nur im Verschieben-Modus
   document.addEventListener("click", function (e) {
     var tafel = e.target.closest(".plantafel, .pt-auftraege, .pt-frei"); if (!tafel || sessionStorage.getItem("pt-modus") !== "1" || K.aktView !== "plantafel") return;

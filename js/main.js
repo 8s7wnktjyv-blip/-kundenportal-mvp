@@ -20,9 +20,19 @@
      <span data-site="phone"></span>      → Text wird ersetzt
      <a data-site-link="phone"></a>       → Anruf-Link (tel:)
      <a data-site-link="email"></a>       → E-Mail-Link (mailto:)        */
+  var istPlatzhalter = function (v) { return !v || /^\[.*\]$/.test(String(v).trim()); };
   document.querySelectorAll("[data-site]").forEach(function (el) {
     var key = el.getAttribute("data-site");
-    if (site[key]) el.textContent = site[key];
+    if (site[key] && !istPlatzhalter(site[key])) el.textContent = site[key];
+    else if (istPlatzhalter(site[key])) {
+      /* Noch keine echten Kontaktdaten eingetragen: Platzhalter wie
+         [Telefon] nie anzeigen. Listenpunkte ausblenden, sonst ehrlich
+         auf den Kontaktweg verweisen. */
+      var li = el.closest("li");
+      if (li) li.hidden = true;
+      else if (key === "phone" || key === "email") el.textContent = "wird noch bekannt gegeben";
+      else el.textContent = "";
+    }
   });
 
   /* Logo-Buchstabe = erster Buchstabe des Namens aus config.js */
@@ -30,8 +40,22 @@
 
   document.querySelectorAll("[data-site-link]").forEach(function (el) {
     var key = el.getAttribute("data-site-link");
-    if (key === "phone" && site.phoneLink) el.setAttribute("href", "tel:" + site.phoneLink);
-    if (key === "email" && site.email) el.setAttribute("href", "mailto:" + site.email);
+    if (key === "phone" && !istPlatzhalter(site.phoneLink)) el.setAttribute("href", "tel:" + site.phoneLink);
+    else if (key === "email" && !istPlatzhalter(site.email)) el.setAttribute("href", "mailto:" + site.email);
+    else if (key === "phone" || key === "email") {
+      var li2 = el.closest("li");
+      if (li2) li2.hidden = true;
+      else if (el.classList.contains("btn")) {
+        if (/(^|\/)kontakt\.html$/.test(location.pathname)) { el.hidden = true; }
+        else { el.setAttribute("href", "kontakt.html#termin"); el.textContent = "Kontakt aufnehmen"; }
+      }
+      else {
+        /* Platzhalter ist kein Link: keine Link-Optik, kein href auf sich selbst. */
+        el.removeAttribute("href"); el.removeAttribute("target");
+        el.classList.add("platzhalter-kontakt"); el.setAttribute("aria-disabled", "true");
+        el.textContent = "wird noch bekannt gegeben";
+      }
+    }
   });
 
   /* 1b. Aktuelle Seite im Menü markieren --------------------------------
@@ -250,8 +274,10 @@
     I.wa = '<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/>';
     I.termin = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
     var waOk = /^\d{8,15}$/.test(String(site.whatsapp || ""));
+    var telOk = /^tel:/.test(tel), buchbar = !!String(site.bookingUrl || "").trim();
     var punkte = [["index.html", "Start", "start"], ["demo.html", "Demo", "demo"], ["preise.html", "Preise", "preise"],
-      waOk ? ["https://wa.me/" + site.whatsapp, "WhatsApp", "wa"] : [tel, "Anrufen", "tel"], ["kontakt.html#termin", "Termin", "termin"]];
+      waOk ? ["https://wa.me/" + site.whatsapp, "WhatsApp", "wa"] : telOk ? [tel, "Anrufen", "tel"] : ["kontakt.html", "Kontakt", "kontakt"],
+      buchbar ? ["kontakt.html#termin", "Termin", "termin"] : ["angebots-check.html", "Check", "termin"]];
     var bar = document.createElement("nav");
     bar.className = "site-tabbar";
     bar.setAttribute("aria-label", "Schnellzugriff");
@@ -273,6 +299,17 @@ document.addEventListener("click", function (e) {
   "use strict";
   var site = window.SITE || {};
   var leer = function (v) { return !v || /^\[.*\]$/.test(String(v).trim()); };
+  /* CTA-Sackgasse vermeiden: Solange keine echte Buchung/Kontaktdaten
+     hinterlegt sind, führen „Termin buchen“-Knöpfe ehrlich zum Angebots-Check
+     statt auf eine Kontaktseite mit Platzhaltern. */
+  if (leer(site.bookingUrl) && leer(site.email)) {
+    document.querySelectorAll('a[href="kontakt.html#termin"], a[href$="kontakt.html#termin"]').forEach(function (a) {
+      a.setAttribute("href", "angebots-check.html");
+      a.setAttribute("data-cta-umlenkung", "1");
+      if (/termin buchen|gemeinsam prüfen|termin/i.test(a.textContent) && a.textContent.trim().length < 40) a.textContent = a.closest(".nav-cta") ? "Angebots-Check" : a.textContent.replace(/Termin buchen/i, "Angebots-Check starten").replace(/Gemeinsam prüfen/i, "Angebots-Check starten");
+      a.title = "Terminbuchung folgt mit den echten Kontaktdaten – der Angebots-Check geht schon jetzt.";
+    });
+  }
 
   /* Foto: ersetzt die Platzhalter, sobald in config.js ein Foto steht */
   if (!leer(site.photo)) {
@@ -376,7 +413,7 @@ document.addEventListener("click", function (e) {
   var els = document.querySelectorAll("main .section-head, main .card, main .vorteil, main .f-grid, main .vn, main .kennzahlen, main .rundgang, main .dark-block, main .final-cta, main .price-card, main .feature, main .faq, main .mock-wrap, main .rr-box, main .rr-kachel, main .start-card, main .start-check, main .start-ablauf, main .rr-teaser");
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("rein"); io.unobserve(en.target); } });
-  }, { rootMargin: "0px 0px -6% 0px" });
+  }, { rootMargin: "0px 0px 12% 0px" });
   els.forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
 })();
 

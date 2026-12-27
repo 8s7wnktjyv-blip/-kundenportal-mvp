@@ -49,7 +49,7 @@
           { "@type": "Question", "name": "Ist dieser Vergleich unabhängig?",
             "acceptedAnswer": { "@type": "Answer", "text": "Er ist von Hand geschrieben, ohne Gegenleistung und ohne bezahlte Platzierung. Alle Angaben zu den anderen Anbietern stammen von deren eigenen Start- und Preisseiten, gelesen am 28. November 2026, und sind verlinkt. Wo ein anderer Anbieter vorne liegt, steht das ausdrücklich auf der Seite." } },
           { "@type": "Question", "name": "Was ist im Kundario-Preis enthalten?",
-            "acceptedAnswer": { "@type": "Answer", "text": "249 € netto im Monat enthalten alle Funktionen und zwei Büro-Nutzer. Weitere Büro-Nutzer kosten je 49 €, Außendienst-Nutzer je 59 € und Montagekräfte je 19 €; die ersten zwei Montagekräfte sind kostenlos. Die Selbsteinrichtung mit Assistent ist kostenlos, die Einrichtung über einen Vertriebspartner kostet einmalig 750 €." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "Start kostet 39 €, Pro 249 € netto im Monat. In Start sind 1 Büro-Nutzer und 2 Montagekräfte enthalten, in Pro 3 Büro-Nutzer, 10 Montagekräfte und alle verfügbaren Funktionen (Start enthält den Kern). Geplante Funktionen wie KI-Vorprüfung und WhatsApp-Anbindung sind nicht Teil des heutigen Leistungsumfangs. Jeder weitere Büro-Nutzer kostet 39 €, jede weitere Montagekraft 12 €. Die Selbsteinrichtung mit Assistent ist kostenlos, die Einrichtung über einen Vertriebspartner kostet einmalig 750 €; bei Jahreszahlung entfallen zwei Monatsbeiträge." } },
           { "@type": "Question", "name": "Sind die Preise der anderen Anbieter aktuell?",
             "acceptedAnswer": { "@type": "Answer", "text": "Stand 28. November 2026. Aktionen wie Black Week sind als Aktionspreis gekennzeichnet, die Listenpreise stehen daneben. Preise ändern sich – bitte prüfen Sie sie auf der Seite des Anbieters." } },
           { "@type": "Question", "name": "Welche Anbieter fehlen im Vergleich?",
@@ -79,8 +79,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kundario">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261129-01">
-  <link rel="stylesheet" href="css/site-design.css?v=20261129-01">
+  <link rel="stylesheet" href="css/style.css?v=20261227-35">
+  <link rel="stylesheet" href="css/site-design.css?v=20261227-35">
   <link rel="stylesheet" href="css/vergleich.css?v=20261128-01">
 </head>
 <body>
@@ -124,10 +124,10 @@
     <section class="page-hero">
       <div class="container">
         <span class="eyebrow">Vergleich</span>
-        <h1>Handwerkersoftware im Vergleich – <span class="mark">mit Quelle und Datum.</span></h1>
+        <h1>Handwerker-Software im Vergleich – <span class="mark">mit Quelle und Datum.</span></h1>
         <p class="lead">HERO OS Plus, plancraft, ToolTime und Meisterwerk sind gute Programme mit Zehntausenden Betrieben. Hier stehen sie neben Kundario – mit den Preisen, die sie selbst veröffentlichen, und mit den Zeilen, in denen sie vorne liegen.</p>
         <p class="vk-stand">
-          <span><b>Wettbewerber-Stand: 28. November 2026.</b> Die Angaben zu den anderen Anbietern stammen von deren eigenen Start- und Preisseiten und sind unten verlinkt. Kundario-Preise: Stand 1. Dezember 2026.</span>
+          <span><b>Kostenbeispiele: Stand 27. Dezember 2026</b> (Listenpreise der Anbieter, unten mit Quellen und Rechenweg). Die Anbieter-Karten darunter wurden am 28. November 2026 gelesen; dort genannte Aktionspreise können inzwischen abgelaufen sein.</span>
           <span>Aktionen (Black Week, Rabatt bei langer Laufzeit) sind ausdrücklich als <b>Aktionspreis</b> gekennzeichnet, der Listenpreis steht daneben. Preise ändern sich – prüfen Sie sie beim Anbieter.</span>
           <span>Es gibt keine bezahlte Platzierung und keine Angabe, die hier nicht gelesen wurde. Wenn eine Zahl fehlt, steht <b>k.&nbsp;A.</b> (keine Angabe auf Start- oder Preisseite) und nicht eine Schätzung.</span>
         </p>
@@ -147,9 +147,9 @@
         </div>
         <div class="vk-kurz">
           <div class="vk-kurz-karte">
-            <b>249 € im Monat. Alle Funktionen inklusive.</b>
-            <p>Im Grundpreis sind zwei Büro-Nutzer enthalten. Weitere Büro-Nutzer kosten 49 €, Außendienst 59 € und Montagekräfte 19 € pro Monat; die ersten zwei Montagekräfte sind kostenlos.</p>
-            <a class="sc-link" href="#kosten">Das Rechenbeispiel ansehen →</a>
+            <b>Start 39 €, Pro 249 € im Monat.</b>
+            <p>Start 39 € mit 1 Büro-Nutzer und 2 Montagekräften (Kern); Pro 249 € mit 3 Büro-Nutzern, 10 Montagekräften und allen verfügbaren Funktionen. Jeder weitere Büro-Nutzer 39 €, jede weitere Montagekraft 12 €; bei Jahreszahlung zwei Monate gratis. Die Rolle „Außendienst“ entfällt – jede Kraft mit Büroarbeit zählt als Büro-Nutzer.</p>
+            <a class="sc-link" href="#kosten">Die Kostenbeispiele ansehen →</a>
           </div>
           <div class="vk-kurz-karte ist">
             <span class="vk-kurz-tag">Einrichtung nach Wunsch</span>
@@ -254,7 +254,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow plain">Die Tabelle</span>
-          <h2 id="tab-titel">Zeile für Zeile, mit Beleg.</h2>
+          <h2 id="tab-titel">Zeile für Zeile, mit Beleg – inklusive Datenexport und Fairness.</h2>
           <p>Kundario in der ersten Spalte, danach die vier Wettbewerber. Preise netto zzgl. USt.; „Aktion“ heißt: an eine Aktion oder eine lange Laufzeit gebunden.</p>
         </div>
         <p class="vk-scroll">Tabelle seitlich schieben, um alle Spalten zu sehen.</p>
@@ -263,15 +263,15 @@
             <thead><tr><th></th><th class="vg-wir">Kundario</th><th>HERO (OS / OS Plus)</th><th>plancraft</th><th>ToolTime</th><th>Meisterwerk</th></tr></thead>
             <tbody>
               <tr><th>Für wen</th><td class="vg-wir">Betriebe, die Handwerk und Büro in einem Programm führen wollen</td><td>wachsende Betriebe, mehrere Standorte, Partner-Netzwerke</td><td>1–10+ Mitarbeiter mit viel Baustelle</td><td>1–10 Mitarbeiter, einfacher Einstieg</td><td>1–50 Mitarbeiter, viele Service- und Wartungsaufträge</td></tr>
-              <tr><th>Einstiegspreis je Monat</th><td class="vg-wir">249 €, alle Funktionen und 2 Büro-Nutzer inklusive</td><td>ab 69 € (Select) · 119 € (OS) · 299 € (OS Plus)<small>Aktion 55,20 / 105,20 / 285,20 €</small></td><td>59,90 €<small>Aktion 44,93 €, jährliche Vorauszahlung</small></td><td>79 € (Solo) · 145 € für 5<small>Aktion 55 € / 105 €</small></td><td>59 € Jahresabo (73 € monatlich)<small>zzgl. 25 € für Angebote &amp; Rechnungen</small></td></tr>
+              <tr><th>Einstiegspreis je Monat</th><td class="vg-wir">Start 39 € (Kern), Pro 249 €; in Pro alle verfügbaren Funktionen, 3 Büro-Nutzer und 10 Montagekräfte</td><td>ab 69 € (Select) · 119 € (OS) · 299 € (OS Plus)<small>Aktion 55,20 / 105,20 / 285,20 €</small></td><td>59,90 €<small>Aktion 44,93 €, jährliche Vorauszahlung</small></td><td>79 € (Solo) · 145 € für 5<small>Aktion 55 € / 105 €</small></td><td>59 € Jahresabo (73 € monatlich)<small>zzgl. 25 € für Angebote &amp; Rechnungen</small></td></tr>
               <tr><th>Einrichtung</th><td class="vg-wir">Mit Assistent kostenlos selbst; über Vertriebspartner einmalig 750 €</td><td>Einrichtungstermin inklusive; bei OS Plus Implementierungsservice kostenpflichtig</td><td>Einrichtungstermin nur im Premium-Paket, Migration über den Vertrieb</td><td>Schulung 249 € und CSV-Import 99 € einmalig</td><td>kostenlose Einführung inklusive</td></tr>
-              <tr><th>Mindestlaufzeit</th><td class="vg-wir">12 Monate (18 mit Förderung)</td><td>24 Monate für den Rabatt</td><td>jährliche Vorauszahlung für den Rabatt, weitere Laufzeiten wählbar</td><td>12 Monate</td><td>monatlich kündbar</td></tr>
+              <tr><th>Laufzeit</th><td class="vg-wir">im Angebot festgelegt</td><td>24 Monate für den Rabatt</td><td>jährliche Vorauszahlung für den Rabatt, weitere Laufzeiten wählbar</td><td>12 Monate</td><td>monatlich kündbar</td></tr>
               <tr><th>Preis steht ohne Gespräch</th><td class="vg-wir">ja, mit Preisrechner</td><td>ja</td><td>ja</td><td>ja</td><td>ja</td></tr>
               <tr><th>Streng ohne Aktion</th><td class="vg-wir">ja, ein Listenpreis ohne Rabatt</td><td>nein, 20 % an 24 Monate gebunden</td><td>nein, Black Week mit Countdown</td><td>nein, Black Week mit Countdown</td><td>ja, keine Streichpreise</td></tr>
               <tr><th>Produkt ansehen ohne Konto</th><td class="vg-wir">ja, Demo ohne Anmeldung</td><td>nein, Formular mit Firma und Telefon</td><td>nein, Registrierung mit E-Mail und Passwort</td><td>nein, Formular für den Test</td><td>nein, Registrierung</td></tr>
-              <tr><th>Anfragen aus Telefon, E-Mail, WhatsApp</th><td class="vg-wir">an einem Ort, vorgeprüft, keine Kosten je Anfrage<small>im Pilot angebunden</small></td><td>k. A. auf Start-/Preisseite</td><td>k. A. auf Start-/Preisseite</td><td>KI-Telefonassistent als Zusatz 59 €/Monat</td><td>KI-Assistent „ab 0 €“, Telefon- und Planungsassistent ab 19 €</td></tr>
-              <tr><th>KI</th><td class="vg-wir">Vorprüfung der Anfragen geplant<small>Freigabe bleibt beim Betrieb</small></td><td>Command, Voice, Report, Copilot mit 14 Automationen</td><td>KI-Angebotserstellung</td><td>Assistant, Echo, Pay, Smart Scan</td><td>Planungsassistent ab 19 €, Kommunikationsassistent</td></tr>
-              <tr><th>Datenexport</th><td class="vg-wir">jederzeit komplett</td><td>Daten-Import als Service; Export k. A.</td><td>Excel- und DATEV-Export</td><td>DATEV als Zusatz 19 €/Monat</td><td>k. A. auf Start-/Preisseite</td></tr>
+              <tr><th>Anfragen aus Telefon, E-Mail, WhatsApp</th><td class="vg-wir">manuell oder per Anfrage-Link erfassen, Kanal als Etikett vermerkt, keine Kosten je Anfrage<small>WhatsApp-/E-Mail-Postfach und KI-Vorprüfung geplant (Integration erforderlich); automatische Eingangsbestätigung geplant</small></td><td>k. A. auf Start-/Preisseite</td><td>k. A. auf Start-/Preisseite</td><td>KI-Telefonassistent als Zusatz 59 €/Monat</td><td>KI-Assistent „ab 0 €“, Telefon- und Planungsassistent ab 19 €</td></tr>
+              <tr><th>KI</th><td class="vg-wir">Vorprüfung der Anfragen geplant, noch nicht ausgeliefert<small>heute prüft der Betrieb selbst; Freigabe bleibt beim Betrieb</small></td><td>Command, Voice, Report, Copilot mit 14 Automationen</td><td>KI-Angebotserstellung</td><td>Assistant, Echo, Pay, Smart Scan</td><td>Planungsassistent ab 19 €, Kommunikationsassistent</td></tr>
+              <tr><th>Datenexport</th><td class="vg-wir">Kern-Daten als CSV/JSON, Rechnungen als XML/PDF<small>Fotos/Dokumentdateien und einzelne Tabellen im Gesamt-Export noch nicht enthalten</small></td><td>Daten-Import als Service; Export k. A.</td><td>Excel- und DATEV-Export</td><td>DATEV als Zusatz 19 €/Monat</td><td>k. A. auf Start-/Preisseite</td></tr>
               <tr><th>Erfahrung anderer Betriebe</th><td class="vg-wir">2–3 Pilotbetriebe ab Januar 2027, noch keine Bewertungen</td><td>8.167+ Nutzer · ProvenExpert 4,42/5 (3.279)</td><td>40.000+ Handwerker · Google 4,9 (700+)</td><td>20.000+ Kunden · Google 4,7 (467)</td><td>8.000+ Handwerker · Google 4,8</td></tr>
               <tr><th>Auf dem Handy</th><td class="vg-wir">Montage-App für Tagesplan, Zeiten, Aufmaß, Regiebericht mit Unterschrift</td><td>App-Lizenz 17,60 € je weiterem Nutzer</td><td>mobile Nutzer 19,90 € (Aktion 14,93)</td><td>im Paket enthalten</td><td>App inklusive</td></tr>
             </tbody>
@@ -281,27 +281,47 @@
       </div>
     </section>
 
-    <!-- ================= RECHENBEISPIEL ================= -->
+    <!-- ================= KOSTENBEISPIELE ================= -->
     <section class="section" style="padding-top:0" id="kosten" aria-labelledby="kosten-titel">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow plain">Rechenbeispiel</span>
-          <h2 id="kosten-titel">Ein Betrieb: 1 Büro, 4 Monteure.</h2>
-          <p>Dieselbe Mannschaft, fünf Programme. Wettbewerber-Preise und Quellenstand: 28.11.2026. Kundario-Preise gemäß Stand 01.12.2026.</p>
+          <span class="eyebrow plain">Kostenbeispiele</span>
+          <h2 id="kosten-titel">Was dieselbe Mannschaft bei fünf Anbietern kostet.</h2>
+          <p>Zwei Besetzungen, jeweils mit Rechenweg. Alle Preise netto zzgl. MwSt. pro Monat, Listenpreise der Anbieter, Stand 27.12.2026. Einrichtung ist nicht eingerechnet. Aktionen, Rabatte für lange Laufzeiten und Add-ons können die Beträge verändern – prüfen Sie den Preis vor dem Abschluss beim Anbieter.</p>
         </div>
+
+        <h3 class="vk-kosten-titel">Beispiel 1: 1 Büro-Nutzer + 2 Montagekräfte</h3>
+        <p class="vk-scroll">Tabelle seitlich schieben, um alle Spalten zu sehen.</p>
         <div class="vg-wrap">
-          <table class="vg">
-            <thead><tr><th></th><th class="vg-wir">Kundario</th><th>plancraft Business</th><th>ToolTime TEAM</th><th>Meisterwerk</th><th>HERO Select</th></tr></thead>
+          <table class="vg vk-kosten">
+            <thead><tr><th>Anbieter</th><th>Rechenweg (Listenpreise)</th><th>Im Monat</th></tr></thead>
             <tbody>
-              <tr><th>Rechnung</th><td class="vg-wir">249 € Grundpreis + 2 × 19 € für Montagekräfte über den ersten zwei</td><td>44,93 € + 4 × 14,93 €</td><td>21 € × 5 Lizenzen</td><td>59 € + 2 × 15 € + 25 €</td><td>69 € + 4 × 17,60 €</td></tr>
-              <tr><th>Im Monat (Aktion)</th><td class="vg-wir">287 €</td><td>104,65 €</td><td>105 €</td><td>114 €</td><td>111,52 €<small>20 % bei 24 Monaten</small></td></tr>
-              <tr><th>Im Monat (Liste)</th><td class="vg-wir">287 €</td><td>139,50 €</td><td>145 €</td><td>114 €</td><td>139,40 €</td></tr>
-              <tr><th>Einmalig</th><td class="vg-wir">0 € selbst mit Assistent oder 750 € über Vertriebspartner</td><td>–</td><td>249 € Schulung, 99 € Import (wenn gebucht)</td><td>–</td><td>Implementierung erst ab OS Plus, Preis nicht genannt</td></tr>
+              <tr><th class="vg-wir">Kundario Start</th><td class="vg-wir">39 € (1 Büro-Nutzer + 2 Montagekräfte enthalten, Kern ohne Plantafel)</td><td class="vg-wir">39 €</td></tr>
+              <tr><th>HERO Select</th><td>69 € + 2 × 22 € App-Lizenz</td><td>113 €</td></tr>
+              <tr><th>plancraft Business</th><td>59,90 € (jährliche Zahlung) + 2 × 19,90 € mobil + 39,90 € Plantafel</td><td>139,60 €, rund 140 €</td></tr>
+              <tr><th>ToolTime Team</th><td>149 € Paket für bis zu 5 Nutzer (jährliche Zahlung)</td><td>149 €</td></tr>
+              <tr><th>Meisterwerk</th><td>59 € Basis im Jahresabo (3 Nutzer) + Kalender und Zeit je 6 € × 3 Nutzer + 25 € Angebote &amp; Rechnungen</td><td>120 €</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="note" style="margin-top:18px"><strong>Was das heißt:</strong> Für diese Mannschaft kostet Kundario 287 € im Monat. Der Grundpreis enthält alle Funktionen und zwei Büro-Nutzer; in diesem Beispiel kommen zwei kostenpflichtige Montagekräfte dazu. Die Selbsteinrichtung mit Assistent kostet nichts; über einen Vertriebspartner kostet sie einmalig 750 €. Die Preise der anderen Anbieter stehen daneben, jeweils mit dem angegebenen Aktions- oder Listenpreis.</p>
-        <p class="vk-klein" style="margin-top:10px">Wie gerechnet: Kundario 249 € Grundpreis mit allen Funktionen und 2 Büro-Nutzern, die ersten 2 Montagekräfte kostenlos, jede weitere 19 €. plancraft Business 1 Büro-Nutzer, 4 mobile Nutzer je 14,93 € (Aktion, jährliche Vorauszahlung). ToolTime TEAM bis 5 Mitarbeiter, 21 € je Lizenz (Aktion). Meisterwerk Basispaket mit 3 Benutzern, 2 weitere je 15 €, Modul Angebote &amp; Rechnungen 25 €. HERO Select 69 € mit 1 Lizenz, 4 App-Lizenzen je 17,60 €.</p>
+        <p class="vk-klein" style="margin-top:10px">Hinweis zum fairen Vergleich: Bei plancraft ist die Plantafel als Add-on eingerechnet, Kundario Start enthält keine Plantafel (erst Pro). Bei Meisterwerk sind die Module Kalender, Zeit sowie Angebote &amp; Rechnungen eingerechnet.</p>
+
+        <h3 class="vk-kosten-titel">Beispiel 2: 3 Büro-Nutzer + 10 Montagekräfte</h3>
+        <p class="vk-scroll">Tabelle seitlich schieben, um alle Spalten zu sehen.</p>
+        <div class="vg-wrap">
+          <table class="vg vk-kosten">
+            <thead><tr><th>Anbieter</th><th>Rechenweg (Listenpreise)</th><th>Im Monat</th></tr></thead>
+            <tbody>
+              <tr><th class="vg-wir">Kundario Pro</th><td class="vg-wir">249 € (3 Büro-Nutzer + 10 Montagekräfte, alle verfügbaren Funktionen inkl. Plantafel und Lager)</td><td class="vg-wir">249 €</td></tr>
+              <tr><th>HERO Select</th><td>69 € + 2 × 69 € Standard + 10 × 22 € App-Lizenz</td><td>427 €</td></tr>
+              <tr><th>plancraft Pro</th><td>109,90 € (jährliche Zahlung) + 49,90 € weiterer Büro-Nutzer + 10 × 19,90 € mobil + 39,90 € Plantafel</td><td>398,70 €, rund 399 €</td></tr>
+              <tr><th>ToolTime Max</th><td>299 € Paket für bis zu 10 Nutzer + 3 × 29 € weitere Nutzer</td><td>386 €</td></tr>
+              <tr><th>Meisterwerk</th><td>59 € Basis im Jahresabo (3 Nutzer) + 10 × 15 € weitere Nutzer + Kalender und Zeit je 6 € × 13 Nutzer + 25 € Angebote &amp; Rechnungen</td><td>390 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:18px"><strong>Was das heißt:</strong> In beiden Besetzungen ist Kundario der günstigste der fünf – Start mit dem Kern für 39 €, Pro mit allen verfügbaren Funktionen für 249 €. Die anderen liegen bei 113–149 € bzw. 386–427 €. Dafür sind die anderen seit Jahren am Markt, haben Tausende Betriebe und Bewertungen; Kundario startet im Pilot ab Januar 2027 und hat noch keine Referenzen.</p>
+        <p class="vk-klein vk-quellen" style="margin-top:10px">Quellen, Stand 27.12.2026: <a href="https://hero-software.de/preise" target="_blank" rel="noopener">hero-software.de/preise</a> · <a href="https://plancraft.com/de-de/preise" target="_blank" rel="noopener">plancraft.com/de-de/preise</a> · <a href="https://tooltime.app" target="_blank" rel="noopener">tooltime.app</a> · <a href="https://www.meisterwerk.app/preise" target="_blank" rel="noopener">meisterwerk.app/preise</a>. Alle Angaben netto zzgl. MwSt.; Listenpreise, Aktionen und Add-ons können abweichen.</p>
       </div>
     </section>
 
@@ -316,11 +336,11 @@
           <div class="vk-liste ist">
             <h3>Was wir besser machen</h3>
             <ol>
-              <li><b>Ein klarer Preis.</b> 249 € im Monat für alle Funktionen und 2 Büro-Nutzer; Selbsteinrichtung kostenlos oder 750 € über Vertriebspartner.</li>
+              <li><b>Ein klarer Preis.</b> Start 39 € (Kern), Pro 249 €; in Pro alle verfügbaren Funktionen, 3 Büro-Nutzer und 10 Montagekräfte; Selbsteinrichtung kostenlos oder 750 € über Vertriebspartner.</li>
               <li><b>Anschauen ohne Angaben.</b> Die Demo öffnet ohne Konto, ohne Telefonnummer, ohne Firmennamen.</li>
-              <li><b>Alle Funktionen inklusive.</b> Der Grundpreis umfasst das gesamte Kundario-Funktionsangebot. Der Preis richtet sich nur nach den zusätzlich genutzten Rollen und dem Fristen-Service.</li>
+              <li><b>In Pro keine Zusatzmodule.</b> Pro umfasst alle verfügbaren Funktionen; Start enthält den Kern. Weitere Nutzer und der Fristen-Service kosten extra. Geplante Funktionen sind als geplant gekennzeichnet und nicht Teil des heutigen Leistungsumfangs.</li>
               <li><b>Der ganze Weg in einem System.</b> Anfrage, Angebot, Auftrag, Baustelle, Regiebericht, Rechnung, Zahlung – mit einem Rechenweg für jede Zahl im Cockpit.</li>
-              <li><b>Sagen, was fehlt.</b> Status je Bereich mit Quartal, eine Liste „das können wir noch nicht“, kompletter Datenexport. Das steht auf dieser Seite, nicht im Kleingedruckten.</li>
+              <li><b>Sagen, was fehlt.</b> Status je Bereich mit Quartal, eine Liste „das können wir noch nicht“, Datenexport der Kern-Daten (CSV/JSON, Rechnungen als XML/PDF). Das steht auf dieser Seite, nicht im Kleingedruckten.</li>
             </ol>
           </div>
           <div class="vk-liste">
@@ -329,7 +349,7 @@
               <li><b>Niedrige Einstiegspreise.</b> plancraft startet bei 44,93 €, ToolTime liegt für fünf Mitarbeiter bei 105 €, Meisterwerk bei 114 € (jeweils Aktionspreise laut Stand vom 28.11.2026).</li>
               <li><b>Erfahrung, die man nachlesen kann.</b> 20.000 bis 40.000 Betriebe und Tausende Bewertungen bei Google, Capterra und ProvenExpert. Wir haben noch keine einzige.</li>
               <li><b>Produkttiefe.</b> DATEV-, GAEB- und DATANORM-Schnittstellen, Lager, API, KI-Telefon, White-Label. Bei uns ist vieles davon „Pilot“ oder „geplant“.</li>
-              <li><b>Kündbarkeit.</b> Meisterwerk ist monatlich kündbar. Bei uns sind es 12 Monate (18 mit Förderung).</li>
+              <li><b>Kündbarkeit.</b> Meisterwerk ist monatlich kündbar. Bei uns stehen Laufzeit und Kündigung im Pilot-Angebot – das ist heute kein Vorteil, den wir behaupten.</li>
               <li><b>Vermittlung und Inhalte.</b> Akademien, Webinare, Community, Partnernetze, Messestände. Reichweite lässt sich nicht bauen, nur verdienen.</li>
             </ol>
           </div>
@@ -343,7 +363,7 @@
         <div class="section-head">
           <span class="eyebrow plain">Und dann noch das</span>
           <h2 id="vk-neu-titel">Zehn Funktionen, die keine der vier hat.</h2>
-          <p>Vergleichen heißt auch: nicht nur fragen, wer es besser macht, sondern was allen fehlt. Vier dieser Ideen laufen als Prototyp – mit Beispieldaten, ohne Anmeldung.</p>
+          <p>Vergleichen heißt auch: nicht nur fragen, wer es besser macht, sondern was allen fehlt. Vier dieser Ideen laufen als Prototyp – mit Beispieldaten, ohne Anmeldung. Rechnungsreife, Geldkalender und Preis-Feedback sind Übersichten und Hinweise aus Ihren Daten, keine Garantie.</p>
         </div>
         <p><a class="sc-link" href="nur-bei-kundario.html">Entscheidungsliste, Geldkalender, Rechnungsreife und Preis-Feedback ansehen →</a></p>
       </div>
@@ -362,8 +382,9 @@
           <li><span><strong>Keine Bewertungen, keine Referenzen.</strong> Wer Erfahrungsberichte sucht, findet bei den vier anderen Tausende – bei uns keine.</span></li>
           <li><span><strong>Kein Ersatz für das Rechnungsprogramm.</strong> Buchen, Umsatzsteuer-Voranmeldung und Steuererklärung bleiben bei Ihnen oder Ihrem Steuerberater.</span></li>
           <li><span><strong>Kein Lager, keine eigene Buchhaltung, keine offene API.</strong> Material und Bestellung, DATEV-Vollabgleich und Schnittstellen für Dritte kommen später.</span></li>
-          <li><span><strong>KI noch nicht im Betrieb.</strong> Die Vorprüfung der Anfragen ist vorbereitet und geplant, nicht ausgeliefert.</span></li>
-          <li><span><strong>12 Monate Laufzeit.</strong> Monatlich kündbar ist bei uns nicht vorgesehen – dafür gibt es die Zufriedenheitsgarantie: Entsteht in 90 Tagen kein zusätzlicher Auftrag, wird die Einrichtung erstattet.</span></li>
+          <li><span><strong>KI und WhatsApp noch nicht im Betrieb.</strong> KI-Vorprüfung und WhatsApp-Anbindung sind geplant (Integration erforderlich), nicht ausgeliefert. Anfragen erfassen Sie heute manuell oder per Anfrage-Link und vermerken den Kanal; eine automatische Eingangsbestätigung gibt es noch nicht.</span></li>
+          <li><span><strong>Kein automatischer Versand.</strong> Erinnerungen zum Nachfassen werden vorbereitet, der Chef gibt frei, gesendet wird über Ihr E-Mail-Programm.</span></li>
+          <li><span><strong>Laufzeit steht im Angebot.</strong> Laufzeit und Kündigung stehen im Pilot-Angebot und werden vor der Unterschrift schriftlich festgelegt. Daneben gibt es die Zufriedenheitsgarantie: Entsteht in 90 Tagen kein zusätzlicher Auftrag, wird die über einen Vertriebspartner bezahlte Einrichtung erstattet.</span></li>
         </ul>
       </div>
     </section>
@@ -377,13 +398,13 @@
           <p>Diese acht Fragen stellen Sie jedem Anbieter, auch mir. Die Antworten unten sind das, was bei Kundario heute gilt.</p>
         </div>
         <dl class="vk-fragen">
-          <div><dt>1. Was kostet es im Monat für 1 Büro und 4 Monteure, mit allen Funktionen?</dt><dd><b>287 €.</b> Der Grundpreis von 249 € enthält alle Funktionen und 2 Büro-Nutzer. Von 4 Montagekräften kosten 2 weitere zusammen 38 €.</dd></div>
-          <div><dt>2. Welche Mindestlaufzeit hat der Vertrag – und was kostet der Ausstieg im ersten Jahr?</dt><dd><b>12 Monate</b>, mit Förderung 18. Danach monatlich. Die Zufriedenheitsgarantie gilt für die über Vertriebspartner bezahlte Einrichtung, wenn in 90 Tagen kein zusätzlicher Auftrag entsteht.</dd></div>
+          <div><dt>1. Was kostet es im Monat für 1 Büro und 4 Monteure, mit allen verfügbaren Funktionen?</dt><dd><b>249 €.</b> Alle verfügbaren Funktionen enthält Pro: 249 € mit 3 Büro-Nutzern und 10 Montagekräften – 1 Büro und 4 Monteure sind darin enthalten, es kommt nichts dazu. Günstiger geht es mit dem Kern: Start kostet 39 € (1 Büro-Nutzer, 2 Montagekräfte), 2 weitere Montagekräfte kosten 2 × 12 € = 24 €, zusammen 63 € – aber ohne alle Funktionen (z. B. ohne Plantafel und Lager).</dd></div>
+          <div><dt>2. Welche Laufzeit hat der Vertrag – und was kostet der Ausstieg?</dt><dd><b>Laufzeit und Kündigung stehen im Pilot-Angebot</b> und werden vor der Unterschrift schriftlich festgelegt. Die Zufriedenheitsgarantie gilt für die über Vertriebspartner bezahlte Einrichtung, wenn in 90 Tagen kein zusätzlicher Auftrag entsteht.</dd></div>
           <div><dt>3. Was kostet die Einrichtung?</dt><dd><b>Selbsteinrichtung mit Assistent: kostenlos.</b> Einrichtung über einen Vertriebspartner: einmalig 750 €.</dd></div>
-          <div><dt>4. Gibt es einen Rabatt, der an eine längere Laufzeit gebunden ist?</dt><dd><b>Nein.</b> Ein Listenpreis, keine Aktion, keine Streichpreise. Alle Funktionen kommen ohne Aufpreis dazu, sobald sie verfügbar sind.</dd></div>
+          <div><dt>4. Gibt es einen Rabatt, der an eine längere Laufzeit gebunden ist?</dt><dd><b>Nein.</b> Ein Listenpreis, keine Aktion, keine Streichpreise. Geplante Funktionen sind nicht Teil des heutigen Leistungsumfangs; ob und ab wann sie in Pro enthalten sind, steht bei ihrer Freigabe fest.</dd></div>
           <div><dt>5. Kann ich das Produkt 15 Minuten lang ohne Konto und ohne Telefonnummer sehen?</dt><dd><b>Ja.</b> <a href="demo.html">Demo öffnen</a> – kein Formular, keine Anmeldung, nichts wird verschickt.</dd></div>
-          <div><dt>6. Wie kommen meine Anfragen aus Telefon, E-Mail und WhatsApp hinein – und was kostet eine Anfrage?</dt><dd><b>An einer Stelle gebündelt, keine Kosten je Anfrage.</b> E-Mail, WhatsApp und Formular laufen zusammen. Noch nicht verfügbare Bereiche sind als geplant gekennzeichnet und kosten später keinen Aufpreis.</dd></div>
-          <div><dt>7. Bekomme ich alle Daten als Export wieder heraus, in welchem Format?</dt><dd><b>Ja, jederzeit und vollständig.</b> Rechnungsausgangsbuch, DATEV-Export und Termine als Kalenderdatei sind Teil des Cockpits; nach Vertragsende werden die Daten innerhalb von 30 Tagen gelöscht.</dd></div>
+          <div><dt>6. Wie kommen meine Anfragen aus Telefon, E-Mail und WhatsApp hinein – und was kostet eine Anfrage?</dt><dd><b>Manuell oder per Anfrage-Link, keine Kosten je Anfrage.</b> Sie erfassen die Anfrage kurz oder der Kunde nutzt Ihren Anfrage-Link; den Kanal (Telefon, E-Mail, WhatsApp) vermerken Sie als Etikett. Ein WhatsApp- oder E-Mail-Postfach in Kundario, eine KI-Vorprüfung und eine automatische Eingangsbestätigung sind geplant (Integration erforderlich).</dd></div>
+          <div><dt>7. Bekomme ich meine Daten als Export wieder heraus, in welchem Format?</dt><dd><b>Die Kern-Daten ja.</b> Export als CSV/JSON, Rechnungen als XML/PDF, dazu Rechnungsausgangsbuch und Termine als Kalenderdatei. Fotos, Dokumentdateien und einzelne Tabellen sind im Gesamt-Export noch nicht enthalten – der Umfang steht in der Export-Übersicht in der App. Was nach Vertragsende mit den Daten geschieht, regelt der Vertrag.</dd></div>
           <div><dt>8. Wer hilft mir in Woche 1 – ein Mensch mit Namen oder eine Hotline?</dt><dd><b>Sie wählen:</b> kostenlos selbst mit dem Assistenten einrichten oder die persönliche Einrichtung über einen Vertriebspartner für einmalig 750 € nutzen.</dd></div>
         </dl>
       </div>
@@ -450,7 +471,7 @@
           </details>
           <details>
             <summary>Was ist im Kundario-Preis enthalten?</summary>
-            <p>249 € netto im Monat enthalten alle Funktionen und zwei Büro-Nutzer. Weitere Büro-Nutzer kosten je 49 €, Außendienst-Nutzer je 59 € und Montagekräfte je 19 €; die ersten zwei Montagekräfte sind kostenlos. Selbsteinrichtung mit Assistent ist kostenlos, Einrichtung über einen Vertriebspartner kostet einmalig 750 €.</p>
+            <p>Kundario Start kostet 39 € netto im Monat mit 1 Büro-Nutzer und 2 Montagekräften. Kundario Pro kostet 249 € mit allen Funktionen, 3 Büro-Nutzern und 10 Montagekräften. Jeder weitere Büro-Nutzer kostet 39 €, jede weitere Montagekraft 12 €; bei Jahreszahlung sind zwei Monate gratis. Selbsteinrichtung mit Assistent ist kostenlos, Einrichtung über einen Vertriebspartner kostet einmalig 750 €.</p>
           </details>
           <details>
             <summary>Sind die Preise der anderen aktuell?</summary>
@@ -529,14 +550,14 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© <span data-year>2026</span> <span data-site="name">Kundario</span></span>
+        <span>© <span data-year>2026</span> <span data-site="name">Kundario</span> – Alle Rechte vorbehalten</span>
         <span>Keine Cookies. Kein Tracking.</span>
       </div>
     </div>
   </footer>
 
   <script src="config.js?v=20261128-01"></script>
-  <script src="js/main.js?v=20261128-01"></script>
+  <script src="js/main.js?v=20261227-35"></script>
   <script>
     /* Anbieter-Check: vier Fragen, eine ehrliche Empfehlung.
        Die Empfehlung darf auch gegen Kundario ausfallen. */
@@ -555,8 +576,8 @@
       var ZIELE = {
         kundario: {
           titel: "Kundario",
-          warum: "Sie möchten Handwerk und Büro in einem Programm führen und planen mindestens 150 € im Monat. Kundario bündelt den Auftragsablauf und enthält alle Funktionen im Grundpreis.",
-          kosten: "249 € netto pro Monat mit 2 Büro-Nutzern und allen Funktionen. Selbsteinrichtung kostenlos, Einrichtung über Vertriebspartner einmalig 750 €.",
+          warum: "Sie möchten Handwerk und Büro in einem Programm führen und planen mindestens 150 € im Monat. Kundario bündelt den Auftragsablauf; Pro enthält alle verfügbaren Funktionen, Start den Kern.",
+          kosten: "Start 39 € netto pro Monat mit 1 Büro-Nutzer und 2 Montagekräften; Pro 249 € mit 3 Büro-Nutzern, 10 Montagekräften und allen Funktionen. Selbsteinrichtung kostenlos, Einrichtung über Vertriebspartner einmalig 750 €.",
           text: "Preise und Preisrechner ansehen",
           link: "preise.html"
         },
@@ -600,8 +621,8 @@
           link: "preise.html"
         },
         sparsam: {
-          titel: "Das Budget liegt unter dem Kundario-Grundpreis",
-          warum: "Der Kundario-Grundpreis beträgt 249 € im Monat. Bei einem Budget unter 150 € passen eher plancraft, ToolTime oder Meisterwerk.",
+          titel: "Das Budget liegt unter dem Kundario-Pro-Preis",
+          warum: "Kundario Pro kostet 249 € im Monat, Start mit dem Kern 39 €. Bei einem Budget unter 150 € und Bedarf an allen Funktionen passen eher plancraft, ToolTime oder Meisterwerk.",
           kosten: "",
           text: "Preise und Preisrechner ansehen",
           link: "preise.html"

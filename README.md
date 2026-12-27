@@ -1,5 +1,7 @@
 # Website „Kundario“
 
+> © 2026 Kundario – Alle Rechte vorbehalten. Keine Lizenz zur Nutzung, Kopie oder Weitergabe (siehe `LICENSE`).
+
 Einfache, schnelle Website aus reinem HTML, CSS und JavaScript, ohne Framework und ohne Datenbank.
 Sie können alle Texte mit einem normalen Texteditor ändern. Empfehlung: **Visual Studio Code** (kostenlos).
 

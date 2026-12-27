@@ -158,12 +158,48 @@
     return out;
   }
   async function bezahltMap() { var m = {}; (await K.liste("zahlungen")).forEach(function (z) { m[z.rechnung_id] = rund((m[z.rechnung_id] || 0) + +z.betrag); }); return m; }
+  /* Geldkalender light: erwartetes Zahldatum je Kunde aus seiner bisherigen
+     Zahlungsdauer (Median aus Zahlungsdatum minus Fälligkeit je Zahlung).
+     Keine Historie = „neu“, dann gibt es ehrlich kein erwartetes Datum.
+     Fällig und erwartet bleiben getrennt ausgewiesen. */
+  K.geldkalender = function (offen, rechnungen, zahlungen) {
+    var tage = function (von, bis) { return Math.round((new Date(bis + "T12:00:00") - new Date(von + "T12:00:00")) / 864e5); };
+    var reJe = {}; (rechnungen || []).forEach(function (x) { reJe[x.id] = x; });
+    var dauerJeKunde = {};
+    (zahlungen || []).forEach(function (z) {
+      var x = reJe[z.rechnung_id];
+      if (!x || !x.kunde_id || !x.faellig || !z.datum || !(+z.betrag > 0) || x.status === "entwurf" || x.status === "storniert") return;
+      (dauerJeKunde[x.kunde_id] = dauerJeKunde[x.kunde_id] || []).push(tage(x.faellig, z.datum));
+    });
+    var median = function (werte) {
+      if (!werte || !werte.length) return null;
+      var s = werte.slice().sort(function (a, b) { return a - b; }), m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+    };
+    var jeKunde = {};
+    (offen || []).forEach(function (o) {
+      var kid = o.r.kunde_id || "", werte = dauerJeKunde[kid] || [], med = median(werte);
+      var erwartet = med != null && o.r.faellig ? U.plusTage(o.r.faellig, med) : null;
+      var eintrag = { r: o.r, rest: o.rest, faellig: o.r.faellig || null, erwartet: erwartet, median: med, zahlungen: werte.length, neu: med == null };
+      var g = jeKunde[kid] || (jeKunde[kid] = { kunde_id: kid || null, rest: 0, eintraege: [], median: med, zahlungen: werte.length, neu: med == null, fruehesteErwartung: null, fruehesteFaelligkeit: null });
+      g.rest = rund(g.rest + o.rest); g.eintraege.push(eintrag);
+      if (erwartet && (!g.fruehesteErwartung || erwartet < g.fruehesteErwartung)) g.fruehesteErwartung = erwartet;
+      if (o.r.faellig && (!g.fruehesteFaelligkeit || o.r.faellig < g.fruehesteFaelligkeit)) g.fruehesteFaelligkeit = o.r.faellig;
+    });
+    return Object.keys(jeKunde).map(function (k) { return jeKunde[k]; }).sort(function (a, b) {
+      return String(a.fruehesteErwartung || a.fruehesteFaelligkeit || "9999").localeCompare(String(b.fruehesteErwartung || b.fruehesteFaelligkeit || "9999"));
+    });
+  };
   V.finanzen = async function () {
     if (!K.darf("rechnungen")) return K.leer("Nur für Geschäftsführung und Büro.");
-    var r = await Promise.all([K.liste("kontostaende", { sortiere: "datum.desc", limit: 20 }), K.liste("ausgaben", { sortiere: "datum.asc" }), K.liste("rechnungen", { wo: { status: ["gestellt", "teilbezahlt", "bezahlt"] } }), bezahltMap(), K.kundenMap(), K.liste("belege").catch(function () { return []; })]);
-    var stand = r[0][0], aus = r[1], re = r[2], bez = r[3], km = r[4], bel = r[5];
-    var heute = new Date(); heute.setHours(0, 0, 0, 0); var bis = new Date(heute.getTime() + 91 * 864e5);
-    var offen = re.filter(function (x) { return x.status !== "bezahlt"; }).map(function (x) { return { r: x, rest: rund(+x.brutto - (bez[x.id] || 0)), am: x.faellig && new Date(x.faellig + "T12:00") > heute ? new Date(x.faellig + "T12:00") : heute }; }).filter(function (x) { return x.rest > 0; });
+    var r = await Promise.all([K.liste("kontostaende", { sortiere: "datum.desc", limit: 20 }), K.liste("ausgaben", { sortiere: "datum.asc" }), K.liste("rechnungen", { wo: { status: ["gestellt", "teilbezahlt", "bezahlt"] } }), K.liste("zahlungen"), K.kundenMap(), K.liste("belege").catch(function () { return []; })]);
+    var stand = r[0][0], aus = r[1], re = r[2], za = r[3], km = r[4], bel = r[5], bez = {};
+    za.forEach(function (z) { bez[z.rechnung_id] = rund((bez[z.rechnung_id] || 0) + +z.betrag); });
+    var heute = new Date(); heute.setHours(0, 0, 0, 0); var bis = new Date(heute.getTime() + 91 * 864e5), heuteIso = U.isoTag();
+    var offen = re.filter(function (x) { return x.status !== "bezahlt"; }).map(function (x) { return { r: x, rest: rund(+x.brutto - (bez[x.id] || 0)) }; }).filter(function (x) { return x.rest > 0; });
+    var kalender = K.geldkalender(offen, re, za), erwartetJeRechnung = {};
+    kalender.forEach(function (g) { g.eintraege.forEach(function (e) { erwartetJeRechnung[e.r.id] = e.erwartet; }); });
+    offen.forEach(function (o) { var ziel = erwartetJeRechnung[o.r.id] || o.r.faellig; o.am = ziel && new Date(ziel + "T12:00") > heute ? new Date(ziel + "T12:00") : heute; });
     var wochen = []; for (var i = 0; i < 13; i++) wochen.push({ von: new Date(heute.getTime() + i * 7 * 864e5), ein: 0, aus: 0 });
     var wo = function (d) { return Math.min(12, Math.max(0, Math.floor((d - heute) / (7 * 864e5)))); };
     offen.forEach(function (o) { wochen[wo(o.am)].ein += o.rest; });
@@ -176,7 +212,26 @@
     var q0 = new Date(heute.getFullYear(), Math.floor(heute.getMonth() / 3) * 3, 1), ust = re.filter(function (x) { return x.steuerfall !== "13b" && x.steuerfall !== "kleinunternehmer" && new Date(x.datum + "T12:00") >= q0; }).reduce(function (s, x) { return s + (+x.brutto - +x.netto); }, 0);
     var vst = bel.filter(function (b) { return new Date(b.datum + "T12:00") >= q0; }).reduce(function (s, b) { return s + +b.ust; }, 0);
     var jahr0 = new Date(heute.getFullYear(), 0, 1), eingangNetto = 0;
-    (await K.liste("zahlungen")).forEach(function (z) { if (new Date(z.datum + "T12:00") >= jahr0) { var x = re.filter(function (y) { return y.id === z.rechnung_id; })[0]; eingangNetto += x && +x.brutto ? +z.betrag * (+x.netto / +x.brutto) : +z.betrag; } });
+    za.forEach(function (z) { if (new Date(z.datum + "T12:00") >= jahr0) { var x = re.filter(function (y) { return y.id === z.rechnung_id; })[0]; eingangNetto += x && +x.brutto ? +z.betrag * (+x.netto / +x.brutto) : +z.betrag; } });
+    // Geldkalender-Abschnitt: je Kunde, fällig und erwartet getrennt, mit Rechenweg
+    var faelligSumme = rund(offen.filter(function (o) { return o.r.faellig && o.r.faellig <= heuteIso; }).reduce(function (s, o) { return s + o.rest; }, 0));
+    var in14 = U.plusTage(null, 14), erwartet14 = 0;
+    kalender.forEach(function (g) { g.eintraege.forEach(function (e) { if (e.erwartet && e.erwartet <= in14) erwartet14 = rund(erwartet14 + e.rest); }); });
+    var medianText = function (g) {
+      if (g.neu) return "neu – noch keine Zahlungshistorie, deshalb kein erwartetes Datum";
+      return "zahlt üblicherweise " + (g.median === 0 ? "am Fälligkeitstag" : g.median > 0 ? g.median + (g.median === 1 ? " Tag" : " Tage") + " nach Fälligkeit" : Math.abs(g.median) + (g.median === -1 ? " Tag" : " Tage") + " vor Fälligkeit") +
+        " (Median aus " + g.zahlungen + (g.zahlungen === 1 ? " Zahlung" : " Zahlungen") + ": Zahlungsdatum minus Fälligkeit)";
+    };
+    var geldkalenderHtml = '<section class="karte"><h2>Geldkalender – erwartete Eingänge je Kunde</h2>' +
+      (offen.length ? "<p>Bereits fällig: <b>" + U.eur(faelligSumme) + "</b> · nach bisherigem Zahlungsverhalten bis " + U.datum(in14) + " erwartet: <b>" + U.eur(erwartet14) + "</b>. Das ist eine Orientierung aus Ihren bisherigen Zahlungen, keine Zusage.</p>" +
+        kalender.map(function (g) {
+          return "<h3>" + h(km[g.kunde_id] ? km[g.kunde_id].name : "Ohne Kunde") + " · " + U.eur(g.rest) + " offen</h3><p class=\"still\">" + h(medianText(g)) + "</p>" +
+            '<ul class="liste">' + g.eintraege.map(function (e) {
+              return '<li><a href="#/rechnungen/' + e.r.id + '">' + h(e.r.nr) + "</a> · <b>" + U.eur(e.rest) + "</b> · " +
+                (e.faellig ? (e.faellig < heuteIso ? '<span class="pill rot">fällig seit ' + U.datum(e.faellig) + "</span>" : "fällig " + U.datum(e.faellig)) : "kein Fälligkeitsdatum hinterlegt") +
+                " · " + (e.erwartet ? "erwartet " + U.datum(e.erwartet) + " <small>(Fälligkeit " + (e.median >= 0 ? "+ " : "− ") + Math.abs(e.median) + (Math.abs(e.median) === 1 ? " Tag" : " Tage") + ")</small>" : "erwartet: noch nicht schätzbar (neu)") + "</li>";
+            }).join("") + "</ul>";
+        }).join("") : '<p class="still">Keine offenen Rechnungen.</p>') + "</section>";
     var proz = +K.ctx.betrieb.ruecklage_prozent || 0;
     return K.kopf("Finanzen", "Kontostand, was reinkommt, was rausgeht – und wie es in den nächsten 90 Tagen aussieht.", '<button class="btn btn-outline" data-a="kontoImport">Kontoauszug einlesen</button><button class="btn btn-outline" data-a="ausgabeNeu">Ausgabe</button><button class="btn btn-outline" data-a="monatsPdf">Monatsübersicht (PDF)</button><button class="btn btn-signal" data-a="kontostand">Kontostand eintragen</button>') +
       '<div class="kpis">' +
@@ -187,11 +242,11 @@
       (!stand ? '<p class="hinweis">Tragen Sie zuerst Ihren Kontostand ein. Ohne Bankanbindung pflegen Sie ihn selbst, zum Beispiel einmal pro Woche.</p>' : "") +
       '<section class="karte"><h2>Vorschau 13 Wochen</h2><div class="fv-balken' + (tief && tief.stand < 0 ? " mit-minus" : "") + '">' + wochen.map(function (w) { var p = Math.max(2, Math.round(Math.abs(w.stand) / max * 100)), s = '<div class="fv-s' + (w.stand < 0 ? " neg" : "") + '" style="height:' + p + '%"></div>';
         return '<div class="fv-w" title="Woche ab ' + U.datum(w.von) + ": " + U.eur(w.stand) + '"><div class="fv-oben">' + (w.stand >= 0 ? s : "") + '</div><div class="fv-unten">' + (w.stand < 0 ? s : "") + "</div><small>" + w.von.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) + "</small></div>"; }).join("") + "</div>" +
-        '<p class="still">Annahme: Offene Rechnungen werden zum Fälligkeitstag bezahlt, überfällige diese Woche. Ausgaben nur, soweit Sie sie eingetragen haben.</p></section>' +
+        '<p class="still">Annahme: Offene Rechnungen kommen zum erwarteten Zahldatum aus dem Geldkalender (Fälligkeit plus übliche Zahlungsdauer des Kunden), ohne Zahlungshistorie zum Fälligkeitstag, überfällige diese Woche. Ausgaben nur, soweit Sie sie eingetragen haben.</p></section>' +
       '<div class="raster-2"><section class="karte"><h2>Umsatzsteuer und Rücklage</h2><ul class="liste"><li>Umsatzsteuer aus Ihren Rechnungen seit ' + U.datum(q0) + ": <b>" + U.eur(ust) + "</b></li><li>Vorsteuer aus Eingangsrechnungen: <b>" + U.eur(vst) + '</b> <a href="#/belege">Belege</a></li><li>Geschätzte Zahllast: <b>' + U.eur(ust - vst) + "</b><br><small>Nur so genau wie Ihre erfassten Belege. Die Voranmeldung macht Ihr Steuerberater oder Sie über ELSTER.</small></li>" +
         (proz ? "<li>Ihre Vorgabe " + U.zahlText(proz) + " % der Zahlungseingänge (netto) seit Jahresbeginn: <b>" + U.eur(eingangNetto * proz / 100) + "</b></li>" : "<li><small>Eigene Rücklage in Prozent: unter Einstellungen → Steuerberater festlegen.</small></li>") + "</ul></section>" +
       '<section class="karte"><h2>Ausgaben</h2>' + (aus.length ? '<ul class="liste">' + aus.map(function (a) { return "<li><b>" + h(a.text) + "</b> " + U.eur(a.betrag) + " · " + WDH[a.wiederholung] + (a.wiederholung === "einmalig" ? " am " : " ab ") + U.datum(a.datum) + (a.kategorie ? " · " + h(a.kategorie) : "") + ' <button class="mini" data-a="ausgabeWeg" data-id="' + a.id + '" aria-label="löschen">×</button></li>'; }).join("") + "</ul>" : '<p class="still">Noch keine. Tragen Sie feste Kosten ein: Miete, Leasing, Löhne, Versicherungen.</p>') + "</section></div>" +
-      '<section class="karte"><h2>Erwartete Eingänge</h2>' + (offen.length ? '<ul class="liste">' + offen.sort(function (a, b) { return a.am - b.am; }).map(function (o) { return '<li><a href="#/rechnungen/' + o.r.id + '">' + h(o.r.nr) + "</a> " + h(km[o.r.kunde_id] ? km[o.r.kunde_id].name : "") + " · <b>" + U.eur(o.rest) + "</b> · " + (o.r.faellig && o.r.faellig < U.isoTag() ? '<span class="pill rot">überfällig seit ' + U.datum(o.r.faellig) + "</span>" : "fällig " + U.datum(o.r.faellig)) + "</li>"; }).join("") + "</ul>" : '<p class="still">Keine offenen Rechnungen.</p>') + "</section>" +
+      geldkalenderHtml +
       '<section class="karte"><h2>Kontostände</h2>' + (r[0].length ? '<ul class="liste">' + r[0].map(function (k) { return "<li>" + U.datum(k.datum) + ": <b>" + U.eur(k.betrag) + "</b>" + (k.notiz ? " · " + h(k.notiz) : "") + "</li>"; }).join("") + "</ul>" : '<p class="still">Noch keiner eingetragen.</p>') + "</section>";
   };
   K.aktion.monatsPdf = async function () {
