@@ -16,7 +16,15 @@
       sicher(K.liste("aufgaben", { wo: { erledigt: false } })),
       K.darf("ablaeufe") ? sicher(K.liste("ablauf_laeufe", { wo: { status: "freigabe" } })) : [],
       chef && K.darf("material") ? sicher(K.liste("material", { wo: { status: "freigabe" } })) : [],
-      K.kundenMap()
+      K.kundenMap(),
+      // Rechnungsreife light: aktive und abgeschlossene Aufträge mit allem, was dazu erfasst ist
+      fin && K.rechnungsreife ? sicher(K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "pausiert", "abgeschlossen"] } })) : [],
+      fin && K.rechnungsreife ? sicher(K.liste("berichte", { select: "id,auftrag_id,status,stunden,material,material_euro,fotos,unterschrift" })) : [],
+      fin && K.rechnungsreife ? sicher(K.liste("zeiten", { select: "id,auftrag_id" })) : [],
+      fin && K.rechnungsreife ? sicher(K.liste("material", { select: "id,auftrag_id,status" })) : [],
+      fin && K.rechnungsreife ? sicher(K.liste("rechnungen", { select: "id,auftrag_id,status,netto" })) : [],
+      fin && K.rechnungsreife ? sicher(K.liste("angebote", { select: "id,nr,status" })) : [],
+      fin && K.rechnungsreife ? sicher(K.liste("dokumente", { select: "id,auftrag_id,typ,name" })) : []
     ]);
     var km = r[8], kn = function (id) { return km[id] ? km[id].name : ""; }, p = [];
     // 1) Geld: überfällige Rechnungen – Vorschlag ab 7 Tagen, Text ist fertig vorbereitet
@@ -40,6 +48,25 @@
     });
     // 5) Unterschriebene Regieberichte = Geld, das noch nicht berechnet ist
     r[3].forEach(function (b) { p.push({ stufe: "heute", punkte: 620 + (+b.stunden || 0), verb: "Bericht abrechnen", was: b.nr + " · " + (b.taetigkeit || ""), grund: "vom Kunden unterschrieben, noch keine Rechnung", betrag: null, knopf: "Abrechnen", link: "#/berichte/" + b.id }); });
+    // 5b) Rechnungsreife: bereit für die Rechnung oder abgeschlossen, aber noch nicht (voll) abgerechnet.
+    // Geplante Aufträge ohne jeden Fortschritt bleiben draußen – die sind noch nicht dran.
+    if (fin && K.rechnungsreife) {
+      var jeAuftrag = function (liste) { var m = {}; (liste || []).forEach(function (x) { if (x.auftrag_id) (m[x.auftrag_id] = m[x.auftrag_id] || []).push(x); }); return m; };
+      var berJe = jeAuftrag(r[10]), zeiJe = jeAuftrag(r[11]), matJe = jeAuftrag(r[12]), reJe = jeAuftrag(r[13]), dokJe = jeAuftrag(r[15]);
+      var angJe = {}; (r[14] || []).forEach(function (a) { angJe[a.id] = a; });
+      (r[9] || []).forEach(function (au) {
+        var rr = K.rechnungsreife(au, { angebot: au.angebot_id ? angJe[au.angebot_id] || null : null, berichte: berJe[au.id] || [], zeiten: zeiJe[au.id] || [], material: matJe[au.id] || [], rechnungen: reJe[au.id] || [], dokumente: dokJe[au.id] || [] });
+        if (rr.fertig || rr.blockiert <= 0) return;
+        var fortschritt = (berJe[au.id] || []).length || (zeiJe[au.id] || []).length || (matJe[au.id] || []).length;
+        if (!rr.bereit && au.status !== "abgeschlossen" && !(au.status !== "geplant" && fortschritt)) return;
+        var fehltText = rr.fehltVorRechnung.map(function (s) { return s.label; }).join(", ");
+        p.push({ stufe: "heute", punkte: (rr.bereit ? 660 : au.status === "abgeschlossen" ? 640 : 545) + Math.min(rr.blockiert, 20000) / 1000,
+          verb: rr.bereit ? "Rechnung stellen" : "Rechnungsreife prüfen",
+          was: au.nr + " · " + au.titel + (kn(au.kunde_id) ? " · " + kn(au.kunde_id) : ""),
+          grund: rr.bereit ? "alles erfasst, noch nicht abgerechnet" : (au.status === "abgeschlossen" ? "abgeschlossen, fehlt wahrscheinlich: " : "fehlt wahrscheinlich: ") + fehltText,
+          betrag: rr.blockiert, schaetzung: true, knopf: "Öffnen", link: "#/auftraege/" + au.id });
+      });
+    }
     // 6) Termine heute
     r[4].filter(function (t) { return t.beginn.slice(0, 10) === heute && (c.ich.rolle !== "monteur" || (t.mitarbeiter || []).indexOf(c.user.id) > -1); }).forEach(function (t) {
       var route = c.ich.rolle === "monteur" && t.ort ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(t.ort) : null;

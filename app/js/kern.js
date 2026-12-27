@@ -455,10 +455,28 @@
     if (r.daten.auftrag) return K.aktion.auftragAusAngebot(el); K.neuLaden();
   };
   K.aktion.angebotAbgelehnt = async function (el) {
-    var r = await U.dialog("Angebot abgelehnt", U.feld("grund", "Grund", "", { optionen: ["Preis zu hoch", "Anderer Betrieb", "Projekt verschoben", "Keine Rückmeldung", "Sonstiges"] }));
-    if (!r) return; var a = await DB.aendern("angebote", el.dataset.id, { status: "abgelehnt", ablehngrund: r.daten.grund });
+    var r = await U.dialog("Angebot abgelehnt", U.feld("grund", "Grund", "", { optionen: ["Preis zu hoch", "Anderer Betrieb", "Projekt verschoben", "Keine Rückmeldung", "Sonstiges"] }) +
+      U.feld("wettbewerber_preis", "Genannter Wettbewerberpreis netto (€, optional)", "", { typ: "number", hilfe: "Nur eintragen, wenn der Kunde ihn genannt hat – netto, wie Ihr Angebot. Damit sehen Sie in den Auswertungen, wie weit Sie daneben lagen." }));
+    if (!r) return;
+    var patch = { status: "abgelehnt", ablehngrund: r.daten.grund }, preisText = String(r.daten.wettbewerber_preis || "").trim();
+    if (preisText) {
+      var preis = U.zahl(preisText);
+      if (!(preis > 0)) throw new Error("Bitte den Wettbewerberpreis als Betrag größer als 0 eingeben – oder das Feld leer lassen.");
+      patch.wettbewerber_preis = Math.round(preis * 100) / 100;
+    }
+    var a, preisVerloren = false;
+    try { a = await DB.aendern("angebote", el.dataset.id, patch); }
+    catch (e) {
+      // Ohne eingespieltes Update 025 gibt es die Spalte noch nicht: Ablehnung
+      // trotzdem speichern, nur der Wettbewerberpreis geht verloren – ehrlich sagen.
+      if (!patch.wettbewerber_preis || !/wettbewerber_preis/.test(String(e && e.message || "")) || !/schema cache|column|PGRST204|42703/i.test(String(e && e.message || "") + " " + String(e && e.code || ""))) throw e;
+      delete patch.wettbewerber_preis; preisVerloren = true;
+      a = await DB.aendern("angebote", el.dataset.id, patch);
+    }
     if (a.anfrage_id) await DB.aendern("anfragen", a.anfrage_id, { status: "verloren", verlustgrund: r.daten.grund }).catch(function () {});
-    await K.verlauf("angebot", a.id, "Abgelehnt: " + r.daten.grund); K.neuLaden();
+    await K.verlauf("angebot", a.id, "Abgelehnt: " + r.daten.grund + (patch.wettbewerber_preis ? " · genannter Wettbewerberpreis " + U.eur(patch.wettbewerber_preis) + " netto" : ""));
+    if (preisVerloren) U.toast("Abgelehnt gespeichert. Der Wettbewerberpreis konnte noch nicht gespeichert werden – bitte Supabase-Update 025 einspielen.", "fehler");
+    K.neuLaden();
   };
   K.aktion.angebotKopie = async function (el) {
     var a = await DB.eins("angebote", el.dataset.id);
@@ -531,11 +549,71 @@
     var kIst = istStd * soll.satz + istMat + (+(k.fremd_ist || 0)) + (+(k.fahrt_ist || 0));
     return { soll: soll, istStd: istStd, istMat: istMat, nachtrag: nachtrag, erloes: erloes, dbSoll: kSoll == null ? null : +au.wert_netto - kSoll, dbIst: erloes - kIst, k: k };
   };
+  /* ---------- Rechnungsreife light ----------
+     Aus vorhandenen Daten abgeleitet, keine neue Tabelle: Angebot angenommen
+     (oder Auftrag ohne Angebot), Bericht unterschrieben, Zeiten, Material,
+     Fotos, Rechnung gestellt. „Fehlt wahrscheinlich“ heißt nur: In Kundario
+     ist dazu nichts erfasst – vor Ort kann es schon erledigt sein.
+     Blockiert = Auftragswert netto − bereits gestellte Rechnungen netto. */
+  K.rechnungsreife = function (au, d) {
+    d = d || {}; var ber = d.berichte || [], zei = d.zeiten || [], mat = d.material || [], re = d.rechnungen || [], dok = d.dokumente || [], ang = d.angebot || null;
+    var rund2 = function (x) { return Math.round((+x || 0) * 100) / 100; };
+    var gestellt = re.filter(function (x) { return ["gestellt", "teilbezahlt", "bezahlt"].indexOf(x.status) > -1; });
+    var abgerechnet = rund2(gestellt.reduce(function (s, x) { return s + (+x.netto || 0); }, 0));
+    var wert = rund2(au.wert_netto), blockiert = Math.max(0, rund2(wert - abgerechnet));
+    var unterschrieben = ber.filter(function (b) { return b.status === "unterschrieben" || b.status === "abgerechnet" || b.unterschrift; });
+    var stunden = ber.reduce(function (s, b) { return s + (+b.stunden || 0); }, 0);
+    var matGebucht = mat.filter(function (m) { return m.status === "bestellt" || m.status === "geliefert"; });
+    var matImBericht = ber.some(function (b) { return +b.material_euro > 0 || (Array.isArray(b.material) && b.material.length); });
+    var fotos = ber.reduce(function (s, b) { return s + (Array.isArray(b.fotos) ? b.fotos.length : 0); }, 0) +
+      dok.filter(function (x) { return /image|jpe?g|png|webp|heic/i.test(String(x.typ || "") + " " + String(x.name || "")); }).length;
+    var schritte = [
+      { key: "angebot", label: "Angebot angenommen", ok: ang ? ang.status === "angenommen" : !!au.id,
+        detail: ang ? (ang.status === "angenommen" ? "Angebot " + ang.nr + " angenommen" : "Angebot " + ang.nr + " ist noch nicht als angenommen markiert") : "Auftrag ohne Angebot angelegt" },
+      { key: "bericht", label: "Bericht unterschrieben", ok: unterschrieben.length > 0,
+        detail: unterschrieben.length ? unterschrieben.length + (unterschrieben.length === 1 ? " Bericht" : " Berichte") + " unterschrieben" : (ber.length ? ber.length + " Bericht(e) da, aber keiner unterschrieben" : "kein Regiebericht erfasst") },
+      { key: "zeiten", label: "Zeiten erfasst", ok: zei.length > 0 || stunden > 0,
+        detail: zei.length ? zei.length + (zei.length === 1 ? " Zeiteintrag" : " Zeiteinträge") : (stunden > 0 ? U.zahlText(stunden) + " Std. in Berichten" : "keine Zeiten und keine Stunden in Berichten") },
+      { key: "material", label: "Material gebucht", ok: matGebucht.length > 0 || matImBericht,
+        detail: matGebucht.length ? matGebucht.length + " Materialposition(en) bestellt/geliefert" : (matImBericht ? "Material im Regiebericht erfasst" : (mat.length ? "Material nur im Warenkorb/zur Freigabe" : "kein Material erfasst – bei reiner Arbeitsleistung ist das in Ordnung")) },
+      { key: "fotos", label: "Fotos vorhanden", ok: fotos > 0,
+        detail: fotos ? fotos + (fotos === 1 ? " Foto" : " Fotos") + " am Auftrag" : "keine Fotos in Berichten oder Dokumenten" },
+      { key: "rechnung", label: "Rechnung gestellt", ok: gestellt.length > 0,
+        detail: gestellt.length ? gestellt.length + (gestellt.length === 1 ? " Rechnung" : " Rechnungen") + ", " + U.eur(abgerechnet) + " netto abgerechnet" : "noch keine Rechnung gestellt" }
+    ];
+    var fehltVorRechnung = schritte.slice(0, 5).filter(function (s) { return !s.ok; });
+    return { schritte: schritte, fehlt: schritte.filter(function (s) { return !s.ok; }), fehltVorRechnung: fehltVorRechnung,
+      wert: wert, abgerechnet: abgerechnet, blockiert: blockiert,
+      bereit: fehltVorRechnung.length === 0 && blockiert > 0,
+      fertig: blockiert <= 0 && gestellt.length > 0 };
+  };
+  K.rechnungsreifeHtml = function (au, d) {
+    var r = K.rechnungsreife(au, d);
+    if (au.status === "storniert") return "";
+    var kopf = r.fertig ? '<span class="pill ok">vollständig abgerechnet</span>'
+      : r.bereit ? '<span class="pill ok">bereit für die Rechnung</span>'
+      : '<span class="pill warn">fehlt wahrscheinlich: ' + h(r.fehltVorRechnung.map(function (s) { return s.label; }).join(", ") || "Rechnung") + "</span>";
+    return '<section class="karte"><div class="kopf-zeile"><h2>Rechnungsreife</h2>' + kopf + "</div>" +
+      '<ul class="liste">' + r.schritte.map(function (s) {
+        return "<li>" + (s.ok ? "✓ " : "○ ") + "<b>" + h(s.label) + "</b> <small>" + h(s.detail) + (s.ok ? "" : " – fehlt wahrscheinlich") + "</small></li>";
+      }).join("") + "</ul>" +
+      (r.wert > 0 ? "<p>Auftragswert <b>" + U.eur(r.wert) + "</b> netto · abgerechnet <b>" + U.eur(r.abgerechnet) + "</b> netto · noch nicht abgerechnet (blockiert) <b>" + U.eur(r.blockiert) + "</b> netto.</p>"
+        : '<p class="still">Kein Auftragswert hinterlegt – der blockierte Betrag lässt sich nicht ausrechnen.</p>') +
+      '<p class="still">Aus vorhandenen Daten abgeleitet. „Fehlt wahrscheinlich“ heißt: In Kundario ist dazu nichts erfasst – es kann vor Ort schon erledigt sein.</p>' +
+      (r.bereit ? '<p><button class="btn btn-outline" data-a="rechnungAusAuftrag" data-id="' + h(au.id) + '" data-art="schluss">Schlussrechnung anlegen</button></p>'
+        : (!r.fertig && r.blockiert > 0 ? '<p><a class="btn btn-outline" href="#/auftraege/' + h(au.id) + '/berichte">Berichte ansehen</a></p>' : "")) +
+      "</section>";
+  };
   async function auftragDetail(id, tab) {
     var au = await DB.eins("auftraege", id); if (!au) return K.leer("Auftrag nicht gefunden.");
     var fin = K.darf("rechnungen");
-    var r = await Promise.all([au.kunde_id ? DB.eins("kunden", au.kunde_id) : null, K.liste("termine", { wo: { auftrag_id: id }, sortiere: "beginn.asc" }), K.liste("aufgaben", { wo: { auftrag_id: id }, sortiere: "created_at.asc" }), K.liste("berichte", { wo: { auftrag_id: id }, sortiere: "datum.desc" }), K.liste("material", { wo: { auftrag_id: id }, sortiere: "created_at.desc" }), fin ? K.liste("rechnungen", { wo: { auftrag_id: id }, sortiere: "datum.asc" }) : []]);
+    var sicherListe = function (p) { return p.catch(function () { return []; }); };
+    var r = await Promise.all([au.kunde_id ? DB.eins("kunden", au.kunde_id) : null, K.liste("termine", { wo: { auftrag_id: id }, sortiere: "beginn.asc" }), K.liste("aufgaben", { wo: { auftrag_id: id }, sortiere: "created_at.asc" }), K.liste("berichte", { wo: { auftrag_id: id }, sortiere: "datum.desc" }), K.liste("material", { wo: { auftrag_id: id }, sortiere: "created_at.desc" }), fin ? K.liste("rechnungen", { wo: { auftrag_id: id }, sortiere: "datum.asc" }) : [],
+      fin && au.angebot_id ? DB.eins("angebote", au.angebot_id).catch(function () { return null; }) : null,
+      fin ? sicherListe(K.liste("zeiten", { wo: { auftrag_id: id }, select: "id,auftrag_id" })) : [],
+      fin ? sicherListe(K.liste("dokumente", { wo: { auftrag_id: id }, select: "id,auftrag_id,typ,name" })) : []]);
     var k = r[0], ter = r[1], auf = r[2], ber = r[3], mat = r[4], re = r[5];
+    var rechnungsreife = fin ? K.rechnungsreifeHtml(au, { angebot: r[6], berichte: ber, zeiten: r[7], material: mat, rechnungen: re, dokumente: r[8] }) : "";
     var tabs = [["ueberblick", "Überblick"], ["termine", "Termine " + ter.length], ["aufgaben", "Aufgaben " + auf.filter(function (a) { return !a.erledigt; }).length], ["berichte", "Berichte " + ber.length], ["material", "Material " + mat.length], ["chat", "Chat"]].concat(fin ? [["rechnungen", "Rechnungen " + re.length], ["rentabilitaet", "Rentabilität"]] : []);
     var inhalt = "";
     if (tab === "chat") {
@@ -555,7 +633,7 @@
         U.feld("ort", "Ort der Arbeiten", au.ort || (k ? [k.strasse, k.plz, k.ort].filter(Boolean).join(" ") : "")) + U.feld("verantwortlich", "Verantwortlich", au.verantwortlich, { optionen: [["", "–"]].concat(K.ctx.team.map(function (m) { return [m.user_id, m.name]; })) }) +
         (K.darf("angebote") ? U.feld("wert_netto", "Auftragswert netto (€)", U.zahlText(au.wert_netto, 2), { typ: "number" }) : "") + '</div><div class="knoepfe"><button class="btn btn-signal">Speichern</button></div></form></section>' +
       '<section class="karte"><h2>Kunde</h2>' + (k ? '<p><a href="#/kunden/' + k.id + '"><b>' + h(k.name) + "</b></a><br>" + h([k.strasse, [k.plz, k.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")) + "</p>" + (k.ansprechpartner ? '<p class="mt-ansprech">Ansprechpartner: <b>' + h(k.ansprechpartner) + "</b></p>" : "") + "<p>" + (k.telefon ? '<a class="btn btn-outline klein" href="tel:' + h(k.telefon) + '">Anrufen</a> ' : "") + (au.ort || k.ort ? '<a class="btn btn-outline klein" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(au.ort || [k.strasse, k.plz, k.ort].join(" ")) + '">Route</a> ' : "") + (au.ort || k.ort ? '<a class="btn btn-outline klein" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + encodeURIComponent(au.ort || [k.strasse, k.plz, k.ort].join(" ")) + '">Karte</a>' : "") + "</p>" : "<p>Kunde fehlt</p>") +
-        '<h3>Kundenportal</h3><p class="still">Über diesen Link sieht der Kunde Termine, unterschriebene Berichte und Rechnungen zu diesem Auftrag – ohne Anmeldung.</p><button class="btn btn-outline klein" data-a="auftragLink" data-id="' + id + '">Link kopieren</button> <button class="btn btn-ghost klein" data-a="portalSperren" data-t="auftraege" data-id="' + id + '">' + (au.portal_aktiv === false ? "Link freigeben" : "Link sperren") + '</button><h3>Protokolle</h3><p class="still">Prüf-, Wartungs- oder Abnahmeprotokoll zu diesem Auftrag.</p><a class="btn btn-outline klein" href="#/protokolle/neu/' + id + '">Protokoll anlegen</a></section></div>' + (K.nachtraegeHtml ? await K.nachtraegeHtml(au) : "") + (await K.verlaufHtml("auftrag", id));
+        '<h3>Kundenportal</h3><p class="still">Über diesen Link sieht der Kunde Termine, unterschriebene Berichte und Rechnungen zu diesem Auftrag – ohne Anmeldung.</p><button class="btn btn-outline klein" data-a="auftragLink" data-id="' + id + '">Link kopieren</button> <button class="btn btn-ghost klein" data-a="portalSperren" data-t="auftraege" data-id="' + id + '">' + (au.portal_aktiv === false ? "Link freigeben" : "Link sperren") + '</button><h3>Protokolle</h3><p class="still">Prüf-, Wartungs- oder Abnahmeprotokoll zu diesem Auftrag.</p><a class="btn btn-outline klein" href="#/protokolle/neu/' + id + '">Protokoll anlegen</a></section></div>' + rechnungsreife + (K.nachtraegeHtml ? await K.nachtraegeHtml(au) : "") + (await K.verlaufHtml("auftrag", id));
     if (tab === "termine") inhalt = '<section class="karte"><div class="kopf-zeile"><h2>Termine</h2><button class="btn btn-signal klein" data-a="terminNeu" data-auftrag="' + id + '">Termin</button></div>' + (ter.length ? '<ul class="liste">' + ter.map(function (t) { return '<li><a href="#/kalender/' + t.id + '">' + h(U.datumZeit(t.beginn)) + " · " + h(t.titel) + "</a> <small>" + h((t.mitarbeiter || []).map(K.mitgliedName).join(", ")) + "</small></li>"; }).join("") + "</ul>" : '<p class="still">Noch keine Termine.</p>') + "</section>";
     if (tab === "aufgaben") inhalt = '<section class="karte"><h2>Aufgaben</h2><form class="zeile-form" data-f="aufgabe" data-auftrag="' + id + '"><input name="titel" placeholder="Neue Aufgabe …" required><input name="faellig" type="date"><select name="wer"><option value="">alle</option>' + K.ctx.team.map(function (m) { return '<option value="' + m.user_id + '">' + h(m.name) + "</option>"; }).join("") + '</select><button class="btn btn-outline klein">Hinzufügen</button></form>' +
       (auf.length ? '<ul class="liste">' + auf.map(function (a) { return '<li class="' + (a.erledigt ? "erledigt" : "") + '"><label class="chk"><input type="checkbox" data-a-change="aufgabeHaken" data-id="' + a.id + '"' + (a.erledigt ? " checked" : "") + "> " + h(a.titel) + "</label> <small>" + (a.faellig ? "bis " + U.datum(a.faellig) + " · " : "") + h(K.mitgliedName(a.zugewiesen_an) || "") + "</small></li>"; }).join("") + "</ul>" : '<p class="still">Keine Aufgaben.</p>') + "</section>";

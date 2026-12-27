@@ -612,3 +612,19 @@ Keine neuen. Update 023 ist eingespielt.
 **Was Dominik entscheiden/liefern muss:** Telefonnummer, E-Mail, WhatsApp-Nummer, Formspree-Adresse und eigene Domain in config.js eintragen (lassen). Live-Übertragung erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI.
 
 **Nächster Schritt:** CI-Ergebnis für diesen Commit prüfen; danach auf Dominiks „Veröffentlichen“ warten.
+
+## Sitzung 27.12.2026 – Konkurrenz-Paket (nur app-entwicklung, nicht live)
+
+**Fertig gebaut:**
+- Rechnungsreife light in der App: je Auftrag 6 Schritte (Angebot, Bericht, Zeiten, Material, Fotos, Rechnung), blockierter Betrag, Karte im Auftrag und Punkte in „Heute entscheiden“. Ehrlich „fehlt wahrscheinlich“.
+- Geldkalender light in Finanzen: erwartete Eingänge je Kunde, Zahlungsdauer-Median mit Rechenweg, fällig/erwartet getrennt, neue Kunden ohne Datum.
+- Preis-Feedback: Ablehnungs-Dialog mit optionalem Wettbewerberpreis, Auswertung mit Abstand % und Median. Braucht Supabase-Update 025; ohne Update speichert die App die Ablehnung ohne Preis und weist darauf hin.
+- Benachrichtigungs-Zähler (Badge) an Übersicht/Heute aus dringenden Heute-Punkten, Aktualisierung bei Routenwechsel und alle 60 Sekunden bei offenem Tab. Kein Push.
+- Service-Worker-Hülle repariert: alle 43 App-Skripte enthalten, einzelnes Cachen statt addAll, Cache kundario-app-20261227-33.
+- Website ehrlich gemacht: KI-Vorprüfung/WhatsApp/Eingangsbestätigung/automatischer Versand als geplant/Integration gekennzeichnet, Nachfassen mit Chef-Freigabe, Export- und Verfügbar-Texte korrigiert.
+- vergleich.html Kostenbeispiele Stand 27.12.2026 netto mit Quellen/Rechenweg: 1 Büro+2 Montage Kundario 39 € vs HERO 113, plancraft ca. 140, ToolTime 149, Meisterwerk ca. 120; 3 Büro+10 Montage Kundario 249 € vs HERO 427, plancraft ca. 399, ToolTime ca. 386, Meisterwerk ca. 390.
+- Neuer Test tools/e2e_konkurrenz.js in alle_tests.sh, iPhone-Screenshots 390 × 844 (Vergleich, Übersicht mit Badge, Auftrag, Finanzen, Auswertungen) erstellt und angesehen.
+
+**Was Dominik einspielen muss:** supabase/Kundario_Update_025.sql (Wettbewerberpreis), Reihenfolge nach 024. App läuft vorher weiter.
+**Pilot/Integration bleibt:** E-Mail-Versand statt E-Mail-Programm, KI-Telefon/Vorprüfung, WhatsApp-Kanal, Online-Bezahlen, Push, Lexware/sevDesk/DATEV-Live-Anbindung, ELSTER.
+**Offen entscheiden:** Laufzeit-Widerspruch vergleich.html (12 Monate) vs monatlich kündbar; Kontakt/Domain; Live erst nach „Veröffentlichen“ und grüner CI.

@@ -29,7 +29,7 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
     // Ganze Zahlen prüfen: „49 € / Monat“ steckt sonst auch in „249 € / Monat“
     ok(!/(^|[^\d,])(59|49|19) € \/ Monat/.test(t), 'Preise: alter Tarif (Außendienst 59 €, 49 €, 19 €) entfernt');
     ok(!t.includes('Kundario Software') && !t.includes('119 €') && !t.includes('129 € / Monat'), 'Preise: alte Funktionsmodule entfernt');
-    ok(t.includes('Verfügbar fertig und im Alltag nutzbar') && !t.includes('zurzeit noch kein Bereich'), 'V3: Preisseite und Leistungsseite sagen denselben Status');
+    ok(t.includes('in der App gebaut, Einsatz im Pilot ab Januar 2027') && !t.includes('zurzeit noch kein Bereich'), 'V3: Preisseite und Leistungsseite sagen denselben Status');
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Preise: kein seitlicher Überlauf bei 390 px');
     await screenshot('preise');
 

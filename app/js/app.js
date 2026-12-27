@@ -65,6 +65,56 @@
   K.rolleName = { gf: "Geschäftsführung", buero: "Büro", aussen: "Außendienst", monteur: "Montagekraft" };
   K.mitgliedName = function (id) { var m = K.ctx.team.filter(function (x) { return x.user_id === id; })[0]; return m ? m.name : ""; };
 
+  /* ---------- Benachrichtigungs-Zähler an „Übersicht“/„Heute“ ----------
+     Zeigt nur in der offenen App, wie viele dringende Punkte warten (Stufe
+     „kritisch“ oder „heute“ aus K.heutePunkte, sonst neue Anfragen).
+     Kein Push und keine E-Mail: Wer die App nicht öffnet, bekommt nichts. */
+  var badgeLaeuft = null, badgeTimer = null, badgeStand = null, badgeBetrieb = null;
+  var badgeHtml = function (name) { return '<span class="nav-badge" data-badge data-badge-name="' + h(name) + '" hidden aria-hidden="true"></span>'; };
+  function badgeSetzen(n, betriebId) {
+    badgeStand = n; badgeBetrieb = betriebId;
+    document.querySelectorAll("[data-badge]").forEach(function (b) {
+      var a = b.closest("a"), name = b.getAttribute("data-badge-name") || "Heute";
+      if (n > 0) {
+        b.textContent = n > 99 ? "99+" : String(n); b.hidden = false;
+        if (a) a.setAttribute("aria-label", name + ", " + n + (n === 1 ? " Punkt wartet" : " Punkte warten"));
+      } else {
+        b.textContent = ""; b.hidden = true;
+        if (a) a.removeAttribute("aria-label");
+      }
+    });
+  }
+  async function badgeZaehlen() {
+    if (typeof K.heutePunkte === "function") {
+      try {
+        var p = await K.heutePunkte();
+        if (Array.isArray(p)) {
+          var mitStufe = p.some(function (x) { return x && x.stufe; });
+          return mitStufe ? p.filter(function (x) { return x && (x.stufe === "kritisch" || x.stufe === "heute"); }).length : p.length;
+        }
+      } catch (e) { /* unten mit neuen Anfragen weiterzählen */ }
+    }
+    if (!K.darf("anfragen")) return null;   // z. B. Montagekraft: kein Ersatz-Zähler, Badge bleibt aus
+    var a = await K.liste("anfragen", { wo: { status: ["neu"] } });
+    return Array.isArray(a) ? a.length : null;
+  }
+  function badgeAktualisieren() {
+    if (!K.ctx.betrieb || !document.querySelector("[data-badge]")) return Promise.resolve();
+    if (badgeLaeuft) return badgeLaeuft;   // gleichzeitige Aufrufe teilen sich eine Zählung – nie doppelt zählen
+    var betriebId = K.ctx.betrieb.id;
+    badgeLaeuft = badgeZaehlen().then(function (n) {
+      if (n !== null && K.ctx.betrieb && K.ctx.betrieb.id === betriebId) badgeSetzen(n, betriebId);
+    }).catch(function () { /* Zähler ist Zusatz: Bei einem Fehler bleibt der letzte Stand stehen, die App läuft weiter. */ })
+      .then(function () { badgeLaeuft = null; });
+    return badgeLaeuft;
+  }
+  K.badgeAktualisieren = badgeAktualisieren;
+  function badgeTimerStarten() {
+    if (badgeTimer) return;
+    badgeTimer = setInterval(function () { if (document.visibilityState === "visible") badgeAktualisieren(); }, 60000);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") badgeAktualisieren(); });
+  }
+
   /* ---------- Hilfen für alle Bereiche ---------- */
   K.bid = function () { return K.ctx.betrieb.id; };
   K.mwst = function () { return K.ctx.betrieb.kleinunternehmer ? 0 : +K.ctx.betrieb.mwst; };
@@ -144,7 +194,7 @@
     if (K.ctx.betrieb) zeigen();
   });
   document.addEventListener("click", async function (e) {
-    if (e.target.closest("[data-abmelden]")) { e.preventDefault(); await DB.auth.abmelden(); K.ctx = { user: null, betrieb: null, ich: null, team: [] }; authSeite("anmelden", "Sie sind abgemeldet."); return; }
+    if (e.target.closest("[data-abmelden]")) { e.preventDefault(); await DB.auth.abmelden(); K.ctx = { user: null, betrieb: null, ich: null, team: [] }; badgeStand = null; badgeBetrieb = null; authSeite("anmelden", "Sie sind abgemeldet."); return; }
     if (e.target.closest("[data-menue]")) { document.body.classList.toggle("menue-offen"); return; }
     if (document.body.classList.contains("menue-offen") && !e.target.closest(".nav")) { document.body.classList.remove("menue-offen"); }
     if (e.target.closest(".nav a")) document.body.classList.remove("menue-offen");
@@ -186,10 +236,12 @@
       '<nav class="nav" aria-label="Bereiche">' + (K.istVerwaltung() ? "" : '<div class="nav-modus" role="group" aria-label="Menü"><button type="button" data-navmodus="einfach">Einfach</button><button type="button" data-navmodus="alle">Alle</button></div>') + (K.istVerwaltung() ? NAV_HV : NAV).map(function (g) {
         var items = g[1].filter(function (x) { return K.navDarf ? K.navDarf(x[0]) : K.darf(x[0]); }); if (!items.length) return "";
         var einf = function (v) { return K.istVerwaltung() || NAV_EINFACH.indexOf(v) > -1; }, voll = items.every(function (x) { return !einf(x[0]); });
-        return '<div class="nav-gruppe' + (voll ? " nav-voll" : "") + '"><span>' + h(g[0]) + "</span>" + items.map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '"' + (einf(x[0]) ? "" : ' class="nav-voll"') + ">" + h(x[1]) + "</a>"; }).join("") + "</div>";
+        return '<div class="nav-gruppe' + (voll ? " nav-voll" : "") + '"><span>' + h(g[0]) + "</span>" + items.map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '"' + (einf(x[0]) ? "" : ' class="nav-voll"') + ">" + h(x[1]) + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + "</div>";
       }).join("") + '<p class="nav-fuss"><span id="nav-sonder"></span><a href="#" data-abmelden>Abmelden</a> · <a href="../datenschutz.html" target="_blank">Datenschutz</a> · <a href="../impressum.html" target="_blank">Impressum</a></p></nav>' +
       '<main id="inhalt" class="inhalt" tabindex="-1"></main>' +
-      '<nav class="unten" aria-label="Schnellzugriff">' + (K.istVerwaltung() ? [["uebersicht", "Heute", "heute"], ["objekte", "Objekte", "haus"], ["fristen", "Fristen", "kalender"], ["meldungen", "Meldungen", "post"]] : UNTEN[K.ctx.ich.rolle]).map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span></a>"; }).join("") + '<button type="button" data-menue>' + svg("mehr") + "<span>Mehr</span></button></nav>";
+      '<nav class="unten" aria-label="Schnellzugriff">' + (K.istVerwaltung() ? [["uebersicht", "Heute", "heute"], ["objekte", "Objekte", "haus"], ["fristen", "Fristen", "kalender"], ["meldungen", "Meldungen", "post"]] : UNTEN[K.ctx.ich.rolle]).map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span>" + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + '<button type="button" data-menue>' + svg("mehr") + "<span>Mehr</span></button></nav>";
+    if (badgeStand !== null && badgeBetrieb === c.betrieb.id) badgeSetzen(badgeStand, badgeBetrieb);
+    badgeTimerStarten(); badgeAktualisieren();
   }
 
   var laeuft = 0;
@@ -215,6 +267,7 @@
       document.querySelectorAll(".unten a").forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("data-v") === view); });
       m.focus({ preventScroll: true }); window.scrollTo(0, 0);
     } catch (x) { if (nr === laeuft) m.innerHTML = K.leer("Das hat nicht geklappt: " + (x.message || x)); U.fehler(x); }
+    badgeAktualisieren();   // bei jedem Routenwechsel neu zählen (läuft schon eine Zählung, wird sie geteilt)
   }
   // Zahlen in Kacheln hochzählen lassen (nur wenn Bewegung erwünscht)
   K.zaehlen = function (wurzel) {

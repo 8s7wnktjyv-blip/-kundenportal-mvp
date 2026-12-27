@@ -116,8 +116,8 @@
 
   /* ---------- Auswertungen und wirtschaftlicher Nutzen ---------- */
   V.auswertungen = async function () {
-    var r = await Promise.all([K.liste("anfragen"), K.liste("angebote"), K.liste("rechnungen"), K.liste("zahlungen"), K.liste("berichte"), K.liste("auftraege"), K.liste("material")]);
-    var anf = r[0], ang = r[1], re = r[2].filter(function (x) { return x.status !== "entwurf" && x.status !== "storniert"; }), za = r[3], ber = r[4], au = r[5], mat = r[6];
+    var r = await Promise.all([K.liste("anfragen"), K.liste("angebote"), K.liste("rechnungen"), K.liste("zahlungen"), K.liste("berichte"), K.liste("auftraege"), K.liste("material"), K.kundenMap()]);
+    var anf = r[0], ang = r[1], re = r[2].filter(function (x) { return x.status !== "entwurf" && x.status !== "storniert"; }), za = r[3], ber = r[4], au = r[5], mat = r[6], km = r[7];
     var monate = []; for (var i = 5; i >= 0; i--) { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); monate.push(d.toISOString().slice(0, 7)); }
     var balken = function (titel, werte, fmt) { var max = Math.max.apply(null, werte.concat([1])); return '<section class="karte"><h2>' + h(titel) + '</h2><div class="balken">' + werte.map(function (w, i) { return '<div><span style="height:' + Math.round(w / max * 100) + '%" title="' + h(fmt(w)) + '"></span><b>' + h(fmt(w)) + "</b><small>" + new Date(monate[i] + "-15").toLocaleDateString("de-DE", { month: "short" }) + "</small></div>"; }).join("") + "</div></section>"; };
     var umsatz = monate.map(function (m) { return re.filter(function (x) { return String(x.datum).slice(0, 7) === m; }).reduce(function (s, x) { return s + (+x.netto); }, 0); });
@@ -133,6 +133,25 @@
     var abgOhneRe = au.filter(function (a) { return a.status === "abgeschlossen" && !re.some(function (x) { return x.auftrag_id === a.id; }); });
     var mitIst = au.map(function (a) { return { a: a, k: K.kalk(a, ber.filter(function (b) { return b.auftrag_id === a.id; }), mat.filter(function (m) { return m.auftrag_id === a.id; })) }; }).filter(function (x) { return x.k.istStd > 0; });
     var gruende = {}; anf.filter(function (a) { return a.status === "verloren" && a.verlustgrund; }).forEach(function (a) { gruende[a.verlustgrund] = (gruende[a.verlustgrund] || 0) + 1; });
+    // Preis-Feedback: abgelehnte Angebote mit Grund und genanntem Wettbewerberpreis (Update 025)
+    var abgelehnt = ang.filter(function (a) { return a.status === "abgelehnt"; });
+    var angGruende = {}; abgelehnt.forEach(function (a) { var g = a.ablehngrund || "Ohne Grund"; angGruende[g] = (angGruende[g] || 0) + 1; });
+    var mitPreis = abgelehnt.filter(function (a) { return +a.wettbewerber_preis > 0 && +a.netto > 0; }).map(function (a) {
+      return { a: a, abstand: Math.round((+a.netto / +a.wettbewerber_preis - 1) * 1000) / 10 };
+    }).sort(function (x, y) { return y.abstand - x.abstand; });
+    var abstaende = mitPreis.map(function (x) { return x.abstand; }).sort(function (a, b) { return a - b; });
+    var medianAbstand = abstaende.length ? (abstaende.length % 2 ? abstaende[Math.floor(abstaende.length / 2)] : Math.round((abstaende[abstaende.length / 2 - 1] + abstaende[abstaende.length / 2]) / 2 * 10) / 10) : null;
+    var abstandText = function (p) { return p === 0 ? "gleichauf mit dem Wettbewerberpreis" : Math.abs(p).toLocaleString("de-DE") + " % " + (p > 0 ? "über" : "unter") + " dem genannten Wettbewerberpreis"; };
+    var preisFeedbackHtml = '<section class="karte"><h2>Preis-Feedback: abgelehnte Angebote</h2>' +
+      (abgelehnt.length ? "<p><b>" + abgelehnt.length + "</b> " + (abgelehnt.length === 1 ? "abgelehntes Angebot" : "abgelehnte Angebote") + ", davon <b>" + mitPreis.length + "</b> mit genanntem Wettbewerberpreis." +
+        (medianAbstand != null ? " Ihr Preis lag im Median <b>" + h(abstandText(medianAbstand)) + "</b> (Rechenweg je Angebot: eigener Nettopreis ÷ Wettbewerberpreis netto − 1)." : "") + "</p>" +
+        '<h3>Gründe</h3><ul class="liste">' + Object.keys(angGruende).sort(function (a, b) { return angGruende[b] - angGruende[a]; }).map(function (g) { return "<li>" + h(g) + ": <b>" + angGruende[g] + "</b></li>"; }).join("") + "</ul>" +
+        (mitPreis.length ? '<h3>Mit Wettbewerberpreis</h3><ul class="liste">' + mitPreis.slice(0, 15).map(function (x) {
+          return '<li><a href="#/angebote/' + x.a.id + '">' + h(x.a.nr) + " · " + h(x.a.titel) + "</a>" + (km[x.a.kunde_id] ? " · " + h(km[x.a.kunde_id].name) : "") +
+            "<br><small>Grund: " + h(x.a.ablehngrund || "Ohne Grund") + " · Ihr Preis " + U.eur(x.a.netto) + " netto · Wettbewerber " + U.eur(x.a.wettbewerber_preis) + " netto · <b>" + h(abstandText(x.abstand)) + "</b></small></li>";
+        }).join("") + "</ul>" + (mitPreis.length > 15 ? '<p class="still">… und ' + (mitPreis.length - 15) + " weitere.</p>" : "")
+          : '<p class="still">Noch kein Wettbewerberpreis erfasst. Beim Ablehnen eines Angebots können Sie ihn eintragen, wenn der Kunde ihn genannt hat (Speichern braucht Supabase-Update 025).</p>')
+        : '<p class="still">Noch keine abgelehnten Angebote. Beim Ablehnen können Sie Grund und – falls genannt – den Wettbewerberpreis erfassen.</p>') + "</section>";
     var karte = function (t, art, wert, text) { return '<article class="karte nz"><span class="pill">' + art + "</span><h3>" + h(t) + "</h3><b>" + wert + "</b><small>" + text + "</small></article>"; };
     return K.kopf("Auswertungen", "Ihre Zahlen – jede mit Rechenweg. Volumen ist kein Umsatz, Umsatz ist kein Zahlungseingang.") +
       '<div class="karten">' +
@@ -143,7 +162,7 @@
         karte("Nicht abgerechnet", "Umsatz", U.eur(nichtAbg), "Zusatzleistungen aus Regieberichten ohne Rechnung (Stunden × " + U.eur(K.ctx.betrieb.stundensatz) + " + Material)" + (abgOhneRe.length ? ", dazu " + abgOhneRe.length + " abgeschlossene Aufträge ohne Rechnung" : "")) +
         karte("Deckungsbeitrag", "Deckungsbeitrag", mitIst.length ? U.eur(mitIst.reduce(function (s, x) { return s + x.k.dbIst; }, 0)) : "fehlt", mitIst.length ? mitIst.length + " Aufträge mit erfassten Stunden" : "Noch keine Stunden in Regieberichten") +
       "</div>" + '<div class="raster-2">' + balken("Umsatz (gestellte Rechnungen, netto)", umsatz, U.eur) + balken("Zahlungseingang", eingang, U.eur) + balken("Anfragen je Monat", anfM, String) +
-      '<section class="karte"><h2>Warum Anfragen verloren gehen</h2>' + (Object.keys(gruende).length ? '<ul class="liste">' + Object.keys(gruende).sort(function (a, b) { return gruende[b] - gruende[a]; }).map(function (g) { return "<li>" + h(g) + ": <b>" + gruende[g] + "</b></li>"; }).join("") + "</ul>" : '<p class="still">Noch keine verlorenen Anfragen mit Grund.</p>') + "</section></div>";
+      '<section class="karte"><h2>Warum Anfragen verloren gehen</h2>' + (Object.keys(gruende).length ? '<ul class="liste">' + Object.keys(gruende).sort(function (a, b) { return gruende[b] - gruende[a]; }).map(function (g) { return "<li>" + h(g) + ": <b>" + gruende[g] + "</b></li>"; }).join("") + "</ul>" : '<p class="still">Noch keine verlorenen Anfragen mit Grund.</p>') + "</section>" + preisFeedbackHtml + "</div>";
   };
 
   /* ---------- Assistent (Regel-Erkennung, keine KI) ---------- */
