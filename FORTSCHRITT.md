@@ -697,3 +697,20 @@ Keine neuen. Update 023 ist eingespielt.
 **Workflow-Lücke:** `.github/workflows/pruefungen.yml` lokal erweitert (prüft alle `Kundario_Update_*.sql` ab 013, historische 004–012 mit Hinweis übersprungen), Upload scheiterte an fehlenden GitHub-App-Schreibrechten für Workflow-Dateien (403). Dominik muss die Datei selbst übernehmen oder Rechte erteilen.
 **Was Dominik einspielen muss:** weiterhin `supabase/Kundario_Update_024.sql`, danach `supabase/Kundario_Update_025.sql`. Diese Runde braucht kein neues Update.
 **Offen/nur Dominik:** Workflow-Datei, Supabase 024/025, Laufzeit/Kündigung entscheiden, echte Kontakt-/Domain-/Rechtsangaben.
+## Sitzung 28.12.2026 – Geldfluss ehrlich (nur app-entwicklung, nicht live)
+
+**Ausgangslage:** `app-entwicklung` `e0a9f3a` = live `20eee30` (geprüft). Audit von Rechnungsreife, Geldkalender, Badge und Offline-Warteschlange fand echte Lücken statt neuer Versprechen.
+
+**Fertig gebaut:**
+- **Rechnungsreife ohne falsche Blocker:** Nur Angebot/Bericht/Zeiten blockieren „bereit für die Rechnung“. Material und Fotos sind Prüf-Hinweise („blockiert die Rechnung nicht“) – reine Arbeitsleistung ohne Material/Fotos wird jetzt bereit statt ewig „fehlt wahrscheinlich“.
+- **Entwurfs-Schutz:** Liegt ein Rechnungsentwurf zum Auftrag vor, zeigt die Karte „Rechnungsentwurf vorhanden – prüfen und stellen“ mit Link zum Entwurf statt „Schlussrechnung anlegen“; `rechnungAusAuftrag` öffnet einen vorhandenen Schluss-Entwurf, statt einen zweiten anzulegen. „Heute entscheiden“ sagt „Rechnungsentwurf stellen“.
+- **Auftragswert fehlt:** Abgeschlossener Auftrag ohne Wert verschwindet nicht mehr aus „Heute entscheiden“, sondern steht als „Auftragswert eintragen“ drin (Betrag ehrlich unbekannt).
+- **Keine Doppelzählung:** Unterschriebener Bericht + Rechnungsreife-Punkt zum selben Auftrag zählen nur einmal – in der Liste und im Badge.
+- **Geldkalender getrennte Töpfe:** Bereits fällig / sollte nach Zahlungsverhalten schon da sein (noch offen) / in 14 Tagen erwartet / ohne Historie fällig (ehrlich kein Datum). Vergangene Erwartung heißt „erwartet war am … – noch offen“, 1–2 Zahlungen sind „noch unsicher“ gekennzeichnet, fehlende Fälligkeit wird als solche benannt (nicht „neu“), Abschläge/Gutschriften verfälschen den Median nicht mehr, „bezahlt“ mit Restbetrag bleibt offen sichtbar.
+- **Badge am App-Symbol:** Installierte App bekommt dieselbe Heute-Zahl ans Symbol (`setAppBadge`), wo der Browser das kann. Kein Push, keine E-Mail – Aktualisierung beim Öffnen/Minutentakt, ehrlich wie bisher.
+- **Offline-Warteschlange ohne Datenverlust:** Fehler verwirft keinen Eintrag mehr (Foto/Unterschrift/Bericht bleibt mit Versuchszähler und Grund im Offline-Band, Reihenfolge bleibt), Einträge eines anderen Benutzers bleiben gespeichert statt gelöscht, unbekannte Arten werden nicht als „gesendet“ gezählt, Bericht/Unterschrift je Bericht nur einmal (neuester Stand).
+- Cache-Version einheitlich `20261228-36`.
+
+**Tests:** Neuer `tools/e2e_geldfluss.js` (19 Prüfungen, in `alle_tests.sh`) grün. Screenshots 390×844 (Übersicht mit Badge 4, Auftrag bereit, Auftrag mit Entwurf, Finanzen, Geldkalender) und Desktop 1280 (Geldkalender) erstellt und angesehen, kein Überlauf. Volle Suite lokal und CI-Ergebnis: siehe Bericht an Dominik.
+**Was Dominik einspielen muss:** weiterhin `supabase/Kundario_Update_024.sql`, danach `supabase/Kundario_Update_025.sql`. Diese Runde braucht kein neues Update.
+**Was Dominik entscheiden/liefern muss:** Kontakt/Domain, Laufzeit/Kündigung festlegen; live erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI. KI/WhatsApp/Push bleiben geplant.

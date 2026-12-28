@@ -572,40 +572,50 @@
     var matImBericht = ber.some(function (b) { return +b.material_euro > 0 || (Array.isArray(b.material) && b.material.length); });
     var fotos = ber.reduce(function (s, b) { return s + (Array.isArray(b.fotos) ? b.fotos.length : 0); }, 0) +
       dok.filter(function (x) { return /image|jpe?g|png|webp|heic/i.test(String(x.typ || "") + " " + String(x.name || "")); }).length;
+    var entwuerfe = re.filter(function (x) { return x.status === "entwurf"; });
     var schritte = [
-      { key: "angebot", label: "Angebot angenommen", ok: ang ? ang.status === "angenommen" : !!au.id,
+      { key: "angebot", pflicht: true, label: "Angebot angenommen", ok: ang ? ang.status === "angenommen" : !!au.id,
         detail: ang ? (ang.status === "angenommen" ? "Angebot " + ang.nr + " angenommen" : "Angebot " + ang.nr + " ist noch nicht als angenommen markiert") : "Auftrag ohne Angebot angelegt" },
-      { key: "bericht", label: "Bericht unterschrieben", ok: unterschrieben.length > 0,
+      { key: "bericht", pflicht: true, label: "Bericht unterschrieben", ok: unterschrieben.length > 0,
         detail: unterschrieben.length ? unterschrieben.length + (unterschrieben.length === 1 ? " Bericht" : " Berichte") + " unterschrieben" : (ber.length ? ber.length + " Bericht(e) da, aber keiner unterschrieben" : "kein Regiebericht erfasst") },
-      { key: "zeiten", label: "Zeiten erfasst", ok: zei.length > 0 || stunden > 0,
+      { key: "zeiten", pflicht: true, label: "Zeiten erfasst", ok: zei.length > 0 || stunden > 0,
         detail: zei.length ? zei.length + (zei.length === 1 ? " Zeiteintrag" : " Zeiteinträge") : (stunden > 0 ? U.zahlText(stunden) + " Std. in Berichten" : "keine Zeiten und keine Stunden in Berichten") },
-      { key: "material", label: "Material gebucht", ok: matGebucht.length > 0 || matImBericht,
+      { key: "material", pflicht: false, label: "Material gebucht", ok: matGebucht.length > 0 || matImBericht,
         detail: matGebucht.length ? matGebucht.length + " Materialposition(en) bestellt/geliefert" : (matImBericht ? "Material im Regiebericht erfasst" : (mat.length ? "Material nur im Warenkorb/zur Freigabe" : "kein Material erfasst – bei reiner Arbeitsleistung ist das in Ordnung")) },
-      { key: "fotos", label: "Fotos vorhanden", ok: fotos > 0,
+      { key: "fotos", pflicht: false, label: "Fotos vorhanden", ok: fotos > 0,
         detail: fotos ? fotos + (fotos === 1 ? " Foto" : " Fotos") + " am Auftrag" : "keine Fotos in Berichten oder Dokumenten" },
-      { key: "rechnung", label: "Rechnung gestellt", ok: gestellt.length > 0,
-        detail: gestellt.length ? gestellt.length + (gestellt.length === 1 ? " Rechnung" : " Rechnungen") + ", " + U.eur(abgerechnet) + " netto abgerechnet" : "noch keine Rechnung gestellt" }
+      { key: "rechnung", pflicht: false, label: "Rechnung gestellt", ok: gestellt.length > 0,
+        detail: gestellt.length ? gestellt.length + (gestellt.length === 1 ? " Rechnung" : " Rechnungen") + ", " + U.eur(abgerechnet) + " netto abgerechnet" + (entwuerfe.length ? ", dazu " + entwuerfe.length + " Entwurf" : "") : (entwuerfe.length ? "Rechnungsentwurf vorhanden, noch nicht gestellt" : "noch keine Rechnung gestellt") }
     ];
-    var fehltVorRechnung = schritte.slice(0, 5).filter(function (s) { return !s.ok; });
-    return { schritte: schritte, fehlt: schritte.filter(function (s) { return !s.ok; }), fehltVorRechnung: fehltVorRechnung,
-      wert: wert, abgerechnet: abgerechnet, blockiert: blockiert,
-      bereit: fehltVorRechnung.length === 0 && blockiert > 0,
-      fertig: blockiert <= 0 && gestellt.length > 0 };
+    /* Nur Angebot/Bericht/Zeiten blockieren die Rechnung. Material und Fotos
+       sind Prüf-Hinweise: Reine Arbeitsleistung braucht kein Material, und
+       ein Foto ist kein Rechnungs-Pflichtteil – beides darf „bereit“ nicht
+       verhindern, wird aber ehrlich als „bitte prüfen“ gezeigt. */
+    var fehltVorRechnung = schritte.filter(function (s) { return s.pflicht && !s.ok; });
+    var hinweise = schritte.filter(function (s) { return !s.pflicht && s.key !== "rechnung" && !s.ok; });
+    return { schritte: schritte, fehlt: schritte.filter(function (s) { return !s.ok; }), fehltVorRechnung: fehltVorRechnung, hinweise: hinweise,
+      wert: wert, wertFehlt: !(wert > 0), abgerechnet: abgerechnet, blockiert: blockiert,
+      entwurf: entwuerfe[0] || null, entwuerfe: entwuerfe.length,
+      bereit: fehltVorRechnung.length === 0 && blockiert > 0 && !entwuerfe.length,
+      fertig: blockiert <= 0 && gestellt.length > 0 && !entwuerfe.length };
   };
   K.rechnungsreifeHtml = function (au, d) {
     var r = K.rechnungsreife(au, d);
     if (au.status === "storniert") return "";
     var kopf = r.fertig ? '<span class="pill ok">vollständig abgerechnet</span>'
+      : r.entwurf ? '<span class="pill warn">Rechnungsentwurf vorhanden – prüfen und stellen</span>'
       : r.bereit ? '<span class="pill ok">bereit für die Rechnung</span>'
+      : r.wertFehlt && !r.fehltVorRechnung.length ? '<span class="pill warn">Auftragswert fehlt</span>'
       : '<span class="pill warn">fehlt wahrscheinlich: ' + h(r.fehltVorRechnung.map(function (s) { return s.label; }).join(", ") || "Rechnung") + "</span>";
     return '<section class="karte"><div class="kopf-zeile"><h2>Rechnungsreife</h2>' + kopf + "</div>" +
       '<ul class="liste">' + r.schritte.map(function (s) {
-        return "<li>" + (s.ok ? "✓ " : "○ ") + "<b>" + h(s.label) + "</b> <small>" + h(s.detail) + (s.ok ? "" : " – fehlt wahrscheinlich") + "</small></li>";
+        return "<li>" + (s.ok ? "✓ " : "○ ") + "<b>" + h(s.label) + "</b> <small>" + h(s.detail) + (s.ok ? "" : s.pflicht ? " – fehlt wahrscheinlich" : s.key === "rechnung" ? "" : " – bitte prüfen, blockiert die Rechnung nicht") + "</small></li>";
       }).join("") + "</ul>" +
       (r.wert > 0 ? "<p>Auftragswert <b>" + U.eur(r.wert) + "</b> netto · abgerechnet <b>" + U.eur(r.abgerechnet) + "</b> netto · noch nicht abgerechnet (blockiert) <b>" + U.eur(r.blockiert) + "</b> netto.</p>"
         : '<p class="still">Kein Auftragswert hinterlegt – der blockierte Betrag lässt sich nicht ausrechnen.</p>') +
       '<p class="still">Aus vorhandenen Daten abgeleitet. „Fehlt wahrscheinlich“ heißt: In Kundario ist dazu nichts erfasst – es kann vor Ort schon erledigt sein.</p>' +
-      (r.bereit ? '<p><button class="btn btn-outline" data-a="rechnungAusAuftrag" data-id="' + h(au.id) + '" data-art="schluss">Schlussrechnung anlegen</button></p>'
+      (r.entwurf ? '<p><a class="btn btn-outline" href="#/rechnungen/' + h(r.entwurf.id) + '">Rechnungsentwurf öffnen</a></p><p class="still">Keine zweite Rechnung anlegen, solange der Entwurf offen ist.</p>'
+        : r.bereit ? '<p><button class="btn btn-outline" data-a="rechnungAusAuftrag" data-id="' + h(au.id) + '" data-art="schluss">Schlussrechnung anlegen</button></p>'
         : (!r.fertig && r.blockiert > 0 ? '<p><a class="btn btn-outline" href="#/auftraege/' + h(au.id) + '/berichte">Berichte ansehen</a></p>' : "")) +
       "</section>";
   };
@@ -663,7 +673,7 @@
         '<tr class="summe"><th>Deckungsbeitrag</th><td>' + (c.dbSoll == null ? '<span class="still">Stunden und Material planen</span>' : U.eur(c.dbSoll)) + "</td><td>" + U.eur(c.dbIst) + "</td></tr></tbody></table></div>" + abw +
         '<p class="still">Deckungsbeitrag = Erlös − Stunden × interne Kosten je Stunde − Material − Fremdleistungen − Fahrt. Diese Zahlen sieht der Kunde nie.</p><div class="knoepfe"><button class="btn btn-signal">Planwerte speichern</button></div></form></section>';
     }
-    return K.kopf(au.nr + " · " + au.titel, (k ? k.name + " · " : "") + K.ST.auftrag[au.status][0], '<a class="btn btn-outline" href="#/auftraege">Zurück</a>') +
+    return K.kopf((au.nr ? au.nr + " · " : "") + (au.titel || "Auftrag ohne Titel"), (k ? k.name + " · " : "") + K.ST.auftrag[au.status][0], '<a class="btn btn-outline" href="#/auftraege">Zurück</a>') +
       '<div class="tabs">' + tabs.map(function (t) { return '<a href="#/auftraege/' + id + "/" + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + h(t[1]) + "</a>"; }).join("") + "</div>" + inhalt;
   }
   K.formular.auftrag = async function (d, f) {
