@@ -166,7 +166,7 @@
       (liste.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Anfrage</th><th>Eingang</th><th>Status</th><th class="r">Wert</th></tr></thead><tbody>' + liste.map(function (a) {
         var k = km[a.kunde_id];
         return '<tr data-link="#/anfragen/' + a.id + '"><td class="vorgang-cell"><a href="#/anfragen/' + a.id + '"><b class="vorgang-haupt">' + h(k ? k.name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.betreff || "Ohne Betreff") + '</span><small class="vorgang-nr">Anfrage · ' + h(K.KANAL[a.kanal] || "Kanal fehlt") + "</small></a></td><td>" + h(U.relativ(a.created_at)) + "</td><td>" + K.status(a.status, K.ST.anfrage) + '</td><td class="r">' + (a.wert_geschaetzt ? U.eur(a.wert_geschaetzt) : "") + "</td></tr>";
-      }).join("") + "</tbody></table></div>" : K.leer(filt === "offen" ? "Keine offenen Anfragen. Neue Anfragen tragen Sie über „Neue Anfrage“ ein." : "Hier ist noch nichts."));
+      }).join("") + "</tbody></table></div>" : K.leer(filt === "offen" ? "Keine offenen Anfragen. Neue Anfragen tragen Sie über „Neue Anfrage“ ein." : "Hier ist noch nichts.", '<a class="btn btn-signal" href="#/anfragen/neu">Neue Anfrage</a>'));
   };
   K.aktion.filter = function (el) { sessionStorage.setItem(el.dataset.k, el.dataset.v); K.neuLaden(); };
   document.addEventListener("click", function (e) { var tr = e.target.closest("tr[data-link]"); if (tr && !e.target.closest("a,button,input,label")) location.hash = tr.dataset.link; });
@@ -227,9 +227,9 @@
     var q = (sessionStorage.getItem("kunden-suche") || "").toLowerCase();
     var ks = await K.liste("kunden", { sortiere: "name.asc" });
     var l = ks.filter(function (k) { return !q || [k.name, k.ort, k.email, k.telefon].join(" ").toLowerCase().indexOf(q) > -1; });
-    return K.kopf("Kunden", ks.length ? ks.length + (ks.length === 1 ? " Kunde" : " Kunden") + " in Ihrer Kartei." : "Noch keine Kunden in der Kartei.", K.darf("anfragen") ? '<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button><a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
+    return K.kopf("Kunden", ks.length ? ks.length + (ks.length === 1 ? " Kunde" : " Kunden") + " in Ihrer Kartei." : "Noch keine Kunden in der Kartei.", K.darf("anfragen") ? K.mehrAktionen('<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button>') + '<a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
       '<input class="suche" type="search" aria-label="Kunden suchen" placeholder="Suchen nach Name, Ort, Telefon …" value="' + h(q) + '" data-suche="kunden-suche">' + K.filterChip("kunden-suche", "Suche „" + q + "“", "") +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.slice(0, 200).map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage."));
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.slice(0, 200).map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage.", q ? '<button class="btn btn-signal" data-filter-reset="kunden-suche">Suche zurücksetzen</button>' : '<a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>'));
   };
   var sucheTimer; document.addEventListener("input", function (e) { var el = e.target.closest("[data-suche]"); if (!el) return; clearTimeout(sucheTimer); sucheTimer = setTimeout(function () { sessionStorage.setItem(el.dataset.suche, el.value); var pos = el.selectionStart; K.zeigen().then(function () { var n = document.querySelector("[data-suche]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 250); });
   function kundeForm(k) {
@@ -284,11 +284,11 @@
     var alle = await K.liste("angebote", { sortiere: "created_at.desc" }), km = await K.kundenMap();
     var g = { offen: ["entwurf", "gesendet"], angenommen: ["angenommen"], abgelehnt: ["abgelehnt", "abgelaufen"] };
     var l = alle.filter(function (a) { return g[filt].indexOf(a.status) > -1; });
-    return K.kopf("Angebote", "Erstellen, versenden, nachfassen.", '<button class="btn btn-outline" data-a="gaebImport">Ausschreibung (GAEB) einlesen</button><button class="btn btn-outline" data-a="angeboteImport">Offene Angebote importieren</button><a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>') +
+    return K.kopf("Angebote", "Erstellen, versenden, nachfassen.", K.mehrAktionen('<button class="btn btn-outline" data-a="gaebImport">Ausschreibung (GAEB) einlesen</button><button class="btn btn-outline" data-a="angeboteImport">Offene Angebote importieren</button>') + '<a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>') +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="ang-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { offen: "Offen", angenommen: "Angenommen", abgelehnt: "Abgelehnt" }[x] + " " + alle.filter(function (a) { return g[x].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Angebot</th><th>Status</th><th>Gültig bis</th><th class="r">Netto</th></tr></thead><tbody>' + l.map(function (a) {
         return '<tr data-link="#/angebote/' + a.id + '"><td class="vorgang-cell"><a href="#/angebote/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Angebot ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.angebot) + "</td><td>" + U.datum(a.gueltig_bis) + '</td><td class="r">' + U.eur(a.netto) + "</td></tr>";
-      }).join("") + "</tbody></table></div>" : K.leer("Keine Angebote in dieser Ansicht."));
+      }).join("") + "</tbody></table></div>" : K.leer("Keine Angebote in dieser Ansicht.", '<a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>'));
   };
   async function angebotNeu() {
     return K.kopf("Neues Angebot") + '<form class="karte formular" data-f="angebotNeu"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true, ph: "z. B. Badsanierung EG" }) + "</div>" + neuerKundeFelder() +
@@ -535,7 +535,7 @@
     var g = { aktiv: ["geplant", "in_arbeit", "pausiert"], abgeschlossen: ["abgeschlossen"], storniert: ["storniert"] }, l = alle.filter(function (a) { return g[filt].indexOf(a.status) > -1; });
     return K.kopf("Aufträge", "Alles zu einem Auftrag an einer Stelle: Termine, Aufgaben, Berichte, Rechnungen.", K.darf("angebote") ? '<a class="btn btn-signal" href="#/auftraege/neu">Neuer Auftrag</a>' : "") +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="au-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { aktiv: "Aktiv", abgeschlossen: "Abgeschlossen", storniert: "Storniert" }[x] + " " + alle.filter(function (a) { return g[x].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Auftrag</th><th>Status</th><th>Start</th><th class="r">Wert netto</th></tr></thead><tbody>' + l.map(function (a) { return '<tr data-link="#/auftraege/' + a.id + '"><td class="vorgang-cell"><a href="#/auftraege/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Auftrag ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.auftrag) + "</td><td>" + U.datum(a.start) + '</td><td class="r">' + (K.darf("angebote") ? U.eur(a.wert_netto) : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Keine Aufträge in dieser Ansicht."));
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Auftrag</th><th>Status</th><th>Start</th><th class="r">Wert netto</th></tr></thead><tbody>' + l.map(function (a) { return '<tr data-link="#/auftraege/' + a.id + '"><td class="vorgang-cell"><a href="#/auftraege/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Auftrag ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.auftrag) + "</td><td>" + U.datum(a.start) + '</td><td class="r">' + (K.darf("angebote") ? U.eur(a.wert_netto) : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Keine Aufträge in dieser Ansicht.", '<a class="btn btn-signal" href="#/auftraege/neu">Neuer Auftrag</a>'));
   };
   K.formular.auftragNeu = async function (d) {
     var kid = await K.kundeAnlegenAus(d);
@@ -572,50 +572,40 @@
     var matImBericht = ber.some(function (b) { return +b.material_euro > 0 || (Array.isArray(b.material) && b.material.length); });
     var fotos = ber.reduce(function (s, b) { return s + (Array.isArray(b.fotos) ? b.fotos.length : 0); }, 0) +
       dok.filter(function (x) { return /image|jpe?g|png|webp|heic/i.test(String(x.typ || "") + " " + String(x.name || "")); }).length;
-    var entwuerfe = re.filter(function (x) { return x.status === "entwurf"; });
     var schritte = [
-      { key: "angebot", pflicht: true, label: "Angebot angenommen", ok: ang ? ang.status === "angenommen" : !!au.id,
+      { key: "angebot", label: "Angebot angenommen", ok: ang ? ang.status === "angenommen" : !!au.id,
         detail: ang ? (ang.status === "angenommen" ? "Angebot " + ang.nr + " angenommen" : "Angebot " + ang.nr + " ist noch nicht als angenommen markiert") : "Auftrag ohne Angebot angelegt" },
-      { key: "bericht", pflicht: true, label: "Bericht unterschrieben", ok: unterschrieben.length > 0,
+      { key: "bericht", label: "Bericht unterschrieben", ok: unterschrieben.length > 0,
         detail: unterschrieben.length ? unterschrieben.length + (unterschrieben.length === 1 ? " Bericht" : " Berichte") + " unterschrieben" : (ber.length ? ber.length + " Bericht(e) da, aber keiner unterschrieben" : "kein Regiebericht erfasst") },
-      { key: "zeiten", pflicht: true, label: "Zeiten erfasst", ok: zei.length > 0 || stunden > 0,
+      { key: "zeiten", label: "Zeiten erfasst", ok: zei.length > 0 || stunden > 0,
         detail: zei.length ? zei.length + (zei.length === 1 ? " Zeiteintrag" : " Zeiteinträge") : (stunden > 0 ? U.zahlText(stunden) + " Std. in Berichten" : "keine Zeiten und keine Stunden in Berichten") },
-      { key: "material", pflicht: false, label: "Material gebucht", ok: matGebucht.length > 0 || matImBericht,
+      { key: "material", label: "Material gebucht", ok: matGebucht.length > 0 || matImBericht,
         detail: matGebucht.length ? matGebucht.length + " Materialposition(en) bestellt/geliefert" : (matImBericht ? "Material im Regiebericht erfasst" : (mat.length ? "Material nur im Warenkorb/zur Freigabe" : "kein Material erfasst – bei reiner Arbeitsleistung ist das in Ordnung")) },
-      { key: "fotos", pflicht: false, label: "Fotos vorhanden", ok: fotos > 0,
+      { key: "fotos", label: "Fotos vorhanden", ok: fotos > 0,
         detail: fotos ? fotos + (fotos === 1 ? " Foto" : " Fotos") + " am Auftrag" : "keine Fotos in Berichten oder Dokumenten" },
-      { key: "rechnung", pflicht: false, label: "Rechnung gestellt", ok: gestellt.length > 0,
-        detail: gestellt.length ? gestellt.length + (gestellt.length === 1 ? " Rechnung" : " Rechnungen") + ", " + U.eur(abgerechnet) + " netto abgerechnet" + (entwuerfe.length ? ", dazu " + entwuerfe.length + " Entwurf" : "") : (entwuerfe.length ? "Rechnungsentwurf vorhanden, noch nicht gestellt" : "noch keine Rechnung gestellt") }
+      { key: "rechnung", label: "Rechnung gestellt", ok: gestellt.length > 0,
+        detail: gestellt.length ? gestellt.length + (gestellt.length === 1 ? " Rechnung" : " Rechnungen") + ", " + U.eur(abgerechnet) + " netto abgerechnet" : "noch keine Rechnung gestellt" }
     ];
-    /* Nur Angebot/Bericht/Zeiten blockieren die Rechnung. Material und Fotos
-       sind Prüf-Hinweise: Reine Arbeitsleistung braucht kein Material, und
-       ein Foto ist kein Rechnungs-Pflichtteil – beides darf „bereit“ nicht
-       verhindern, wird aber ehrlich als „bitte prüfen“ gezeigt. */
-    var fehltVorRechnung = schritte.filter(function (s) { return s.pflicht && !s.ok; });
-    var hinweise = schritte.filter(function (s) { return !s.pflicht && s.key !== "rechnung" && !s.ok; });
-    return { schritte: schritte, fehlt: schritte.filter(function (s) { return !s.ok; }), fehltVorRechnung: fehltVorRechnung, hinweise: hinweise,
-      wert: wert, wertFehlt: !(wert > 0), abgerechnet: abgerechnet, blockiert: blockiert,
-      entwurf: entwuerfe[0] || null, entwuerfe: entwuerfe.length,
-      bereit: fehltVorRechnung.length === 0 && blockiert > 0 && !entwuerfe.length,
-      fertig: blockiert <= 0 && gestellt.length > 0 && !entwuerfe.length };
+    var fehltVorRechnung = schritte.slice(0, 5).filter(function (s) { return !s.ok; });
+    return { schritte: schritte, fehlt: schritte.filter(function (s) { return !s.ok; }), fehltVorRechnung: fehltVorRechnung,
+      wert: wert, abgerechnet: abgerechnet, blockiert: blockiert,
+      bereit: fehltVorRechnung.length === 0 && blockiert > 0,
+      fertig: blockiert <= 0 && gestellt.length > 0 };
   };
   K.rechnungsreifeHtml = function (au, d) {
     var r = K.rechnungsreife(au, d);
     if (au.status === "storniert") return "";
     var kopf = r.fertig ? '<span class="pill ok">vollständig abgerechnet</span>'
-      : r.entwurf ? '<span class="pill warn">Rechnungsentwurf vorhanden – prüfen und stellen</span>'
       : r.bereit ? '<span class="pill ok">bereit für die Rechnung</span>'
-      : r.wertFehlt && !r.fehltVorRechnung.length ? '<span class="pill warn">Auftragswert fehlt</span>'
       : '<span class="pill warn">fehlt wahrscheinlich: ' + h(r.fehltVorRechnung.map(function (s) { return s.label; }).join(", ") || "Rechnung") + "</span>";
     return '<section class="karte"><div class="kopf-zeile"><h2>Rechnungsreife</h2>' + kopf + "</div>" +
       '<ul class="liste">' + r.schritte.map(function (s) {
-        return "<li>" + (s.ok ? "✓ " : "○ ") + "<b>" + h(s.label) + "</b> <small>" + h(s.detail) + (s.ok ? "" : s.pflicht ? " – fehlt wahrscheinlich" : s.key === "rechnung" ? "" : " – bitte prüfen, blockiert die Rechnung nicht") + "</small></li>";
+        return "<li>" + (s.ok ? "✓ " : "○ ") + "<b>" + h(s.label) + "</b> <small>" + h(s.detail) + (s.ok ? "" : " – fehlt wahrscheinlich") + "</small></li>";
       }).join("") + "</ul>" +
       (r.wert > 0 ? "<p>Auftragswert <b>" + U.eur(r.wert) + "</b> netto · abgerechnet <b>" + U.eur(r.abgerechnet) + "</b> netto · noch nicht abgerechnet (blockiert) <b>" + U.eur(r.blockiert) + "</b> netto.</p>"
         : '<p class="still">Kein Auftragswert hinterlegt – der blockierte Betrag lässt sich nicht ausrechnen.</p>') +
       '<p class="still">Aus vorhandenen Daten abgeleitet. „Fehlt wahrscheinlich“ heißt: In Kundario ist dazu nichts erfasst – es kann vor Ort schon erledigt sein.</p>' +
-      (r.entwurf ? '<p><a class="btn btn-outline" href="#/rechnungen/' + h(r.entwurf.id) + '">Rechnungsentwurf öffnen</a></p><p class="still">Keine zweite Rechnung anlegen, solange der Entwurf offen ist.</p>'
-        : r.bereit ? '<p><button class="btn btn-outline" data-a="rechnungAusAuftrag" data-id="' + h(au.id) + '" data-art="schluss">Schlussrechnung anlegen</button></p>'
+      (r.bereit ? '<p><button class="btn btn-outline" data-a="rechnungAusAuftrag" data-id="' + h(au.id) + '" data-art="schluss">Schlussrechnung anlegen</button></p>'
         : (!r.fertig && r.blockiert > 0 ? '<p><a class="btn btn-outline" href="#/auftraege/' + h(au.id) + '/berichte">Berichte ansehen</a></p>' : "")) +
       "</section>";
   };
@@ -673,7 +663,7 @@
         '<tr class="summe"><th>Deckungsbeitrag</th><td>' + (c.dbSoll == null ? '<span class="still">Stunden und Material planen</span>' : U.eur(c.dbSoll)) + "</td><td>" + U.eur(c.dbIst) + "</td></tr></tbody></table></div>" + abw +
         '<p class="still">Deckungsbeitrag = Erlös − Stunden × interne Kosten je Stunde − Material − Fremdleistungen − Fahrt. Diese Zahlen sieht der Kunde nie.</p><div class="knoepfe"><button class="btn btn-signal">Planwerte speichern</button></div></form></section>';
     }
-    return K.kopf((au.nr ? au.nr + " · " : "") + (au.titel || "Auftrag ohne Titel"), (k ? k.name + " · " : "") + K.ST.auftrag[au.status][0], '<a class="btn btn-outline" href="#/auftraege">Zurück</a>') +
+    return K.kopf(au.nr + " · " + au.titel, (k ? k.name + " · " : "") + K.ST.auftrag[au.status][0], '<a class="btn btn-outline" href="#/auftraege">Zurück</a>') +
       '<div class="tabs">' + tabs.map(function (t) { return '<a href="#/auftraege/' + id + "/" + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + h(t[1]) + "</a>"; }).join("") + "</div>" + inhalt;
   }
   K.formular.auftrag = async function (d, f) {
