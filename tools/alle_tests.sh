@@ -12,6 +12,10 @@ FEHLER $t nach 240 Sekunden abgebrochen (Zeitüberschreitung)"; fi
   echo "$t: $(echo "$aus" | grep -c '^OK') OK, $(echo "$aus" | grep -c '^FEHLER') FEHLER"
   if [ $code -ne 0 ]; then
     block=$(printf '%s\n' "$aus" | tail -40)
+    # In der CI sind Logs nur mit Anmeldung sichtbar; die Annotation nennt den
+    # fehlgeschlagenen Test und die ersten Fehlerzeilen auch ohne Anmeldung.
+    grund=$(printf '%s\n' "$aus" | grep -E '^FEHLER|TimeoutError|Error:' | head -3 | tr '\n' ' ' | cut -c1-300)
+    echo "::error title=$t fehlgeschlagen (Code $code)::$grund"
     echo "Fehlerdetails aus $t:"
     printf '%s\n' "$block"
     details="${details}
