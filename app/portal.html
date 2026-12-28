@@ -6,7 +6,7 @@
   <title>Kundenportal</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <script>document.documentElement.setAttribute("data-theme","light");</script>
+  <script>(function(){var t;try{t=localStorage.getItem("kundario-design")}catch(e){}document.documentElement.setAttribute("data-theme",t==="dunkel"?"dark":"light")})();</script>
   <link rel="stylesheet" href="../css/style.css?v=20261227-34">
   <link rel="stylesheet" href="app.css?v=20261227-34">
   <link rel="stylesheet" href="design.css?v=20261227-34">
@@ -14,12 +14,13 @@
   <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="portal-body">
-  <main id="portal" class="portal"><p>Wird geladen …</p></main>
+  <button class="theme-knopf" data-portal-theme aria-label="Hell oder dunkel umschalten" style="position:fixed;top:14px;right:14px;z-index:10">◐</button><main id="portal" class="portal"><p>Wird geladen …</p></main>
   <script src="js/config.js?v=20261227-34"></script>
   <script src="js/db.js?v=20261227-34"></script>
   <script src="js/ui.js?v=20261227-34"></script>
   <script src="vendor/qrcode-generator-2.0.4.js?v=20261227-34"></script>
   <script src="js/epc.js?v=20261227-34"></script>
   <script src="js/portal.js?v=20261227-34"></script>
+<script>document.querySelector("[data-portal-theme]").addEventListener("click",function(){var d=document.documentElement.getAttribute("data-theme")!=="dark";document.documentElement.setAttribute("data-theme",d?"dark":"light");try{localStorage.setItem("kundario-design",d?"dunkel":"hell")}catch(e){}});</script>
 </body>
 </html>
