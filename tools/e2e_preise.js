@@ -74,7 +74,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
   const vo = await ev(async (id) => ({ a: await KDB.eins('angebote', id), u: window.__geoeffnet || '' }), anId);
   ok(vo.a.status === 'gesendet' && vo.u.includes('portal.html?testmodus#angebot=' + vo.a.portal_token), 'Vor Ort: Angebot übergeben, Kundenseite geöffnet');
   const p3 = await ctx.newPage(); await p3.goto(vo.u); await p3.waitForTimeout(900);
-  { const r = await p3.locator('#sig').boundingBox(); await p3.mouse.move(r.x + 20, r.y + 30); await p3.mouse.down(); for (let i = 0; i < 8; i++) await p3.mouse.move(r.x + 30 + i * 25, r.y + 40 + (i % 2) * 30); await p3.mouse.up(); }
+  { await p3.locator('#sig').scrollIntoViewIfNeeded(); const r = await p3.locator('#sig').boundingBox(); await p3.mouse.move(r.x + 20, r.y + 30); await p3.mouse.down(); for (let i = 0; i < 8; i++) await p3.mouse.move(r.x + 30 + i * 25, r.y + 40 + (i % 2) * 30); await p3.mouse.up(); }
   await p3.check('#annahme [name=agb]'); await p3.click('#annahme button[type=submit]'); await p3.waitForTimeout(900);
   ok((await p3.innerText('body')).includes('Vielen Dank'), 'Kunde unterschreibt auf dem Gerät: angenommen'); await p3.close();
   ok(await ev(async (id) => { const a = await KDB.eins('angebote', id); return a.status === 'angenommen' && !!a.unterschrift; }, anId), 'Angebot im Büro als angenommen mit Unterschrift');

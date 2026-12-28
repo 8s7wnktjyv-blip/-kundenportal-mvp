@@ -17,7 +17,7 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/', BILD = process.
     await p.fill('input[name=name]', firma); await p.selectOption('select[name=gewerk]', gewerk); await p.click('form[data-auth] button[type=submit]'); await warte(2500);
   };
   const wechsel = async (mail) => { await ev(async () => { await KDB.auth.abmelden(); }); await p.goto('about:blank'); await p.goto(BASIS + '?testmodus#anmelden'); await warte(500); await p.fill('input[name=email]', mail); await p.fill('input[name=pw]', 'geheim123'); await p.click('form[data-auth] button[type=submit]'); await warte(2000); };
-  const zeichne = async (seite, sel) => { const r = await seite.locator(sel).boundingBox(); await seite.mouse.move(r.x + 20, r.y + 30); await seite.mouse.down(); for (let i = 0; i < 8; i++) await seite.mouse.move(r.x + 30 + i * 25, r.y + 40 + (i % 2) * 30); await seite.mouse.up(); };
+  const zeichne = async (seite, sel) => { await seite.locator(sel).scrollIntoViewIfNeeded(); const r = await seite.locator(sel).boundingBox(); await seite.mouse.move(r.x + 20, r.y + 30); await seite.mouse.down(); for (let i = 0; i < 8; i++) await seite.mouse.move(r.x + 30 + i * 25, r.y + 40 + (i % 2) * 30); await seite.mouse.up(); };
 
   // 1) Betrieb richtet sich ein
   await p.goto(BASIS + '?testmodus'); await p.evaluate(() => localStorage.clear());

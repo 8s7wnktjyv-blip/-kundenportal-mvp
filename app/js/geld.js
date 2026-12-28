@@ -22,7 +22,7 @@
     var terminZeile = function (t) {
       return '<a class="kal-termin" href="#/kalender/' + t.id + '"><span class="kal-balken art-' + h(t.art || "") + '"></span><span class="kal-zeit">' + U.zeit(t.beginn) + '</span><span><b>' + h(t.titel) + "</b>" +
         (t.kunde_id && km[t.kunde_id] ? "<br><small>" + h(km[t.kunde_id].name) + "</small>" : "") +
-        (t.ort ? "<br><small>" + h(t.ort) + "</small>" : "") + "</span></a>";
+        (t.ort ? "<br><small>" + h(t.ort) + "</small>" : "") + "<br><span class=\"kal-chips\"><i>" + h(ART[t.art] || t.art || "Termin") + "</i>" + (t.ende && String(t.ende).slice(0,10) !== String(t.beginn).slice(0,10) ? "<i>mehrtägig</i>" : "") + "</span></span></a>";
     };
     var kopfText = ansicht === "monat" ? anker.toLocaleDateString("de-DE", { month: "long", year: "numeric" })
       : ansicht === "woche" ? "KW " + kw(montag(anker)) + " und " + kw(new Date(montag(anker).getTime() + 7 * 864e5)) + " · Woche ab " + U.datum(montag(anker))
@@ -47,11 +47,11 @@
           '" data-a="kalTag" data-tag="' + iso + '" aria-label="' + U.datum(iso) + (n ? ", " + n + (n === 1 ? " Termin" : " Termine") : ", keine Termine") + '" aria-pressed="' + (iso === gewaehlt) + '">' + d.getDate() +
           '<span class="kal-punkte">' + "<b></b>".repeat(Math.min(n, 3)) + "</span></button>"); }
       var tagTermine = amTag(gewaehlt);
-      inhalt = '<section class="kal-monat"><div class="kal-monat-kopf"><b>' + anker.toLocaleDateString("de-DE", { month: "long" }) + '</b><span class="still">' + anker.getFullYear() + '</span></div>' +
+      inhalt = '<section class="kal-monat"><div class="kal-monat-kopf"><b>' + anker.toLocaleDateString("de-DE", { month: "long" }) + '</b><span class="still">' + anker.getFullYear() + '</span><button type="button" class="kal-plus" data-a="terminNeu" data-tag="' + gewaehlt + '" aria-label="Termin am gewählten Tag anlegen" title="Termin an diesem Tag">+</button></div>' +
         '<div class="kal-raster">' + ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(function (x) { return '<span class="kal-wd">' + x + "</span>"; }).join("") + zellen.join("") + "</div></section>" +
         '<section class="kal-tag-liste"><h2>' + new Date(gewaehlt + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + '</h2><div class="karte" style="padding:4px 8px">' +
         (tagTermine.length ? tagTermine.map(terminZeile).join("") : '<p class="still" style="padding:14px">Keine Termine an diesem Tag.</p>') +
-        '</div><div class="knoepfe links"><button class="btn btn-outline" data-a="terminNeu" data-tag="' + gewaehlt + '">+ Termin an diesem Tag</button></div></section>';
+        "</div></section>" + (function(){ var m0=new Date(anker.getFullYear(),anker.getMonth(),1), m1=new Date(anker.getFullYear(),anker.getMonth()+1,1); var lauf=meine.filter(function(t){return t.ende && String(t.ende).slice(0,10)!==String(t.beginn).slice(0,10) && new Date(t.beginn)<m1 && new Date(t.ende)>m0;}); return lauf.length?'<section class="kal-tag-liste"><h2>Laufende Baustellen</h2><div class="karte" style="padding:4px 8px">'+lauf.map(terminZeile).join("")+'</div></section>':""; })();
     } else if (ansicht === "woche") {
       var ws = montag(anker), tage = []; for (var j = 0; j < 7; j++) tage.push(new Date(ws.getTime() + j * 864e5));
       inhalt = '<div class="kalender">' + tage.map(function (d) {
