@@ -73,15 +73,6 @@
   var badgeHtml = function (name) { return '<span class="nav-badge" data-badge data-badge-name="' + h(name) + '" hidden aria-hidden="true"></span>'; };
   function badgeSetzen(n, betriebId) {
     badgeStand = n; badgeBetrieb = betriebId;
-    /* Installierte App: dieselbe Zahl ans App-Symbol geben, wo der Browser
-       das kann. Kein Push – aktualisiert wird beim Öffnen und im Minutentakt,
-       solange die App offen ist. */
-    try {
-      if (navigator.setAppBadge && navigator.clearAppBadge) {
-        var bp = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
-        if (bp && bp.catch) bp.catch(function () { /* Symbol-Badge ist Zusatz */ });
-      }
-    } catch (e) { /* Zusatz, nie blockieren */ }
     document.querySelectorAll("[data-badge]").forEach(function (b) {
       var a = b.closest("a"), name = b.getAttribute("data-badge-name") || "Heute";
       if (n > 0) {
@@ -140,7 +131,7 @@
   };
   K.mehrAktionen = function (inhalt) { return '<details class="mehr-aktionen"><summary class="btn btn-outline" aria-expanded="false">Mehr …</summary><div class="mehr-aktionen-menu" data-mehr-menu>' + inhalt + "</div></details>"; };
   document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.classList && d.classList.contains("mehr-aktionen")) { var s = d.querySelector("summary"); if (s) s.setAttribute("aria-expanded", String(d.open)); } }, true);
-  K.leer = function (text, knopf) { return '<div class="leer"><p>' + h(text) + "</p>" + (knopf || '<button class="btn btn-outline" data-neuladen>Erneut laden</button> <a class="btn btn-ghost" href="#/uebersicht">Zur Übersicht</a>') + "</div>"; };
+  K.leer = function (text, knopf) { return '<div class="leer"><span class="leer-ic" aria-hidden="true">' + svg("post") + '</span><p>' + h(text) + "</p>" + (knopf || '<a class="btn btn-signal" href="#/uebersicht">Zur Übersicht</a>') + "</div>"; };
   /* Fehlerzustand statt leerer Seite: ehrlich benennen, Erneut laden anbieten. */
   /* Aktiver Filter als Chip mit Zurücksetzen – man sieht, warum die Liste kurz ist. */
   K.filterChip = function (schluessel, beschriftung, standard) {
@@ -148,7 +139,7 @@
     if (!wert || wert === standard) return "";
     return '<p><span class="filter-chip">Filter: ' + h(beschriftung) + '<button type="button" data-filter-reset="' + h(schluessel) + '" data-filter-standard="' + h(standard || "") + '" aria-label="Filter zurücksetzen">× Zurücksetzen</button></span></p>';
   };
-  K.fehlerHtml = function (text) { return '<div class="fehler-box" role="alert"><p><b>Das konnte nicht geladen werden.</b> ' + h(text || "") + '</p><button class="btn btn-signal" data-neuladen>Erneut laden</button></div>'; };
+  K.fehlerHtml = function (text) { return '<div class="fehler-box" role="alert"><span class="leer-ic" aria-hidden="true">' + svg("post") + '</span><p><b>Das konnte nicht geladen werden.</b> ' + h(text || "") + '</p><button class="btn btn-signal" data-neuladen>Erneut laden</button></div>'; };
   K.status = function (s, liste) { var x = liste[s] || [s, ""]; return '<span class="pill ' + x[1] + '">' + h(x[0]) + "</span>"; };
   K.portalLink = function (art, token) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "portal.html" + (/[?&]testmodus\b/.test(location.search) ? "?testmodus" : "") + "#" + art + "=" + token; };
 
@@ -177,7 +168,7 @@
         U.feld("partner_code", "Partner-Code (falls Sie einen bekommen haben)", (new URLSearchParams(location.search).get("p") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12), { max: 12 }) +
         '<button class="btn btn-signal breit" type="submit">Betrieb anlegen</button><p class="auth-links"><a href="#" data-abmelden>Abmelden</a></p>'
     }[art];
-    $("#app").innerHTML = '<main class="auth"><aside class="auth-seite" aria-hidden="true"><span class="auth-marke"><span class="logo-k">k.</span> Kundario</span><h2>Von der Anfrage bis zur Zahlung.<br>Ohne Zettel, ohne Vergessen.</h2><ul><li><b>Jeden Morgen</b> sehen, was heute Geld bringt</li><li><b>Kein Angebot</b> geht mehr ohne Nachfassen verloren</li><li><b>Aufmaß, Bericht, Unterschrift</b> direkt auf der Baustelle</li></ul><p>Im Browser, am PC und am Handy · ohne App-Store</p></aside><div class="auth-spalte"><a class="auth-logo" href="../index.html"><span class="logo-k">k.</span> Kundario</a><form class="auth-karte" data-auth="' + art + '" novalidate>' + (meldung ? '<p class="meldung" role="alert">' + h(meldung) + "</p>" : "") + f + test + "</form></div></main>";
+    $("#app").innerHTML = '<main class="auth"><aside class="auth-seite" aria-hidden="true"><span class="auth-marke"><span class="logo-k">k.</span> Kundario</span><h2>Von der Anfrage bis zur Zahlung.<br>Ohne Zettel, ohne Vergessen.</h2><ul><li><b>Jeden Morgen</b> sehen, was heute Geld bringt</li><li><b>Kein Angebot</b> geht mehr ohne Nachfassen verloren</li><li><b>Aufmaß, Bericht, Unterschrift</b> direkt auf der Baustelle</li></ul><p>Im Browser, am PC und am Handy · ohne App-Store</p></aside><div class="auth-spalte"><button class="theme-knopf" data-theme-knopf aria-label="Hell oder dunkel umschalten" aria-pressed="' + (document.documentElement.getAttribute("data-theme") === "dark") + '">◐</button><a class="auth-logo" href="../index.html"><span class="logo-k">k.</span> Kundario</a><form class="auth-karte" data-auth="' + art + '" novalidate>' + (meldung ? '<p class="meldung" role="alert">' + h(meldung) + "</p>" : "") + f + test + "</form></div></main>";
     if (art === "betrieb" && /[?&]art=hausverwaltung\b/.test(location.search)) { var gw = document.querySelector("select[name=gewerk]"); if (gw) gw.value = "Hausverwaltung"; }
   }
   document.addEventListener("submit", async function (e) {
@@ -219,6 +210,10 @@
   document.addEventListener("click", async function (e) {
     if (e.target.closest("[data-abmelden]")) { e.preventDefault(); await DB.auth.abmelden(); try { sessionStorage.clear(); } catch (x) { /* Filter des alten Kontos nicht weitergeben */ } K.ctx = { user: null, betrieb: null, ich: null, team: [] }; badgeStand = null; badgeBetrieb = null; authSeite("anmelden", "Sie sind abgemeldet."); return; }
     if (e.target.closest("[data-neuladen]")) { e.preventDefault(); zeigen(); return; }
+    if (e.target.closest("[data-theme-knopf]")) { var dunkel = document.documentElement.getAttribute("data-theme") !== "dark"; document.documentElement.setAttribute("data-theme", dunkel ? "dark" : "light"); try { localStorage.setItem("kundario-design", dunkel ? "dunkel" : "hell"); } catch (x) {} document.querySelectorAll("[data-theme-knopf]").forEach(function (b) { b.setAttribute("aria-pressed", String(dunkel)); }); return; }
+    if (e.target.closest("[data-zurueck]")) { history.back(); return; }
+    if (e.target.closest("[data-plus]")) { plusSchalten(!document.querySelector("[data-plus-blatt].offen")); return; }
+    if (e.target.closest("[data-plus-dim],[data-plus-punkt]")) { plusSchalten(false); if (e.target.closest("[data-plus-dim]")) return; }
     var fr = e.target.closest("[data-filter-reset]");
     if (fr) { e.preventDefault(); try { if (fr.dataset.filterStandard) sessionStorage.setItem(fr.dataset.filterReset, fr.dataset.filterStandard); else sessionStorage.removeItem(fr.dataset.filterReset); } catch (x) { /* privat */ } zeigen(); return; }
     if (e.target.closest("[data-menue]")) { var offen = document.body.classList.toggle("menue-offen"); document.querySelectorAll("[data-menue]").forEach(function (b) { b.setAttribute("aria-expanded", String(offen)); }); return; }
@@ -257,20 +252,33 @@
     document.body.className = "app-body";
     var c = K.ctx;
     $("#app").innerHTML =
-      '<header class="leiste"><button class="menue-knopf" data-menue aria-label="Menü" aria-expanded="false">☰</button><a class="logo" href="#/uebersicht"><span class="logo-k">k.</span><span><b>Kundario</b><small>' + h(c.betrieb.name) + "</small></span></a>" +
+      '<header class="leiste"><button class="menue-knopf" data-menue aria-label="Menü" aria-expanded="false">☰</button><button class="zurueck-knopf" data-zurueck aria-label="Zurück">‹</button><a class="logo" href="#/uebersicht"><span class="logo-k">k.</span><span><b>Kundario</b><small>' + h(c.betrieb.name) + "</small></span></a>" +
         (DB.modus === "lokal" ? '<span class="testpunkt" role="status" title="Testmodus: Daten nur in diesem Browser" aria-label="Testmodus"></span>' : "") +
-        (K.istVerwaltung() ? "" : '<form class="leiste-suche" data-f="sucheKopf" role="search"><input type="search" name="q" placeholder="Suchen …" aria-label="Suchen"></form>') + '<div class="leiste-rechts"><span class="ich">' + h(c.ich.name) + " · " + h(K.rolleName[c.ich.rolle]) + '</span><button class="btn btn-outline klein" data-abmelden>Abmelden</button></div></header>' +
+        (K.istVerwaltung() ? "" : '<form class="leiste-suche" data-f="sucheKopf" role="search"><input type="search" name="q" placeholder="Suchen …" aria-label="Suchen"></form>') + '<div class="leiste-rechts"><span class="ich">' + h(c.ich.name) + " · " + h(K.rolleName[c.ich.rolle]) + '</span><button class="theme-knopf" data-theme-knopf aria-label="Hell oder dunkel umschalten" aria-pressed="' + (document.documentElement.getAttribute("data-theme") === "dark") + '">◐</button><button class="btn btn-outline klein" data-abmelden>Abmelden</button></div></header>' +
       '<nav class="nav" aria-label="Bereiche">' + (K.istVerwaltung() ? "" : '<div class="nav-modus" role="group" aria-label="Menü"><button type="button" data-navmodus="einfach">Einfach</button><button type="button" data-navmodus="alle">Alle</button></div>') + (K.istVerwaltung() ? NAV_HV : NAV).map(function (g) {
         var items = g[1].filter(function (x) { return K.navDarf ? K.navDarf(x[0]) : K.darf(x[0]); }); if (!items.length) return "";
         var einf = function (v) { return K.istVerwaltung() || NAV_EINFACH.indexOf(v) > -1; }, voll = items.every(function (x) { return !einf(x[0]); });
         return '<div class="nav-gruppe' + (voll ? " nav-voll" : "") + '"><span>' + h(g[0]) + "</span>" + items.map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '"' + (einf(x[0]) ? "" : ' class="nav-voll"') + ">" + h(x[1]) + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + "</div>";
       }).join("") + '<p class="nav-fuss"><span id="nav-sonder"></span><a href="#" data-abmelden>Abmelden</a> · <a href="../datenschutz.html" target="_blank">Datenschutz</a> · <a href="../impressum.html" target="_blank">Impressum</a></p></nav>' +
       '<main id="inhalt" class="inhalt" tabindex="-1"></main>' +
-      '<nav class="unten" aria-label="Schnellzugriff">' + (K.istVerwaltung() ? [["uebersicht", "Heute", "heute"], ["objekte", "Objekte", "haus"], ["fristen", "Fristen", "kalender"], ["meldungen", "Meldungen", "post"]] : UNTEN[K.ctx.ich.rolle]).map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span>" + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + '<button type="button" data-menue aria-expanded="false" aria-label="Menü öffnen">' + svg("mehr") + "<span>Mehr</span></button></nav>";
+      '<nav class="unten" aria-label="Schnellzugriff">' + (K.istVerwaltung() ? [["uebersicht", "Heute", "heute"], ["objekte", "Objekte", "haus"], ["fristen", "Fristen", "kalender"], ["meldungen", "Meldungen", "post"]] : UNTEN[K.ctx.ich.rolle]).map(function (x) { return '<a href="#/' + x[0] + '" data-v="' + x[0] + '">' + svg(x[2]) + "<span>" + h(x[1]) + "</span>" + (x[0] === "uebersicht" ? badgeHtml(x[1]) : "") + "</a>"; }).join("") + '<button type="button" data-menue aria-expanded="false" aria-label="Menü öffnen">' + svg("mehr") + "<span>Mehr</span></button></nav>" + plusHtml();
     if (badgeStand !== null && badgeBetrieb === c.betrieb.id) badgeSetzen(badgeStand, badgeBetrieb);
     badgeTimerStarten(); badgeAktualisieren();
   }
 
+  function plusHtml() {
+    var punkte = [["anfragen", "Anfrage", "post", "#/anfragen/neu"], ["kunden", "Kunde", "heute", "#/kunden/neu"], ["kalender", "Termin", "kalender", null], ["angebote", "Angebot", "auftrag", "#/angebote/neu"], ["rechnungen", "Rechnung", "euro", "#/rechnungen/neu"]]
+      .filter(function (x) { return K.darf(x[0]); });
+    if (!punkte.length) return "";
+    return '<div class="plus-dim" data-plus-dim></div><div class="plus-blatt" data-plus-blatt role="menu" aria-label="Neu anlegen">' +
+      punkte.map(function (x) { var innen = '<span class="bereich-ic ic-orange" aria-hidden="true">' + svg(x[2]) + "</span>" + x[1];
+        return x[3] ? '<a href="' + x[3] + '" data-plus-punkt>' + innen + "</a>" : '<button type="button" data-a="terminNeu" data-plus-punkt>' + innen + "</button>"; }).join("") +
+      '</div><button type="button" class="plus-knopf" data-plus aria-label="Neu anlegen" aria-expanded="false">+</button>';
+  }
+  function plusSchalten(offen) {
+    document.querySelectorAll("[data-plus-blatt],[data-plus-dim]").forEach(function (e) { e.classList.toggle("offen", offen); });
+    var b = document.querySelector("[data-plus]"); if (b) { b.classList.toggle("offen", offen); b.setAttribute("aria-expanded", String(offen)); }
+  }
   var laeuft = 0;
   async function zeigen() {
     navModus();
