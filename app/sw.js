@@ -1,7 +1,7 @@
 /* Kundario – Offline-Start der App.
    Holt immer zuerst die aktuelle Version aus dem Netz. Nur ohne Netz wird die
    zuletzt gespeicherte App-Hülle verwendet. Kundendaten werden hier nicht gespeichert. */
-var CACHE = "kundario-app-20261227-35";
+var CACHE = "kundario-app-20261228-01";
 /* Hülle = alles, was app/index.html beim Start lädt (Skripte, Styles, Symbole,
    Portal). Schwere Dateien, die erst bei Bedarf nachgeladen werden (pdf-lib,
    fontkit, ZXing, PDF-Schrift/-Farbprofil, Figtree für Druckdokumente), stehen
@@ -11,7 +11,7 @@ var CACHE = "kundario-app-20261227-35";
    Netz nicht. */
 var HUELLE = [
   "./", "index.html", "manifest.webmanifest",
-  "../css/style.css", "app.css", "design.css",
+  "../css/style.css", "app.css", "design.css", "../css/design-2027.css",
   "../fonts/inter-latin.woff2",
   "../img/favicon.svg", "../img/apple-touch-icon.png",
   "js/config.js", "js/db.js", "js/ui.js",

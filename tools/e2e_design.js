@@ -115,7 +115,9 @@ const BASIS = (process.env.BASE || 'http://localhost:8765/') + 'app/';
 
   // 4i) Kalender: + an einem Tag legt den Termin für genau diesen Tag an
   await geh('kalender');
-  const tagIso = await ev(() => document.querySelectorAll('.kal-plus')[10].dataset.tag);
+  ok(await ev(() => !!document.querySelector('.kal-monat') && !!document.querySelector('.kal-tag-liste')), '4i0. Kalender startet im Monat mit Tages-Terminen');
+  await p.click('[data-a=kalAnsicht][data-v=woche]'); await warte(900);
+  const tagIso = await ev(() => document.querySelectorAll('.kal-plus')[3].dataset.tag);
   await p.click('.kal-plus[data-tag="' + tagIso + '"]'); await warte(700);
   ok(await ev((t) => document.querySelector('dialog[open] [name=tag]').value === t, tagIso) && /KW \d+ und \d+/.test(await text()), '4i. Kalender: KW-Anzeige, „+“ übernimmt das Datum');
   await p.fill('dialog[open] [name=titel]', 'Aufmaß Markise'); await p.click('dialog[open] footer button[value=ok]'); await warte(1200);

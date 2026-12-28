@@ -20,7 +20,7 @@ for (const f of htmlDateien) {
   ok(!/decoding="async" decoding=/.test(s), f + ': kein doppeltes decoding-Attribut');
   ok(!/Ab 249 €/.test(s), f + ': kein „Ab 249“ (Start 39 / Pro 249)');
   for (const m of s.matchAll(/(?:css\/style\.css|js\/main\.js)\?v=([^"']+)/g)) {
-    ok(m[1] === '20261227-35', f + ': Cache-Version 20261227-35 (' + m[0] + ')');
+    ok(m[1] === '20261228-01', f + ': Cache-Version 20261228-01 (' + m[0] + ')');
   }
 }
 const vgl = lies('vergleich.html');

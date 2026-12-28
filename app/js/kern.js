@@ -166,14 +166,14 @@
       (liste.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Anfrage</th><th>Eingang</th><th>Status</th><th class="r">Wert</th></tr></thead><tbody>' + liste.map(function (a) {
         var k = km[a.kunde_id];
         return '<tr data-link="#/anfragen/' + a.id + '"><td class="vorgang-cell"><a href="#/anfragen/' + a.id + '"><b class="vorgang-haupt">' + h(k ? k.name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.betreff || "Ohne Betreff") + '</span><small class="vorgang-nr">Anfrage · ' + h(K.KANAL[a.kanal] || "Kanal fehlt") + "</small></a></td><td>" + h(U.relativ(a.created_at)) + "</td><td>" + K.status(a.status, K.ST.anfrage) + '</td><td class="r">' + (a.wert_geschaetzt ? U.eur(a.wert_geschaetzt) : "") + "</td></tr>";
-      }).join("") + "</tbody></table></div>" : K.leer(filt === "offen" ? "Keine offenen Anfragen. Neue Anfragen tragen Sie über „Neue Anfrage“ ein." : "Hier ist noch nichts."));
+      }).join("") + "</tbody></table></div>" : K.leer(filt === "offen" ? "Keine offenen Anfragen. Neue Anfragen tragen Sie über „Neue Anfrage“ ein." : "Hier ist noch nichts.", '<a class="btn btn-signal" href="#/anfragen/neu">Neue Anfrage</a>'));
   };
   K.aktion.filter = function (el) { sessionStorage.setItem(el.dataset.k, el.dataset.v); K.neuLaden(); };
   document.addEventListener("click", function (e) { var tr = e.target.closest("tr[data-link]"); if (tr && !e.target.closest("a,button,input,label")) location.hash = tr.dataset.link; });
 
   async function anfrageNeu() {
     return K.kopf("Neue Anfrage", "Was will der Kunde? Je genauer, desto schneller wird das Angebot.") +
-      '<form class="karte formular" data-f="anfrageNeu"><div class="raster">' +
+      '<form class="karte formular" data-f="anfrageNeu" data-schritte="Neue Anfrage"><div class="raster">' +
         U.feld("kanal", "Woher kam die Anfrage?", "telefon", { optionen: Object.keys(K.KANAL).map(function (k) { return [k, K.KANAL[k]]; }) }) +
         (await K.kundeWahl("kunde_id", "", true)) + "</div>" + neuerKundeFelder() +
         '<div class="raster">' + U.feld("betreff", "Worum geht es?", "", { pflicht: true, max: 200, breit: true, ph: "z. B. Bad renovieren, Heizung tauschen" }) +
@@ -227,14 +227,14 @@
     var q = (sessionStorage.getItem("kunden-suche") || "").toLowerCase();
     var ks = await K.liste("kunden", { sortiere: "name.asc" });
     var l = ks.filter(function (k) { return !q || [k.name, k.ort, k.email, k.telefon].join(" ").toLowerCase().indexOf(q) > -1; });
-    return K.kopf("Kunden", ks.length ? ks.length + (ks.length === 1 ? " Kunde" : " Kunden") + " in Ihrer Kartei." : "Noch keine Kunden in der Kartei.", K.darf("anfragen") ? '<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button><a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
+    return K.kopf("Kunden", ks.length ? ks.length + (ks.length === 1 ? " Kunde" : " Kunden") + " in Ihrer Kartei." : "Noch keine Kunden in der Kartei.", K.darf("anfragen") ? K.mehrAktionen('<button class="btn btn-outline" data-a="kundenImport">Daten importieren</button>') + '<a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>' : "") +
       '<input class="suche" type="search" aria-label="Kunden suchen" placeholder="Suchen nach Name, Ort, Telefon …" value="' + h(q) + '" data-suche="kunden-suche">' + K.filterChip("kunden-suche", "Suche „" + q + "“", "") +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.slice(0, 200).map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage."));
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Name</th><th>Ort</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>' + l.slice(0, 200).map(function (k) { return '<tr data-link="#/kunden/' + k.id + '"><td><a href="#/kunden/' + k.id + '">' + h(k.name) + "</a></td><td>" + h(k.ort || "") + "</td><td>" + (k.telefon ? '<a href="tel:' + h(k.telefon) + '">' + h(k.telefon) + "</a>" : "") + "</td><td>" + h(k.email || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer(q ? "Kein Kunde gefunden." : "Noch keine Kunden. Kunden entstehen automatisch mit der ersten Anfrage.", q ? '<button class="btn btn-signal" data-filter-reset="kunden-suche">Suche zurücksetzen</button>' : '<a class="btn btn-signal" href="#/kunden/neu">Neuer Kunde</a>'));
   };
   var sucheTimer; document.addEventListener("input", function (e) { var el = e.target.closest("[data-suche]"); if (!el) return; clearTimeout(sucheTimer); sucheTimer = setTimeout(function () { sessionStorage.setItem(el.dataset.suche, el.value); var pos = el.selectionStart; K.zeigen().then(function () { var n = document.querySelector("[data-suche]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 250); });
   function kundeForm(k) {
     k = k || {};
-    return (k.id ? "" : K.kopf("Neuer Kunde")) + '<form class="karte formular" data-f="kunde" data-id="' + (k.id || "") + '"><h2>' + (k.id ? "Stammdaten" : "Daten") + '</h2><div class="raster">' +
+    return (k.id ? "" : K.kopf("Neuer Kunde")) + '<form class="karte formular" data-f="kunde" data-id="' + (k.id || "") + '"' + (k.id ? "" : ' data-schritte="Neuer Kunde"') + '><h2>' + (k.id ? "Stammdaten" : "Daten") + '</h2><div class="raster">' +
       U.feld("name", "Name / Firma", k.name, { pflicht: true }) + U.feld("art", "Art", k.art || "privat", { optionen: [["privat", "Privatkunde"], ["firma", "Firma"], ["hausverwaltung", "Hausverwaltung"], ["oeffentlich", "Öffentlicher Auftraggeber"]] }) +
       U.feld("ansprechpartner", "Ansprechpartner", k.ansprechpartner) + K.kundenAnredeFeld(k.anrede) + U.feld("telefon", "Telefon", k.telefon, { typ: "tel" }) + U.feld("email", "E-Mail", k.email, { typ: "email" }) +
       U.feld("strasse", "Straße und Nr.", k.strasse) + U.feld("plz", "PLZ", k.plz) + U.feld("ort", "Ort", k.ort) +
@@ -284,14 +284,14 @@
     var alle = await K.liste("angebote", { sortiere: "created_at.desc" }), km = await K.kundenMap();
     var g = { offen: ["entwurf", "gesendet"], angenommen: ["angenommen"], abgelehnt: ["abgelehnt", "abgelaufen"] };
     var l = alle.filter(function (a) { return g[filt].indexOf(a.status) > -1; });
-    return K.kopf("Angebote", "Erstellen, versenden, nachfassen.", '<button class="btn btn-outline" data-a="gaebImport">Ausschreibung (GAEB) einlesen</button><button class="btn btn-outline" data-a="angeboteImport">Offene Angebote importieren</button><a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>') +
+    return K.kopf("Angebote", "Erstellen, versenden, nachfassen.", K.mehrAktionen('<button class="btn btn-outline" data-a="gaebImport">Ausschreibung (GAEB) einlesen</button><button class="btn btn-outline" data-a="angeboteImport">Offene Angebote importieren</button>') + '<a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>') +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="ang-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { offen: "Offen", angenommen: "Angenommen", abgelehnt: "Abgelehnt" }[x] + " " + alle.filter(function (a) { return g[x].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Angebot</th><th>Status</th><th>Gültig bis</th><th class="r">Netto</th></tr></thead><tbody>' + l.map(function (a) {
         return '<tr data-link="#/angebote/' + a.id + '"><td class="vorgang-cell"><a href="#/angebote/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Angebot ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.angebot) + "</td><td>" + U.datum(a.gueltig_bis) + '</td><td class="r">' + U.eur(a.netto) + "</td></tr>";
-      }).join("") + "</tbody></table></div>" : K.leer("Keine Angebote in dieser Ansicht."));
+      }).join("") + "</tbody></table></div>" : K.leer("Keine Angebote in dieser Ansicht.", '<a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>'));
   };
   async function angebotNeu() {
-    return K.kopf("Neues Angebot") + '<form class="karte formular" data-f="angebotNeu"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true, ph: "z. B. Badsanierung EG" }) + "</div>" + neuerKundeFelder() +
+    return K.kopf("Neues Angebot") + '<form class="karte formular" data-f="angebotNeu" data-schritte="Neues Angebot"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true, ph: "z. B. Badsanierung EG" }) + "</div>" + neuerKundeFelder() +
       '<div class="knoepfe"><a class="btn btn-outline" href="#/angebote">Abbrechen</a><button class="btn btn-signal">Weiter zu den Positionen</button></div></form>';
   }
   K.formular.angebotNeu = async function (d) {
@@ -535,7 +535,7 @@
     var g = { aktiv: ["geplant", "in_arbeit", "pausiert"], abgeschlossen: ["abgeschlossen"], storniert: ["storniert"] }, l = alle.filter(function (a) { return g[filt].indexOf(a.status) > -1; });
     return K.kopf("Aufträge", "Alles zu einem Auftrag an einer Stelle: Termine, Aufgaben, Berichte, Rechnungen.", K.darf("angebote") ? '<a class="btn btn-signal" href="#/auftraege/neu">Neuer Auftrag</a>' : "") +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="au-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { aktiv: "Aktiv", abgeschlossen: "Abgeschlossen", storniert: "Storniert" }[x] + " " + alle.filter(function (a) { return g[x].indexOf(a.status) > -1; }).length + "</button>"; }).join("") + "</div>" +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Auftrag</th><th>Status</th><th>Start</th><th class="r">Wert netto</th></tr></thead><tbody>' + l.map(function (a) { return '<tr data-link="#/auftraege/' + a.id + '"><td class="vorgang-cell"><a href="#/auftraege/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Auftrag ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.auftrag) + "</td><td>" + U.datum(a.start) + '</td><td class="r">' + (K.darf("angebote") ? U.eur(a.wert_netto) : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Keine Aufträge in dieser Ansicht."));
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Auftrag</th><th>Status</th><th>Start</th><th class="r">Wert netto</th></tr></thead><tbody>' + l.map(function (a) { return '<tr data-link="#/auftraege/' + a.id + '"><td class="vorgang-cell"><a href="#/auftraege/' + a.id + '"><b class="vorgang-haupt">' + h(km[a.kunde_id] ? km[a.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(a.titel) + '</span><small class="vorgang-nr">Auftrag ' + h(a.nr) + "</small></a></td><td>" + K.status(a.status, K.ST.auftrag) + "</td><td>" + U.datum(a.start) + '</td><td class="r">' + (K.darf("angebote") ? U.eur(a.wert_netto) : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Keine Aufträge in dieser Ansicht.", '<a class="btn btn-signal" href="#/auftraege/neu">Neuer Auftrag</a>'));
   };
   K.formular.auftragNeu = async function (d) {
     var kid = await K.kundeAnlegenAus(d);

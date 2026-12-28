@@ -8,30 +8,83 @@
   function montag(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
   V.kalender = async function (id) {
     if (id && id !== "woche") return terminDetail(id);
-    var start = montag(sessionStorage.getItem("kal-start") || new Date()), ende = new Date(start.getTime() + 14 * 864e5);
+    var ansicht = sessionStorage.getItem("kal-ansicht") || "monat";
+    if (["monat", "woche", "liste"].indexOf(ansicht) < 0) ansicht = "monat";
+    var anker = new Date(sessionStorage.getItem("kal-start") || Date.now()); anker.setHours(12, 0, 0, 0);
+    var gewaehlt = sessionStorage.getItem("kal-tag") || U.isoTag();
     var alle = await K.liste("termine", { sortiere: "beginn.asc" }), km = await K.kundenMap();
     var nurMeine = sessionStorage.getItem("kal-meine") === "1" || K.ctx.ich.rolle === "monteur";
-    var l = alle.filter(function (t) { var b = new Date(t.beginn), e = t.ende ? new Date(t.ende) : new Date(b.getTime() + 36e5); return b < ende && e > start && (!nurMeine || (t.mitarbeiter || []).indexOf(K.ctx.user.id) > -1); });
-    var tage = []; for (var i = 0; i < 14; i++) tage.push(new Date(start.getTime() + i * 864e5));
+    var meine = alle.filter(function (t) { return !nurMeine || (t.mitarbeiter || []).indexOf(K.ctx.user.id) > -1; });
     var heute = U.isoTag();
     var kw = function (d) { var x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCDate(x.getUTCDate() + 4 - (x.getUTCDay() || 7)); return Math.ceil(((x - new Date(Date.UTC(x.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7); };
-    return K.kopf("Kalender", "KW " + kw(tage[0]) + " und " + kw(tage[7]) + " · " + U.datum(tage[0]).slice(0, 6) + "–" + U.datum(tage[13]) + " · Tippen Sie auf + an einem Tag für einen neuen Termin.", '<button class="btn btn-outline" data-a="kalSchieben" data-n="-7">‹ Woche</button><button class="btn btn-outline" data-a="kalSchieben" data-n="0">Heute</button><button class="btn btn-outline" data-a="kalSchieben" data-n="7">Woche ›</button><button class="btn btn-outline" data-a="icsExport">In den Handy-Kalender</button><button class="btn btn-signal" data-a="terminNeu">Neuer Termin</button>') +
-      '<div class="kal-sprung"><div class="fld"><label for="kal-datum">Zu Datum springen</label><input type="date" id="kal-datum" value="' + U.isoTag(start) + '"></div><button class="btn btn-outline" data-a="kalDatum">Anzeigen</button>' +
-      (K.ctx.ich.rolle !== "monteur" ? '<label class="chk"><input type="checkbox" data-a-change="kalMeine"' + (nurMeine ? " checked" : "") + "> Nur meine Termine</label>" : "") + "</div>" +
-      '<div class="kalender">' + tage.map(function (d) {
-        var iso = U.isoTag(d), tagA = new Date(iso + "T00:00"), tagE = new Date(tagA.getTime() + 864e5);
-        var ts = l.filter(function (t) { var b = new Date(t.beginn), e = t.ende ? new Date(t.ende) : new Date(b.getTime() + 36e5); return b < tagE && e > tagA; });
-        return '<div class="kal-tag' + (iso === heute ? " heute" : "") + (d.getDay() % 6 === 0 ? " we" : "") + '"><div class="kal-kopf"><span>' + d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + '</span><button type="button" class="kal-plus" data-a="terminNeu" data-tag="' + iso + '" aria-label="Termin am ' + U.datum(iso) + ' anlegen" title="Termin an diesem Tag">+</button></div>' +
-          ts.map(function (t) {
-            var mehrtaegig = t.ende && U.isoTag(t.beginn) !== U.isoTag(new Date(new Date(t.ende).getTime() - 1));
-            var chips = [ART[t.art] || t.art, t.ende ? "bis " + (mehrtaegig ? U.datum(t.ende) + ", " : "") + U.zeit(t.ende) + " Uhr" : "", t.ort || ""].filter(Boolean).join(" · ");
-            return '<a class="kal-t art-' + t.art + '" href="#/kalender/' + t.id + '"><b>' + U.zeit(t.beginn) + "</b> " + h(t.titel) + (mehrtaegig ? ' <span class="pill info">mehrtägig</span>' : "") + (t.kunde_id && km[t.kunde_id] ? "<small>" + h(km[t.kunde_id].name) + "</small>" : "") + "<small>" + h(chips) + "</small><small>" + h((t.mitarbeiter || []).map(K.mitgliedName).join(", ")) + "</small></a>";
-          }).join("") + "</div>";
+    var amTag = function (iso) { var a = new Date(iso + "T00:00"), e = new Date(a.getTime() + 864e5);
+      return meine.filter(function (t) { var b = new Date(t.beginn), en = t.ende ? new Date(t.ende) : new Date(b.getTime() + 36e5); return b < e && en > a; }); };
+    var terminZeile = function (t) {
+      return '<a class="kal-termin" href="#/kalender/' + t.id + '"><span class="kal-balken art-' + h(t.art || "") + '"></span><span class="kal-zeit">' + U.zeit(t.beginn) + '</span><span><b>' + h(t.titel) + "</b>" +
+        (t.kunde_id && km[t.kunde_id] ? "<br><small>" + h(km[t.kunde_id].name) + "</small>" : "") +
+        (t.ort ? "<br><small>" + h(t.ort) + "</small>" : "") + "<br><span class=\"kal-chips\"><i>" + h(ART[t.art] || t.art || "Termin") + "</i>" + (t.ende && String(t.ende).slice(0,10) !== String(t.beginn).slice(0,10) ? "<i>mehrtägig</i>" : "") + "</span></span></a>";
+    };
+    var kopfText = ansicht === "monat" ? anker.toLocaleDateString("de-DE", { month: "long", year: "numeric" })
+      : ansicht === "woche" ? "KW " + kw(montag(anker)) + " und " + kw(new Date(montag(anker).getTime() + 7 * 864e5)) + " · Woche ab " + U.datum(montag(anker))
+      : "Die nächsten 30 Tage ab " + U.datum(anker);
+    var werkzeuge = '<div class="kal-werkzeuge"><div class="tabs" role="group" aria-label="Kalenderansicht">' +
+      [["monat", "Monat"], ["woche", "Woche"], ["liste", "Liste"]].map(function (x) {
+        return '<button data-a="kalAnsicht" data-v="' + x[0] + '" aria-pressed="' + (ansicht === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+      '<button class="btn btn-outline" data-a="kalSchieben" data-n="-1" aria-label="Zurück">‹</button>' +
+      '<button class="btn btn-outline" data-a="kalSchieben" data-n="0">Heute</button>' +
+      '<button class="btn btn-outline" data-a="kalSchieben" data-n="1" aria-label="Weiter">›</button>' +
+      '<details class="kal-mehr mehr-aktionen"><summary class="btn btn-outline" aria-expanded="false">Filter …</summary><div class="kal-filter-menu">' +
+      '<div class="fld"><label for="kal-datum">Zu Datum springen</label><input type="date" id="kal-datum" value="' + U.isoTag(anker) + '"></div>' +
+      '<button class="btn btn-outline" data-a="kalDatum">Datum anzeigen</button>' +
+      (K.ctx.ich.rolle !== "monteur" ? '<label class="chk"><input type="checkbox" data-a-change="kalMeine"' + (nurMeine ? " checked" : "") + "> Nur meine Termine</label>" : "") +
+      '<button class="btn btn-outline" data-a="icsExport">In den Handy-Kalender</button>' +
+      "</div></details></div>";
+    var inhalt = "";
+    if (ansicht === "monat") {
+      var erster = new Date(anker.getFullYear(), anker.getMonth(), 1, 12), start = montag(erster), zellen = [];
+      for (var i = 0; i < 42; i++) { var d = new Date(start.getTime() + i * 864e5), iso = U.isoTag(d), n = amTag(iso).length;
+        zellen.push('<button type="button" class="kal-zelle' + (d.getMonth() !== anker.getMonth() ? " fremd" : "") + (iso === heute ? " heute-tag" : "") + (iso === gewaehlt ? " gewaehlt" : "") +
+          '" data-a="kalTag" data-tag="' + iso + '" aria-label="' + U.datum(iso) + (n ? ", " + n + (n === 1 ? " Termin" : " Termine") : ", keine Termine") + '" aria-pressed="' + (iso === gewaehlt) + '">' + d.getDate() +
+          '<span class="kal-punkte">' + "<b></b>".repeat(Math.min(n, 3)) + "</span></button>"); }
+      var tagTermine = amTag(gewaehlt);
+      inhalt = '<section class="kal-monat"><div class="kal-monat-kopf"><b>' + anker.toLocaleDateString("de-DE", { month: "long" }) + '</b><span class="still">' + anker.getFullYear() + '</span><button type="button" class="kal-plus" data-a="terminNeu" data-tag="' + gewaehlt + '" aria-label="Termin am gewählten Tag anlegen" title="Termin an diesem Tag">+</button></div>' +
+        '<div class="kal-raster">' + ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(function (x) { return '<span class="kal-wd">' + x + "</span>"; }).join("") + zellen.join("") + "</div></section>" +
+        '<section class="kal-tag-liste"><h2>' + new Date(gewaehlt + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + '</h2><div class="karte" style="padding:4px 8px">' +
+        (tagTermine.length ? tagTermine.map(terminZeile).join("") : '<p class="still" style="padding:14px">Keine Termine an diesem Tag.</p>') +
+        "</div></section>" + (function(){ var m0=new Date(anker.getFullYear(),anker.getMonth(),1), m1=new Date(anker.getFullYear(),anker.getMonth()+1,1); var lauf=meine.filter(function(t){return t.ende && String(t.ende).slice(0,10)!==String(t.beginn).slice(0,10) && new Date(t.beginn)<m1 && new Date(t.ende)>m0;}); return lauf.length?'<section class="kal-tag-liste"><h2>Laufende Baustellen</h2><div class="karte" style="padding:4px 8px">'+lauf.map(terminZeile).join("")+'</div></section>':""; })();
+    } else if (ansicht === "woche") {
+      var ws = montag(anker), tage = []; for (var j = 0; j < 7; j++) tage.push(new Date(ws.getTime() + j * 864e5));
+      inhalt = '<div class="kalender">' + tage.map(function (d) {
+        var iso = U.isoTag(d), ts = amTag(iso);
+        return '<div class="kal-tag' + (iso === heute ? " heute" : "") + (d.getDay() % 6 === 0 ? " we" : "") + '"><div class="kal-kopf"><span>' +
+          d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) + '</span><button type="button" class="kal-plus" data-a="terminNeu" data-tag="' + iso +
+          '" aria-label="Termin am ' + U.datum(iso) + ' anlegen" title="Termin an diesem Tag">+</button></div>' +
+          ts.map(function (t) { return '<a class="kal-t art-' + h(t.art || "") + '" href="#/kalender/' + t.id + '"><b>' + U.zeit(t.beginn) + "</b> " + h(t.titel) +
+            (t.kunde_id && km[t.kunde_id] ? "<small>" + h(km[t.kunde_id].name) + "</small>" : "") + "</a>"; }).join("") + "</div>";
       }).join("") + "</div>";
+    } else {
+      var von = U.isoTag(anker), bis = U.plusTage(von, 30);
+      var l = meine.filter(function (t) { var iso = String(t.beginn).slice(0, 10); return iso >= von && iso < bis; });
+      var gruppen = {}; l.forEach(function (t) { var iso = String(t.beginn).slice(0, 10); (gruppen[iso] = gruppen[iso] || []).push(t); });
+      inhalt = Object.keys(gruppen).length ? Object.keys(gruppen).sort().map(function (iso) {
+        return '<section class="kal-tag-liste"><h2>' + new Date(iso + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) +
+          '</h2><div class="karte" style="padding:4px 8px">' + gruppen[iso].map(terminZeile).join("") + "</div></section>"; }).join("")
+        : K.leer("Keine Termine in den nächsten 30 Tagen.", '<button class="btn btn-signal" data-a="terminNeu">Neuer Termin</button>');
+    }
+    return K.kopf("Kalender", kopfText, '<button class="btn btn-signal" data-a="terminNeu">Neuer Termin</button>') + werkzeuge + inhalt;
   };
-  K.aktion.kalSchieben = function (el) { var n = +el.dataset.n, s = montag(sessionStorage.getItem("kal-start") || new Date()); sessionStorage.setItem("kal-start", n === 0 ? new Date().toISOString() : new Date(s.getTime() + n * 864e5).toISOString()); K.neuLaden(); };
+  K.aktion.kalAnsicht = function (el) { sessionStorage.setItem("kal-ansicht", el.dataset.v); K.neuLaden(); };
+  K.aktion.kalTag = function (el) { sessionStorage.setItem("kal-tag", el.dataset.tag); sessionStorage.setItem("kal-start", el.dataset.tag); K.neuLaden(); };
+  K.aktion.kalSchieben = function (el) {
+    var n = +el.dataset.n, ansicht = sessionStorage.getItem("kal-ansicht") || "monat";
+    var s = new Date(sessionStorage.getItem("kal-start") || Date.now()); s.setHours(12, 0, 0, 0);
+    if (n === 0) s = new Date();
+    else if (ansicht === "monat") s.setMonth(s.getMonth() + n);
+    else s.setDate(s.getDate() + n * (ansicht === "liste" ? 30 : 7));
+    sessionStorage.setItem("kal-start", s.toISOString()); sessionStorage.setItem("kal-tag", U.isoTag(s)); K.neuLaden();
+  };
   K.aktion.kalMeine = function (el) { sessionStorage.setItem("kal-meine", el.checked ? "1" : "0"); K.neuLaden(); };
-  K.aktion.kalDatum = function () { var i = document.getElementById("kal-datum"); if (!i || !i.value) throw new Error("Bitte ein Datum wählen."); sessionStorage.setItem("kal-start", new Date(i.value + "T12:00").toISOString()); K.neuLaden(); };
+  K.aktion.kalDatum = function () { var i = document.getElementById("kal-datum"); if (!i || !i.value) throw new Error("Bitte ein Datum wählen."); sessionStorage.setItem("kal-start", i.value); sessionStorage.setItem("kal-tag", i.value); K.neuLaden(); };
   async function terminForm(t) {
     t = t || {}; var b = t.beginn ? new Date(t.beginn) : null, e = t.ende ? new Date(t.ende) : null;
     var au = await K.liste("auftraege", { wo: { status: ["geplant", "in_arbeit", "pausiert"] }, sortiere: "nr.desc" });
@@ -91,7 +144,7 @@
     var l = await K.liste("berichte", { sortiere: "datum.desc", limit: 200 }), au = {}; (await K.liste("auftraege", { select: "id,nr,titel" })).forEach(function (a) { au[a.id] = a; });
     if (K.ctx.ich.rolle === "monteur") l = l.filter(function (b) { return b.mitarbeiter === K.ctx.user.id; });
     return K.kopf("Regieberichte", "Stunden, Material und Unterschrift direkt auf der Baustelle.", '<a class="btn btn-signal" href="#/berichte/neu">Neuer Bericht</a>') +
-      (l.length ? '<div class="tabelle"><table><thead><tr><th>Nr.</th><th>Datum</th><th>Auftrag</th><th>Tätigkeit</th><th class="r">Std.</th><th>Status</th></tr></thead><tbody>' + l.map(function (b) { return '<tr data-link="#/berichte/' + b.id + '"><td><a href="#/berichte/' + b.id + '">' + h(b.nr) + "</a></td><td>" + U.datum(b.datum) + "</td><td>" + h(au[b.auftrag_id] ? au[b.auftrag_id].nr : "–") + "</td><td>" + h(b.taetigkeit) + (b.zusatzleistung ? ' <span class="pill warn">Zusatz</span>' : "") + '</td><td class="r">' + U.zahlText(b.stunden) + "</td><td>" + K.status(b.status, K.ST.bericht) + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Noch keine Regieberichte."));
+      (l.length ? '<div class="tabelle"><table><thead><tr><th>Nr.</th><th>Datum</th><th>Auftrag</th><th>Tätigkeit</th><th class="r">Std.</th><th>Status</th></tr></thead><tbody>' + l.map(function (b) { return '<tr data-link="#/berichte/' + b.id + '"><td><a href="#/berichte/' + b.id + '">' + h(b.nr) + "</a></td><td>" + U.datum(b.datum) + "</td><td>" + h(au[b.auftrag_id] ? au[b.auftrag_id].nr : "–") + "</td><td>" + h(b.taetigkeit) + (b.zusatzleistung ? ' <span class="pill warn">Zusatz</span>' : "") + '</td><td class="r">' + U.zahlText(b.stunden) + "</td><td>" + K.status(b.status, K.ST.bericht) + "</td></tr>"; }).join("") + "</tbody></table></div>" : K.leer("Noch keine Regieberichte.", '<a class="btn btn-signal" href="#/berichte/neu">Neuer Bericht</a>'));
   };
   async function berichtForm(b, auftragId) {
     var neu = !b; b = b || { datum: U.isoTag(), auftrag_id: auftragId || "", stunden: "", taetigkeit: "", material: [], fotos: [], status: "entwurf", mitarbeiter: K.ctx.user.id };
@@ -198,12 +251,12 @@
     var bez = {}; z.forEach(function (x) { bez[x.rechnung_id] = (bez[x.rechnung_id] || 0) + (+x.betrag); });
     var g = { entwurf: function (r) { return r.status === "entwurf"; }, offen: function (r) { return r.status === "gestellt" || r.status === "teilbezahlt"; }, ueberfaellig: function (r) { return (r.status === "gestellt" || r.status === "teilbezahlt") && r.faellig && r.faellig < heute; }, bezahlt: function (r) { return r.status === "bezahlt"; }, alle: function () { return true; } };
     var l = alle.filter(g[filt]), offenSumme = alle.filter(g.offen).reduce(function (s, r) { return s + (+r.brutto) - (bez[r.id] || 0); }, 0);
-    return K.kopf("Rechnungen", "Offen: " + U.eur(offenSumme) + " · Eingang dieses Jahr: " + U.eur(z.filter(function (x) { return String(x.datum).slice(0, 4) === heute.slice(0, 4); }).reduce(function (s, x) { return s + (+x.betrag); }, 0)), '<button class="btn btn-outline" data-a="kontoImport">Kontoauszug einlesen</button><button class="btn btn-outline" data-a="rechnungenImport">Offene Rechnungen importieren</button><button class="btn btn-outline" data-a="steuerExport">Export Steuerberater</button><a class="btn btn-signal" href="#/rechnungen/neu">Neue Rechnung</a>') +
+    return K.kopf("Rechnungen", "Offen: " + U.eur(offenSumme) + " · Eingang dieses Jahr: " + U.eur(z.filter(function (x) { return String(x.datum).slice(0, 4) === heute.slice(0, 4); }).reduce(function (s, x) { return s + (+x.betrag); }, 0)), K.mehrAktionen('<button class="btn btn-outline" data-a="kontoImport">Kontoauszug einlesen</button><button class="btn btn-outline" data-a="rechnungenImport">Offene Rechnungen importieren</button><button class="btn btn-outline" data-a="steuerExport">Export Steuerberater</button>') + '<a class="btn btn-signal" href="#/rechnungen/neu">Neue Rechnung</a>') +
       '<div class="tabs">' + Object.keys(g).map(function (x) { return '<button data-a="filter" data-k="re-filter" data-v="' + x + '" aria-pressed="' + (x === filt) + '">' + { entwurf: "Entwürfe", offen: "Offen", ueberfaellig: "Überfällig", bezahlt: "Bezahlt", alle: "Alle" }[x] + " " + alle.filter(g[x]).length + "</button>"; }).join("") + "</div>" +
       (l.length ? '<div class="tabelle"><table><thead><tr><th>Kunde / Rechnung</th><th>Datum</th><th>Fällig</th><th>Status</th><th class="r">Brutto</th><th class="r">Offen</th></tr></thead><tbody>' + l.map(function (r) {
         var rest = (+r.brutto) - (bez[r.id] || 0), ue = r.faellig && r.faellig < heute && rest > 0 && r.status !== "entwurf";
         return '<tr data-link="#/rechnungen/' + r.id + '"><td class="vorgang-cell"><a href="#/rechnungen/' + r.id + '"><b class="vorgang-haupt">' + h(km[r.kunde_id] ? km[r.kunde_id].name : "Kunde fehlt") + '</b><span class="vorgang-titel">' + h(ARTNAME[r.art] || "Rechnung") + '</span><small class="vorgang-nr">' + h(r.status === "entwurf" ? "Entwurf" : r.nr) + "</small></a></td><td>" + U.datum(r.datum) + '</td><td class="' + (ue ? "rot" : "") + '">' + U.datum(r.faellig) + (r.mahnstufe ? " · " + r.mahnstufe + ". Erinnerung" : "") + "</td><td>" + K.status(r.status, K.ST.rechnung) + '</td><td class="r">' + U.eur(r.brutto) + '</td><td class="r">' + (r.status === "entwurf" || r.status === "storniert" ? "" : U.eur(rest)) + "</td></tr>";
-      }).join("") + "</tbody></table></div>" : K.leer("Keine Rechnungen in dieser Ansicht."));
+      }).join("") + "</tbody></table></div>" : K.leer("Keine Rechnungen in dieser Ansicht.", '<a class="btn btn-signal" href="#/rechnungen/neu">Neue Rechnung</a>'));
   };
   K.formular.rechnungNeu = async function (d) {
     if (!d.kunde_id) throw new Error("Bitte einen Kunden wählen.");

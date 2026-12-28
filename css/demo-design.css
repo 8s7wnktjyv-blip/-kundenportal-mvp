@@ -1,62 +1,10 @@
-/* =====================================================================
-   DEMO IM DESIGN DER ECHTEN APP – „Präzision“
-   ---------------------------------------------------------------------
-   Gilt nur für die Demos (demo.html, demo-hausverwaltung.html,
-   demo-makler.html) und wird NACH css/demo.css geladen.
-   Ziel: Die Demo sieht aus wie die echte Software (app/design.css):
-   gleiche Schrift (Inter), gleiche Farben, gleiche Ecken, gleiche
-   dunkle Seitenleiste, gleiche Knöpfe und Felder.
-   Farben hier ändern = Farben in app/design.css mit ändern.
-   ===================================================================== */
+/* Bausteine dieser Ansicht. Alle gemeinsamen Werte (Farben, Glas, Radien)
+   stehen nur in css/design-2027.css – Design 2027 nach Bikey-Vorbild. */
 
 /* ---------- 1. Farben (identisch mit app/design.css) ---------- */
-:root:not([data-theme="dark"]),
-:root:not([data-theme="dark"]) body.app-body {
-  --bg: #FFFFFF; --surface: #FFFFFF; --soft: #EEF0F3; --sunken: #E9ECF0; --seite: #F4F5F7;
-  --line: #E3E6EA; --line-strong: #CDD2D8;
-  --text: #111418; --text-2: #3F4750; --muted: #525B65; --faint: #5F6872;
-  --signal: #A83A08; --signal-dark: #8F3106; --signal-hover: #8F3106; --on-signal: #FFFFFF;
-  --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
-  --kritisch: #C62828; --kritisch-soft: #FDECEC; --heute: #B45309; --heute-soft: #FEF3E2;
-  --laeuft: #1D4ED8; --laeuft-soft: #E8EEFD; --erledigt: #15803D; --erledigt-soft: #E8F5EC;
-  --ok: #15803D; --ok-soft: #E8F5EC; --warn: #B45309; --warn-soft: #FEF3E2; --rot: #C62828; --rot-soft: #FDECEC;
-  --nav: #15181C; --nav-text: #E6E8EB; --nav-muted: #8C949E; --nav-hover: #232830;
-  --header-bg: rgba(255, 255, 255, .92);
-  --schatten-1: 0 1px 2px rgba(17, 20, 24, .05);
-  --schatten-2: 0 1px 2px rgba(17, 20, 24, .04), 0 4px 12px rgba(17, 20, 24, .06);
-  --schatten-3: 0 16px 40px rgba(17, 20, 24, .18), 0 2px 6px rgba(17, 20, 24, .08);
-  --shadow: var(--schatten-3);
-  --fokus: 0 0 0 3px rgba(194, 65, 12, .22);
-  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
-  --radius: 16px; --radius-sm: 8px;
-}
-:root[data-theme="dark"], :root[data-theme="dark"] body.app-body {
-  --bg: #0E1013; --surface: #171A1F; --soft: #1F2329; --sunken: #121418; --seite: #0E1013;
-  --line: #2A2F36; --line-strong: #3A4049;
-  --text: #EDEFF2; --text-2: #C2C8CF; --muted: #98A0AA; --faint: #78808A;
-  --signal: #F0702A; --signal-dark: #FF8A47; --signal-hover: #FF8A47; --on-signal: #1A0C02;
-  --signal-text: #FF9D5C; --signal-soft: rgba(240, 112, 42, .14); --signal-border: rgba(240, 112, 42, .45); --marke: #E8620F;
-  --kritisch: #F87171; --kritisch-soft: rgba(248, 113, 113, .12); --heute: #FBBF24; --heute-soft: rgba(251, 191, 36, .12);
-  --laeuft: #93B4FF; --laeuft-soft: rgba(147, 180, 255, .12); --erledigt: #4ADE80; --erledigt-soft: rgba(74, 222, 128, .12);
-  --ok: #4ADE80; --ok-soft: rgba(74, 222, 128, .12); --warn: #FBBF24; --warn-soft: rgba(251, 191, 36, .12); --rot: #F87171; --rot-soft: rgba(248, 113, 113, .12);
-  --nav: #0B0D10; --nav-text: #E6E8EB; --nav-muted: #8C949E; --nav-hover: #1A1E24;
-  --header-bg: rgba(23, 26, 31, .92);
-  --schatten-1: 0 1px 2px rgba(0, 0, 0, .3); --schatten-2: 0 2px 10px rgba(0, 0, 0, .35); --schatten-3: 0 20px 50px rgba(0, 0, 0, .6);
-  --shadow: var(--schatten-3); --fokus: 0 0 0 3px rgba(240, 112, 42, .3);
-  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --radius: 16px; --radius-sm: 8px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]),
-  :root:not([data-theme="light"]):not([data-theme="dark"]) body.app-body {
-    --bg: #0E1013; --surface: #171A1F; --soft: #1F2329; --sunken: #121418; --seite: #0E1013;
-    --line: #2A2F36; --line-strong: #3A4049;
-    --text: #EDEFF2; --text-2: #C2C8CF; --muted: #98A0AA; --faint: #78808A;
-    --signal: #F0702A; --signal-dark: #FF8A47; --signal-hover: #FF8A47; --on-signal: #1A0C02;
-    --signal-text: #FF9D5C; --signal-soft: rgba(240, 112, 42, .14); --signal-border: rgba(240, 112, 42, .45);
-    --ok: #4ADE80; --ok-soft: rgba(74, 222, 128, .12); --warn: #FBBF24; --warn-soft: rgba(251, 191, 36, .12); --rot: #F87171; --rot-soft: rgba(248, 113, 113, .12);
-    --nav: #0B0D10; --nav-hover: #1A1E24; --header-bg: rgba(23, 26, 31, .92);
-  }
-}
+
+
+
 
 /* ---------- 2. Schrift und Grundfläche ---------- */
 body.app-body {
