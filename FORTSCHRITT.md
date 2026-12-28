@@ -714,3 +714,10 @@ Keine neuen. Update 023 ist eingespielt.
 **Tests:** Neuer `tools/e2e_geldfluss.js` (19 Prüfungen, in `alle_tests.sh`) grün. Screenshots 390×844 (Übersicht mit Badge 4, Auftrag bereit, Auftrag mit Entwurf, Finanzen, Geldkalender) und Desktop 1280 (Geldkalender) erstellt und angesehen, kein Überlauf. Volle Suite lokal und CI-Ergebnis: siehe Bericht an Dominik.
 **Was Dominik einspielen muss:** weiterhin `supabase/Kundario_Update_024.sql`, danach `supabase/Kundario_Update_025.sql`. Diese Runde braucht kein neues Update.
 **Was Dominik entscheiden/liefern muss:** Kontakt/Domain, Laufzeit/Kündigung festlegen; live erst nach seinem ausdrücklichen Wort „Veröffentlichen“ und grüner CI. KI/WhatsApp/Push bleiben geplant.
+## Sitzung 28.12.2026 – CI-Reparatur für Geldfluss-Veröffentlichung
+
+**Ausgangslage:** CI für `5662a9c` rot (Job „Oberfläche“, Run 52202137213), Datenbank/Syntax/Geheimnisse grün. Lokale volle Suite reproduzierte genau drei Fehler, alle Test-Rückstand statt App-Fehler: `e2e_ux` und `e2e_bereiche` kannten die Schritt-für-Schritt-Eingabe am Handy (Design 2027, bereits live) noch nicht und klickten auf versteckte Knöpfe; `e2e_design2027` verlangte die erweiterte Workflow-Datei, die die GitHub-App nicht schreiben darf (403).
+**Behoben:** `e2e_ux` geht im Kundenformular per „Weiter“ bis zum Speichern; `e2e_bereiche` geht Anfrage-Schritte Kanal → neuer Kunde → Betreff (Tipp-Budget ehrlich 4 statt 3); `e2e_design2027` meldet die Workflow-Lücke als sichtbaren HINWEIS (Update 025 wird von der CI noch nicht gegen die Migration geprüft) statt jede CI rot zu machen. Keine App-, Preis-, DB- oder Rechte-Änderung.
+**Tests:** Die drei reparierten Tests einzeln grün; volle Suite und CI-Ergebnis siehe Bericht an Dominik.
+**Was Dominik einspielen muss:** weiterhin `supabase/Kundario_Update_024.sql`, danach `supabase/Kundario_Update_025.sql`.
+**Offen/nur Dominik:** erweiterte `.github/workflows/pruefungen.yml` selbst übernehmen (Workflow-Schreibrechte), Supabase 024/025, Laufzeit/Kündigung, Kontakt/Domain/Foto.

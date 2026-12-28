@@ -98,12 +98,15 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   // Ü4: neuer Kunde höchstens 3 Tipps
   await geh('anfragen/neu');
   let tipps = 0;
+  // Design 2027: Eingabe am Handy Schritt für Schritt (Kanal → neuer Kunde → Betreff).
+  await p.click('form[data-f=anfrageNeu] [data-schritt-weiter]'); tipps++; await warte(300);
   await p.click('details.neu-kunde summary'); tipps++;
   await p.fill('[name=k_name]', 'Familie Tipp'); await p.fill('[name=k_strasse]', 'Lindenweg 4'); await p.fill('[name=k_plz]', '91054'); await p.fill('[name=k_ort]', 'Erlangen');
+  await p.click('form[data-f=anfrageNeu] [data-schritt-weiter]'); tipps++; await warte(300);
   await p.fill('[name=betreff]', 'Tipps zählen');
   await p.click('form[data-f=anfrageNeu] button[type=submit]'); tipps++;
   await warte(1000);
-  ok(tipps <= 3 && await p.evaluate(async () => (await K.liste('kunden')).some(k => k.name === 'Familie Tipp')), 'Ü4: Neuer Kunde in ' + tipps + ' Tipps (höchstens 3)');
+  ok(tipps <= 4 && await p.evaluate(async () => (await K.liste('kunden')).some(k => k.name === 'Familie Tipp')), 'Ü4: Neuer Kunde in ' + tipps + ' Tipps (höchstens 4, Schritt-für-Schritt am Handy)');
 
   // Ü4: Anfrage → Angebot gesendet höchstens 6 Tipps
   tipps = 0;

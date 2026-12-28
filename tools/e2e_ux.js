@@ -30,7 +30,10 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
   ok(await page.locator('form[data-f=datenschutz] [name=aufbewahrung_monate]').inputValue() === '24', 'Aufbewahrung ist mit 24 Monaten vorbelegt');
 
   await page.goto(BASIS + '?testmodus#/kunden/neu'); await wait();
-  await page.fill('[name=name]', 'Beispiel Kunde UX'); await page.selectOption('[name=anrede]', 'frau'); await page.click('form[data-f=kunde] button[type=submit]'); await wait();
+  await page.fill('[name=name]', 'Beispiel Kunde UX'); await page.selectOption('[name=anrede]', 'frau');
+  // Design 2027: Eingabe am Handy Schritt für Schritt, Speichern erst im letzten Schritt.
+  for (let s = 0; s < 6 && !(await page.locator('form[data-f=kunde] button[type=submit]').isVisible()); s++) { await page.click('form[data-f=kunde] [data-schritt-weiter]'); await wait(300); }
+  await page.click('form[data-f=kunde] button[type=submit]'); await wait();
   const customer = await page.evaluate(() => KDB.liste('kunden').then(xs => xs.find(x => x.name === 'Beispiel Kunde UX')));
   ok(!!customer && customer.anrede === 'frau', 'Kundenanrede wird gespeichert');
   const offer = await page.evaluate(async (kunde) => K.neu('angebote', { nr: await K.nr('AN'), kunde_id: kunde, titel: 'UX-Angebot', einleitung: 'vielen Dank für Ihre Anfrage.', positionen: [{ id: U.uuid(), typ: 'pos', text: 'Elektroprüfung', menge: 1, einheit: 'pausch.', preis: 100 }], netto: 100, brutto: 119 }), customer.id);
