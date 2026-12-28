@@ -5,7 +5,26 @@
 (function () {
   "use strict";
   var V = K.views, h = U.h, DB = window.KDB;
-  var TABELLEN = ["kunden", "anfragen", "angebote", "auftraege", "termine", "aufgaben", "berichte", "rechnungen", "zahlungen", "material", "aufmasse", "dokumente", "verlauf", "artikel", "vorlagen", "zeiten", "wartungen", "protokolle", "lager", "lager_bewegungen", "ausgaben", "kontostaende", "belege", "kasse", "fristen", "objekte", "anlagen", "mieter_meldungen", "baustellen_chat", "einladungen", "mitglieder"];
+  var TABELLEN = ["kunden", "anfragen", "angebote", "auftraege", "termine", "aufgaben", "berichte", "maengel", "kolonnen", "kolonnen_mitglieder", "rechnungen", "zahlungen", "material", "aufmasse", "dokumente", "verlauf", "aenderungsprotokoll", "ablauf_laeufe", "nachrichten", "uebergaben", "artikel", "vorlagen", "zeiten", "wartungen", "protokolle", "lager", "lager_bewegungen", "ausgaben", "kontostaende", "belege", "kasse", "fristen", "frist_nachweise", "objekte", "anlagen", "mieter_meldungen", "baustellen_chat", "einladungen", "mitglieder"];
+
+  /* CSV je Tabelle für Excel/LibreOffice (deutsch: Semikolon + BOM).
+     Verschachtelte Werte stehen als JSON in der Zelle, die JSON-Datei
+     bleibt die vollständige Fassung. Formeln aus Kundentexten werden
+     entschärft, damit eine Zelle nicht als Formel startet. */
+  function csvZelle(w) {
+    if (w == null) return "";
+    var t = typeof w === "object" ? JSON.stringify(w) : String(w);
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+    return /[";\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  function csv(zeilen) {
+    var spalten = [];
+    (zeilen || []).forEach(function (z) { Object.keys(z || {}).forEach(function (k) { if (spalten.indexOf(k) < 0) spalten.push(k); }); });
+    var aus = [spalten.map(csvZelle).join(";")];
+    (zeilen || []).forEach(function (z) { aus.push(spalten.map(function (k) { return csvZelle(z ? z[k] : null); }).join(";")); });
+    return "\ufeff" + aus.join("\r\n") + "\r\n";
+  }
+  K.exportCsv = csv;
 
   /* ---------- ZIP ohne fremde Bibliothek (nur speichern, keine Kompression) ---------- */
   var CRC = (function () {
@@ -50,12 +69,17 @@
     dateien.push({ name: "LESEN.txt", daten: bytes("Kundario – Ihre Daten gehören Ihnen, jederzeit mitnehmen.\n\n" +
       "Betrieb: " + (b.name || "") + "\nStand: " + U.datumZeit(new Date()) + "\n\n" +
       "In diesem ZIP:\n" +
-      "- daten/*.json: alle Tabellen (Kunden, Anfragen, Angebote, Aufträge, Zeiten …)\n" +
+      "- daten/*.json: alle Tabellen (Kunden, Anfragen, Angebote, Aufträge, Zeiten, Mängel, Kolonnen, Abläufe …)\n" +
+      "- daten/*.csv: dieselben Tabellen für Excel/LibreOffice (Semikolon, UTF-8)\n" +
+      "- manifest.json: welche Tabelle mit wie vielen Zeilen enthalten ist\n" +
       "- rechnungen/*.xml: jede gestellte Rechnung als E-Rechnung (EN 16931, CII)\n" +
       "- rechnungen/*.pdf: jede gestellte Rechnung als PDF mit eingebetteten Daten (ZUGFeRD)\n\n" +
       "Die Dateien lassen sich mit jedem Tabellenprogramm und jedem Rechnungsprogramm öffnen.\n" +
+      "Ehrlich dazu: Foto- und Dokumentdateien selbst sind nicht im ZIP.\n" +
+      "Ihre Einträge mit Dateinamen und Pfaden stehen in daten/dokumente.json\n" +
+      "und daten/frist_nachweise.json.\n\n" +
       "Bewahren Sie Rechnungen selbst auf (in der Regel 8–10 Jahre).\n") });
-    var daten = { betrieb: b, exportiert: new Date().toISOString(), tabellen: {}, fehler: [] };
+    var daten = { betrieb: b, exportiert: new Date().toISOString(), tabellen: {}, zeilen: {}, fehler: [] };
     for (var i = 0; i < TABELLEN.length; i++) {
       var t = TABELLEN[i], l;
       try { l = await K.liste(t); }
@@ -66,8 +90,9 @@
         dateien.push({ name: "daten/" + t + ".FEHLER.txt", daten: bytes("Diese Tabelle konnte nicht exportiert werden: " + ((e && e.message) || e) + "\nSie fehlt in diesem Export – bitte Export erneut versuchen.") });
         continue;
       }
-      daten.tabellen[t] = l;
+      daten.tabellen[t] = l; daten.zeilen[t] = (l || []).length;
       dateien.push({ name: "daten/" + t + ".json", daten: bytes(JSON.stringify(l, null, 2)) });
+      dateien.push({ name: "daten/" + t + ".csv", daten: bytes(csv(l)) });
     }
     if (daten.fehler.length) dateien.push({ name: "FEHLER.txt", daten: bytes("Nicht alle Daten konnten exportiert werden:\n" + daten.fehler.join("\n") + "\nBitte den Export erneut versuchen. Fehlt eine Tabelle weiterhin, melden Sie sich bei Kundario.") });
     dateien.push({ name: "daten/alles.json", daten: bytes(JSON.stringify(daten, null, 2)) });
@@ -80,6 +105,12 @@
       try { dateien.push({ name: "rechnungen/" + name + ".pdf", daten: new Uint8Array(await K.zugferdPdf(r, k, b)) }); }
       catch (e) { dateien.push({ name: "rechnungen/" + name + ".pdf.fehler.txt", daten: bytes("PDF nicht erzeugt: " + (e && e.message || e)) }); }
     }
+    dateien.push({ name: "manifest.json", daten: bytes(JSON.stringify({
+      betrieb: b.name || "", exportiert: daten.exportiert, tabellen: daten.zeilen,
+      fehler: daten.fehler, rechnungen: re.length,
+      nichtEnthalten: "Foto- und Dokumentdateien selbst; Einträge und Pfade stehen in daten/dokumente.json und daten/frist_nachweise.json.",
+      dateien: dateien.map(function (d) { return d.name; }).concat(["manifest.json"])
+    }, null, 2)) });
     return dateien;
   };
 
@@ -110,7 +141,7 @@
       if (!karte || karte.querySelector(".export-satz")) return;
       var knoepfe = karte.querySelector(".btn-outline[data-a=export]") || karte.querySelector("[data-a=export]");
       if (!knoepfe) return;
-      knoepfe.insertAdjacentHTML("afterend", '<p class="still export-satz"><b>Ihre Daten gehören Ihnen – jederzeit mitnehmen.</b> Ein Tipp: ZIP mit allen Tabellen, jeder Rechnung als PDF und als E-Rechnung (XML).</p>');
+      knoepfe.insertAdjacentHTML("afterend", '<p class="still export-satz"><b>Ihre Daten gehören Ihnen – jederzeit mitnehmen.</b> Ein Tipp: ZIP mit allen Tabellen als CSV und JSON, jeder Rechnung als PDF und als E-Rechnung (XML). Foto-/Dokumentdateien selbst sind noch nicht im ZIP.</p>');
     };
   }
 })();

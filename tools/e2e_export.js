@@ -46,6 +46,17 @@ const BASIS = process.env.BASIS || 'http://localhost:8765/app/';
     ok(namen.includes('daten/' + t + '.json'), 'V1: ZIP enthält die Tabelle ' + t);
   }
   ok(namen.includes('daten/alles.json'), 'V1: ZIP enthält eine Gesamtdatei');
+  for (const t of ['maengel', 'kolonnen', 'kolonnen_mitglieder', 'ablauf_laeufe', 'nachrichten', 'uebergaben', 'frist_nachweise', 'aenderungsprotokoll']) {
+    ok(namen.includes('daten/' + t + '.json'), 'Export: ZIP enthält auch die Tabelle ' + t);
+  }
+  ok(namen.includes('daten/kunden.csv') && namen.includes('daten/rechnungen.csv'), 'Export: CSV je Tabelle für Excel/LibreOffice');
+  ok(namen.includes('manifest.json'), 'Export: Inhaltsverzeichnis manifest.json liegt im ZIP');
+  const csvKunden = await mitZeit(async () => { const l = await K.exportBauen(false); const d = l.filter(x => x.name === 'daten/kunden.csv')[0]; return new TextDecoder().decode(d.daten); }, null, 60000);
+  ok(String(csvKunden).includes('Familie Export') && String(csvKunden).includes(';'), 'Export: Kunden-CSV enthält den Kunden mit Semikolon-Trennung');
+  const csvFormel = await p.evaluate(() => K.exportCsv([{ name: '=1+1', notiz: 'a;b' }]));
+  ok(csvFormel.includes("'=1+1") && csvFormel.includes('"a;b"'), 'Export: CSV entschärft Formeln und zitiert Semikolon');
+  const manifest = await mitZeit(async () => { const l = await K.exportBauen(false); const d = l.filter(x => x.name === 'manifest.json')[0]; return JSON.parse(new TextDecoder().decode(d.daten)); }, null, 60000);
+  ok(manifest && manifest.tabellen && manifest.tabellen.kunden >= 1 && /Foto-/.test(manifest.nichtEnthalten || ''), 'Export: Manifest nennt Zeilenzahlen und ehrlich fehlende Foto-/Dokumentdateien');
   const xml = dateien.filter(x => x.name === 'rechnungen/RE-2026-0001.xml')[0];
   ok(!!xml && xml.groesse > 500, 'V1: Rechnung liegt als E-Rechnung (XML) im ZIP (' + (xml ? xml.groesse + ' Bytes' : 'fehlt') + ')');
   const pdf = dateien.filter(x => x.name === 'rechnungen/RE-2026-0001.pdf')[0];
