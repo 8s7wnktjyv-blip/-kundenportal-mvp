@@ -337,6 +337,15 @@
       if (f.dataset.schritteFertig) return; f.dataset.schritteFertig = "1";
       var gruppen = Array.prototype.filter.call(f.children, function (e) {
         return e.classList.contains("raster") || e.tagName === "DETAILS" || e.tagName === "FIELDSET"; });
+      if (gruppen.length === 1 && gruppen[0].classList.contains("raster") && gruppen[0].children.length > 5) {
+        var felder = Array.prototype.slice.call(gruppen[0].children), neu = [];
+        for (var c = 0; c < felder.length; c += 4) {
+          var g = document.createElement("div"); g.className = "raster";
+          felder.slice(c, c + 4).forEach(function (x) { g.appendChild(x); });
+          f.insertBefore(g, gruppen[0]); neu.push(g);
+        }
+        gruppen[0].remove(); gruppen = neu;
+      }
       if (gruppen.length < 2) return;
       gruppen.forEach(function (g, i) { g.classList.add("schritt-gruppe"); if (i === 0) g.classList.add("aktiv"); });
       var kopf = document.createElement("div"); kopf.className = "schritt-kopf";
