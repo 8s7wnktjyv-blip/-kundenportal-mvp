@@ -302,7 +302,7 @@
       if (typeof html === "string") m.innerHTML = html;
       if (K.views[view].danach) await K.views[view].danach(id, extra);
       if (nr !== laeuft) return;
-      K.zaehlen(m); K.handyTabellen(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
+      K.zaehlen(m); K.handyTabellen(m); K.schritte(m); if (K.hilfeKnopf) K.hilfeKnopf(); if (K.offlineBand) K.offlineBand();
       K._letzteRoute = route;
       if (routenWechsel) { m.focus({ preventScroll: true }); window.scrollTo(0, 0); }
       else {
@@ -328,6 +328,46 @@
       var kopf = Array.prototype.map.call(t.querySelectorAll("thead th"), function (th) { return th.textContent.trim(); });
       if (!kopf.length) return; t.classList.add("karten-tabelle");
       t.querySelectorAll("tbody tr").forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (kopf[i]) td.setAttribute("data-label", kopf[i]); }); });
+    });
+  };
+  /* Eingaben am Handy Schritt für Schritt (eine Gruppe je Bildschirm,
+     Zurück + Fortschritt), am PC gruppiert auf einer Seite. */
+  K.schritte = function (wurzel) {
+    wurzel.querySelectorAll("form[data-schritte]").forEach(function (f) {
+      if (f.dataset.schritteFertig) return; f.dataset.schritteFertig = "1";
+      var gruppen = Array.prototype.filter.call(f.children, function (e) {
+        return e.classList.contains("raster") || e.tagName === "DETAILS" || e.tagName === "FIELDSET"; });
+      if (gruppen.length < 2) return;
+      gruppen.forEach(function (g, i) { g.classList.add("schritt-gruppe"); if (i === 0) g.classList.add("aktiv"); });
+      var kopf = document.createElement("div"); kopf.className = "schritt-kopf";
+      kopf.innerHTML = '<button type="button" class="schritt-zurueck" data-schritt-zurueck aria-label="Zurück">‹</button>' +
+        '<span class="schritt-balken"><b style="width:' + Math.round(100 / gruppen.length) + '%"></b></span>' +
+        '<span class="still" data-schritt-stand>1 von ' + gruppen.length + "</span>";
+      f.insertBefore(kopf, f.firstChild);
+      var fuss = f.querySelector(".knoepfe");
+      if (fuss) { fuss.classList.add("schritt-fuss");
+        var weiter = document.createElement("button"); weiter.type = "button";
+        weiter.className = "btn btn-signal schritt-weiter"; weiter.textContent = "Weiter"; weiter.dataset.schrittWeiter = "1";
+        fuss.insertBefore(weiter, fuss.firstChild); }
+      var i = 0, balken = kopf.querySelector(".schritt-balken b"), stand = kopf.querySelector("[data-schritt-stand]");
+      var zeigenSchritt = function (n) {
+        i = Math.max(0, Math.min(gruppen.length - 1, n));
+        gruppen.forEach(function (g, j) { g.classList.toggle("aktiv", j === i); });
+        balken.style.width = Math.round((i + 1) / gruppen.length * 100) + "%";
+        stand.textContent = (i + 1) + " von " + gruppen.length;
+        var w = f.querySelector("[data-schritt-weiter]"); if (w) w.style.display = i === gruppen.length - 1 ? "none" : "";
+        var submit = f.querySelector('button[type="submit"], .knoepfe .btn-signal:not(.schritt-weiter)');
+        if (submit && window.matchMedia("(max-width: 860px)").matches) submit.style.display = i === gruppen.length - 1 ? "" : "none";
+        var feld = gruppen[i].querySelector("input,select,textarea"); if (feld && window.matchMedia("(max-width: 860px)").matches) feld.focus({ preventScroll: true });
+      };
+      kopf.querySelector("[data-schritt-zurueck]").addEventListener("click", function () { if (i === 0) history.back(); else zeigenSchritt(i - 1); });
+      var wBtn = f.querySelector("[data-schritt-weiter]");
+      if (wBtn) wBtn.addEventListener("click", function () {
+        var pflicht = gruppen[i].querySelectorAll("[required]");
+        for (var j = 0; j < pflicht.length; j++) if (!pflicht[j].checkValidity()) { pflicht[j].reportValidity(); return; }
+        zeigenSchritt(i + 1);
+      });
+      zeigenSchritt(0);
     });
   };
   K.zeigen = zeigen;

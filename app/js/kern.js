@@ -173,7 +173,7 @@
 
   async function anfrageNeu() {
     return K.kopf("Neue Anfrage", "Was will der Kunde? Je genauer, desto schneller wird das Angebot.") +
-      '<form class="karte formular" data-f="anfrageNeu"><div class="raster">' +
+      '<form class="karte formular" data-f="anfrageNeu" data-schritte="Neue Anfrage"><div class="raster">' +
         U.feld("kanal", "Woher kam die Anfrage?", "telefon", { optionen: Object.keys(K.KANAL).map(function (k) { return [k, K.KANAL[k]]; }) }) +
         (await K.kundeWahl("kunde_id", "", true)) + "</div>" + neuerKundeFelder() +
         '<div class="raster">' + U.feld("betreff", "Worum geht es?", "", { pflicht: true, max: 200, breit: true, ph: "z. B. Bad renovieren, Heizung tauschen" }) +
@@ -234,7 +234,7 @@
   var sucheTimer; document.addEventListener("input", function (e) { var el = e.target.closest("[data-suche]"); if (!el) return; clearTimeout(sucheTimer); sucheTimer = setTimeout(function () { sessionStorage.setItem(el.dataset.suche, el.value); var pos = el.selectionStart; K.zeigen().then(function () { var n = document.querySelector("[data-suche]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 250); });
   function kundeForm(k) {
     k = k || {};
-    return (k.id ? "" : K.kopf("Neuer Kunde")) + '<form class="karte formular" data-f="kunde" data-id="' + (k.id || "") + '"><h2>' + (k.id ? "Stammdaten" : "Daten") + '</h2><div class="raster">' +
+    return (k.id ? "" : K.kopf("Neuer Kunde")) + '<form class="karte formular" data-f="kunde" data-id="' + (k.id || "") + '"' + (k.id ? "" : ' data-schritte="Neuer Kunde"') + '><h2>' + (k.id ? "Stammdaten" : "Daten") + '</h2><div class="raster">' +
       U.feld("name", "Name / Firma", k.name, { pflicht: true }) + U.feld("art", "Art", k.art || "privat", { optionen: [["privat", "Privatkunde"], ["firma", "Firma"], ["hausverwaltung", "Hausverwaltung"], ["oeffentlich", "Öffentlicher Auftraggeber"]] }) +
       U.feld("ansprechpartner", "Ansprechpartner", k.ansprechpartner) + K.kundenAnredeFeld(k.anrede) + U.feld("telefon", "Telefon", k.telefon, { typ: "tel" }) + U.feld("email", "E-Mail", k.email, { typ: "email" }) +
       U.feld("strasse", "Straße und Nr.", k.strasse) + U.feld("plz", "PLZ", k.plz) + U.feld("ort", "Ort", k.ort) +
@@ -291,7 +291,7 @@
       }).join("") + "</tbody></table></div>" : K.leer("Keine Angebote in dieser Ansicht.", '<a class="btn btn-signal" href="#/angebote/neu">Neues Angebot</a>'));
   };
   async function angebotNeu() {
-    return K.kopf("Neues Angebot") + '<form class="karte formular" data-f="angebotNeu"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true, ph: "z. B. Badsanierung EG" }) + "</div>" + neuerKundeFelder() +
+    return K.kopf("Neues Angebot") + '<form class="karte formular" data-f="angebotNeu" data-schritte="Neues Angebot"><div class="raster">' + (await K.kundeWahl("kunde_id", "", true)) + U.feld("titel", "Titel", "", { pflicht: true, ph: "z. B. Badsanierung EG" }) + "</div>" + neuerKundeFelder() +
       '<div class="knoepfe"><a class="btn btn-outline" href="#/angebote">Abbrechen</a><button class="btn btn-signal">Weiter zu den Positionen</button></div></form>';
   }
   K.formular.angebotNeu = async function (d) {

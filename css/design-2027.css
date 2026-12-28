@@ -149,7 +149,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(-
 .schritt-gruppe{display:none}.schritt-gruppe.aktiv{display:grid;gap:16px;animation:schritt-rein .22s ease}
 .schritt-fuss{display:flex;gap:10px;margin-top:22px}.schritt-fuss .btn{flex:1;min-height:54px;font-size:17px}
 @keyframes schritt-rein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@media (min-width:861px){.schritt-gruppe{display:grid!important;gap:16px}.schritt-fuss .schritt-weiter{display:none}}
+@media (min-width:861px){.schritt-gruppe{display:grid!important;gap:16px}.schritt-fuss .schritt-weiter,.schritt-kopf{display:none}}
 
 /* ---------- Bereichs-Icons: 42×42, Radius 14, 16 % getönt, Symbol volle Farbe ---------- */
 .bereich-ic,.vh-ic,.fk-ic,.feed .ic,.geld-ic,.kp-idee-ic,.leer-ic{
