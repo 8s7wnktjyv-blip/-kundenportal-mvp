@@ -52,7 +52,7 @@
       else if (nf.faellig) p.push({ stufe: "heute", punkte: 560 + (+a.netto || 0) / 2000, verb: "Nachfassen", was: nrTitel(a.nr, kn(a.kunde_id), "Angebot ohne Nummer"), grund: "keine Antwort seit " + U.relativ(a.gesendet_at || a.created_at).replace(/^vor /, ""), betrag: +a.netto, knopf: "Nachfassen", aktion: "erinnern", id: a.id, link: "#/nachfassen" });
     });
     // 5) Unterschriebene Regieberichte = Geld, das noch nicht berechnet ist
-    r[3].forEach(function (b) { p.push({ stufe: "heute", punkte: 620 + (+b.stunden || 0), verb: "Bericht abrechnen", was: nrTitel(b.nr, b.taetigkeit, "Regiebericht ohne Nummer"), grund: "vom Kunden unterschrieben, noch keine Rechnung", betrag: null, knopf: "Abrechnen", link: "#/berichte/" + b.id }); });
+    r[3].forEach(function (b) { p.push({ stufe: "heute", punkte: 620 + (+b.stunden || 0), verb: "Bericht abrechnen", was: nrTitel(b.nr, b.taetigkeit, "Regiebericht ohne Nummer"), grund: "vom Kunden unterschrieben, noch keine Rechnung", betrag: null, knopf: "Abrechnen", link: "#/berichte/" + b.id, _berichtAuftrag: b.auftrag_id || null }); });
     // 5b) Rechnungsreife: bereit für die Rechnung oder abgeschlossen, aber noch nicht (voll) abgerechnet.
     // Geplante Aufträge ohne jeden Fortschritt bleiben draußen – die sind noch nicht dran.
     if (fin && K.rechnungsreife) {
@@ -61,15 +61,32 @@
       var angJe = {}; (r[14] || []).forEach(function (a) { angJe[a.id] = a; });
       (r[9] || []).forEach(function (au) {
         var rr = K.rechnungsreife(au, { angebot: au.angebot_id ? angJe[au.angebot_id] || null : null, berichte: berJe[au.id] || [], zeiten: zeiJe[au.id] || [], material: matJe[au.id] || [], rechnungen: reJe[au.id] || [], dokumente: dokJe[au.id] || [] });
-        if (rr.fertig || rr.blockiert <= 0) return;
+        if (rr.fertig) return;
         var fortschritt = (berJe[au.id] || []).length || (zeiJe[au.id] || []).length || (matJe[au.id] || []).length;
+        var wasAu = nrTitel(au.nr, txt(au.titel, "Auftrag ohne Titel")) + (kn(au.kunde_id) ? " · " + kn(au.kunde_id) : "");
+        // Entwurf liegt schon da: stellen statt zweite Rechnung anlegen.
+        if (rr.entwurf && au.status !== "geplant") {
+          p.push({ stufe: "heute", punkte: 655 + Math.min(rr.blockiert, 20000) / 1000, verb: "Rechnungsentwurf stellen", was: wasAu,
+            grund: "Entwurf vorhanden, noch nicht gestellt – keine zweite Rechnung anlegen", betrag: rr.blockiert || null, schaetzung: true,
+            knopf: "Entwurf öffnen", link: "#/rechnungen/" + rr.entwurf.id, _rrAuftrag: au.id });
+          return;
+        }
+        // Abgeschlossen, aber ohne Auftragswert: Betrag ist unbekannt, der Punkt darf nicht verschwinden.
+        if (rr.wertFehlt && au.status === "abgeschlossen" && !rr.fehltVorRechnung.length) {
+          p.push({ stufe: "heute", punkte: 635, verb: "Auftragswert eintragen", was: wasAu,
+            grund: "abgeschlossen und alles Wichtige erfasst, aber ohne Auftragswert lässt sich nichts abrechnen", betrag: null,
+            knopf: "Öffnen", link: "#/auftraege/" + au.id, _rrAuftrag: au.id });
+          return;
+        }
+        if (rr.blockiert <= 0) return;
         if (!rr.bereit && au.status !== "abgeschlossen" && !(au.status !== "geplant" && fortschritt)) return;
         var fehltText = rr.fehltVorRechnung.map(function (s) { return s.label; }).join(", ");
+        var hinweisText = (rr.hinweise || []).length ? " · bitte prüfen: " + rr.hinweise.map(function (s) { return s.label; }).join(", ") : "";
         p.push({ stufe: "heute", punkte: (rr.bereit ? 660 : au.status === "abgeschlossen" ? 640 : 545) + Math.min(rr.blockiert, 20000) / 1000,
           verb: rr.bereit ? "Rechnung stellen" : "Rechnungsreife prüfen",
-          was: nrTitel(au.nr, txt(au.titel, "Auftrag ohne Titel")) + (kn(au.kunde_id) ? " · " + kn(au.kunde_id) : ""),
-          grund: rr.bereit ? "alles erfasst, noch nicht abgerechnet" : (au.status === "abgeschlossen" ? "abgeschlossen, fehlt wahrscheinlich: " : "fehlt wahrscheinlich: ") + fehltText,
-          betrag: rr.blockiert, schaetzung: true, knopf: "Öffnen", link: "#/auftraege/" + au.id });
+          was: wasAu,
+          grund: rr.bereit ? "alles Wichtige erfasst, noch nicht abgerechnet" + hinweisText : (au.status === "abgeschlossen" ? "abgeschlossen, fehlt wahrscheinlich: " : "fehlt wahrscheinlich: ") + fehltText,
+          betrag: rr.blockiert, schaetzung: true, knopf: "Öffnen", link: "#/auftraege/" + au.id, _rrAuftrag: au.id });
       });
     }
     // 6) Termine heute
@@ -87,6 +104,11 @@
     var wart = K.wartungenFaellig && K.darf("wartungen") ? (await K.wartungenFaellig()).filter(function (w) { return w.naechste <= U.plusTage(null, 7); }) : [];
     if (wart.length) p.push({ stufe: "neutral", punkte: 280 + wart.length, verb: "Wartung einplanen", was: wart.map(function (w) { return kn(w.kunde_id) || txt(w.titel, "Wartung ohne Titel"); }).slice(0, 3).join(", "), grund: wart.length + " in den nächsten 7 Tagen fällig", betrag: null, knopf: "Planen", link: "#/wartungen" });
     K._heuteFehler = fehlerZahl;
+    /* Kein Doppelpunkt für dasselbe Geld: Steht ein Auftrag schon als
+       Rechnungsreife-/Entwurfs-Punkt in der Liste, fällt sein unterschriebener
+       Bericht als eigener Punkt weg (sonst zählt auch das Badge doppelt). */
+    var rrAuftraege = {}; p.forEach(function (x) { if (x._rrAuftrag) rrAuftraege[x._rrAuftrag] = true; });
+    p = p.filter(function (x) { return !(x._berichtAuftrag && rrAuftraege[x._berichtAuftrag]); });
     return p.sort(function (a, b) { return b.punkte - a.punkte; });
   };
 

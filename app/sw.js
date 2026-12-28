@@ -1,7 +1,7 @@
 /* Kundario – Offline-Start der App.
    Holt immer zuerst die aktuelle Version aus dem Netz. Nur ohne Netz wird die
    zuletzt gespeicherte App-Hülle verwendet. Kundendaten werden hier nicht gespeichert. */
-var CACHE = "kundario-app-20261227-35";
+var CACHE = "kundario-app-20261228-36";
 /* Hülle = alles, was app/index.html beim Start lädt (Skripte, Styles, Symbole,
    Portal). Schwere Dateien, die erst bei Bedarf nachgeladen werden (pdf-lib,
    fontkit, ZXing, PDF-Schrift/-Farbprofil, Figtree für Druckdokumente), stehen

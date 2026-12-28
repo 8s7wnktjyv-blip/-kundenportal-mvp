@@ -225,6 +225,9 @@
       var n = frueher.length + 1;
       pos.push({ id: U.uuid(), typ: "pos", text: n + ". Abschlag " + U.zahlText(anteil) + " % auf Auftrag " + au.nr + " – " + au.titel, menge: 1, einheit: "pausch.", preis: Math.min(Math.round(wert * anteil) / 100, rest) });
     } else {
+      // Kein zweiter Schlussrechnungs-Entwurf zum selben Auftrag: vorhandenen öffnen.
+      var offenerEntwurf = alte.filter(function (x) { return x.status === "entwurf" && x.art !== "abschlag"; })[0];
+      if (offenerEntwurf) { U.toast("Rechnungsentwurf ist schon da – bitte den prüfen und stellen."); K.go("rechnungen/" + offenerEntwurf.id); return; }
       if (au.angebot_id) { var an = await DB.eins("angebote", au.angebot_id); if (an) pos = an.positionen.filter(function (p) { return !p.optional; }).map(function (p) { return Object.assign({}, p, { id: U.uuid() }); }); }
       else pos.push({ id: U.uuid(), typ: "pos", text: au.titel, menge: 1, einheit: "pausch.", preis: +au.wert_netto });
       var zus = (await K.liste("berichte", { wo: { auftrag_id: au.id, zusatzleistung: true } })).filter(function (x) { return x.status !== "abgerechnet"; });

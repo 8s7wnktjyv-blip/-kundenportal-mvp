@@ -472,7 +472,14 @@
   var wsSchreiben = function (l) { try { if (l.length) localStorage.setItem(WS, JSON.stringify(l)); else localStorage.removeItem(WS); } catch (e) { /* voll */ } };
   K.istOffline = function (e) { return !!e && (e.code === "offline" || e.name === "TypeError" || navigator.onLine === false); };
   K.inWarteschlange = function (e) {   // gibt false zurück, wenn der Gerätespeicher voll ist
-    var l = wsLesen(); e.zeit = new Date().toISOString(); e.user = K.ctx.user && K.ctx.user.id; l.push(e);
+    var l = wsLesen(); e.zeit = new Date().toISOString(); e.user = K.ctx.user && K.ctx.user.id;
+    /* Bericht/Unterschrift je Bericht nur einmal: Der neueste Stand ersetzt
+       den alten, statt beim Senden zweimal (alt nach neu) zu überschreiben.
+       Fotos bleiben einzeln erhalten. */
+    if ((e.art === "bericht" || e.art === "unterschrift") && e.id) {
+      l = l.filter(function (x) { return !(x.art === e.art && x.id === e.id); });
+    }
+    l.push(e);
     try { localStorage.setItem(WS, JSON.stringify(l)); } catch (x) { return false; }
     K.offlineBand(); return true;
   };
@@ -481,24 +488,42 @@
     if (sendetGerade || !K.ctx || !K.ctx.betrieb) return; var l = wsLesen(); if (!l.length) return; sendetGerade = true; var n = 0;
     try {
       while (l.length) {
-        var e = l[0]; if (e.user && K.ctx.user && e.user !== K.ctx.user.id) { l.shift(); continue; }
+        var e = l[0];
+        /* Fremder Benutzer: Eintrag bleibt gespeichert (nicht löschen!),
+           gesendet wird erst, wenn sich dieser Benutzer wieder anmeldet. */
+        if (e.user && K.ctx.user && e.user !== K.ctx.user.id) break;
         if (e.art === "bericht") await K.berichtSenden(e.id, e.daten, false);
-        if (e.art === "foto") {
+        else if (e.art === "foto") {
           var blob = await (await fetch(e.daten)).blob(), pfad = K.bid() + "/berichte/" + e.id + "/" + Date.parse(e.zeit) + ".jpg";
           await DB.datei.hoch(pfad, new File([blob], "foto.jpg", { type: "image/jpeg" })).catch(function (x) { if (!/exist|409|Duplicate/i.test(x.message)) throw x; });
           var b = await DB.eins("berichte", e.id); if (b && (b.fotos || []).indexOf(pfad) < 0) await DB.aendern("berichte", e.id, { fotos: (b.fotos || []).concat([pfad]) });
         }
-        if (e.art === "unterschrift") { await DB.aendern("berichte", e.id, e.daten); await K.verlauf("auftrag", e.auftrag_id, "Regiebericht " + e.nr + " vom Kunden unterschrieben (" + e.daten.unterschrift_name + ")"); }
+        else if (e.art === "unterschrift") { await DB.aendern("berichte", e.id, e.daten); await K.verlauf("auftrag", e.auftrag_id, "Regiebericht " + e.nr + " vom Kunden unterschrieben (" + e.daten.unterschrift_name + ")"); }
+        else throw new Error("Unbekannte Art „" + e.art + "“ – Eintrag bleibt auf dem Gerät.");
         l.shift(); wsSchreiben(l); n++;
       }
-    } catch (x) { if (!K.istOffline(x)) { U.fehler(new Error("Ein offline gespeicherter Eintrag konnte nicht gesendet werden: " + x.message)); l.shift(); wsSchreiben(l); } }
+    } catch (x) {
+      /* Niemals still verwerfen: Foto/Unterschrift/Bericht bleibt in der
+         Warteschlange, mit Versuchszähler und Grund im Offline-Band.
+         Reihenfolge bleibt erhalten (erster Eintrag blockiert ehrlich). */
+      if (l.length) {
+        l[0].versuche = (l[0].versuche || 0) + 1;
+        l[0].letzterFehler = K.istOffline(x) ? "kein Netz" : String(x && x.message || x);
+        wsSchreiben(l);
+      }
+      if (!K.istOffline(x)) U.fehler(new Error("Ein offline gespeicherter Eintrag konnte nicht gesendet werden und bleibt auf dem Gerät: " + x.message));
+    }
     sendetGerade = false; if (n) { U.toast(n + (n === 1 ? " offline gespeicherter Eintrag" : " offline gespeicherte Einträge") + " gesendet."); K.neuLaden(); } K.offlineBand();
   };
   K.offlineBand = function () {
     var m = document.getElementById("inhalt"); if (!m) return; var alt = document.getElementById("offline-band"); if (alt) alt.remove();
-    var off = DB.offline || navigator.onLine === false, n = wsLesen().length; if (!off && !n) return;
+    var off = DB.offline || navigator.onLine === false, l = wsLesen(), n = l.length; if (!off && !n) return;
     var stand = DB.offlineStand ? " Stand der Daten: " + U.datumZeit(new Date(DB.offlineStand)) + " Uhr – Änderungen anderer Geräte fehlen möglicherweise." : "";
-    m.insertAdjacentHTML("afterbegin", '<p id="offline-band" class="offline-band" role="status">' + (off ? "<b>Offline – wird später gesendet.</b> Sie sehen den zuletzt geladenen Stand." + stand + " Berichte, Fotos und Unterschriften speichert dieses Gerät und sendet sie, sobald wieder Netz da ist." : "") + (n ? " " + n + (n === 1 ? " Eintrag wartet" : " Einträge warten") + " auf Versand." + (off ? "" : ' <button class="btn btn-outline klein" data-a="wsSenden">Jetzt senden</button>') : "") + "</p>");
+    var erster = l[0] || {}, fremd = erster.user && K.ctx && K.ctx.user && erster.user !== K.ctx.user.id;
+    var grund = fremd ? " Der erste Eintrag gehört zu einem anderen Benutzer und wird gesendet, sobald sich dieser Benutzer hier anmeldet – er bleibt bis dahin auf dem Gerät."
+      : erster.letzterFehler ? " Letzter Versuch: " + erster.letzterFehler + (erster.versuche ? " (" + erster.versuche + (erster.versuche === 1 ? " Versuch" : " Versuche") + ")" : "") + ". Nichts geht verloren, der Eintrag bleibt auf dem Gerät."
+      : "";
+    m.insertAdjacentHTML("afterbegin", '<p id="offline-band" class="offline-band" role="status">' + (off ? "<b>Offline – wird später gesendet.</b> Sie sehen den zuletzt geladenen Stand." + stand + " Berichte, Fotos und Unterschriften speichert dieses Gerät und sendet sie, sobald wieder Netz da ist." : "") + (n ? " " + n + (n === 1 ? " Eintrag wartet" : " Einträge warten") + " auf Versand." + h(grund) + (off || fremd ? "" : ' <button class="btn btn-outline klein" data-a="wsSenden">Jetzt senden</button>') : "") + "</p>");
   };
   K.aktion.wsSenden = function () { return K.warteschlangeSenden(); };
   window.addEventListener("online", function () { DB.offline = false; K.warteschlangeSenden(); K.offlineBand(); });

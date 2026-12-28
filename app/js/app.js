@@ -73,6 +73,15 @@
   var badgeHtml = function (name) { return '<span class="nav-badge" data-badge data-badge-name="' + h(name) + '" hidden aria-hidden="true"></span>'; };
   function badgeSetzen(n, betriebId) {
     badgeStand = n; badgeBetrieb = betriebId;
+    /* Installierte App: dieselbe Zahl ans App-Symbol geben, wo der Browser
+       das kann. Kein Push – aktualisiert wird beim Öffnen und im Minutentakt,
+       solange die App offen ist. */
+    try {
+      if (navigator.setAppBadge && navigator.clearAppBadge) {
+        var bp = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+        if (bp && bp.catch) bp.catch(function () { /* Symbol-Badge ist Zusatz */ });
+      }
+    } catch (e) { /* Zusatz, nie blockieren */ }
     document.querySelectorAll("[data-badge]").forEach(function (b) {
       var a = b.closest("a"), name = b.getAttribute("data-badge-name") || "Heute";
       if (n > 0) {

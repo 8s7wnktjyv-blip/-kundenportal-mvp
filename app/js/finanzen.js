@@ -168,7 +168,9 @@
     var dauerJeKunde = {};
     (zahlungen || []).forEach(function (z) {
       var x = reJe[z.rechnung_id];
-      if (!x || !x.kunde_id || !x.faellig || !z.datum || !(+z.betrag > 0) || x.status === "entwurf" || x.status === "storniert") return;
+      // Abschläge werden früh gezahlt und Gutschriften sind keine Kundenzahlung:
+      // Beides würde die übliche Zahlungsdauer verfälschen.
+      if (!x || !x.kunde_id || !x.faellig || !z.datum || !(+z.betrag > 0) || x.status === "entwurf" || x.status === "storniert" || x.art === "abschlag" || x.art === "gutschrift") return;
       (dauerJeKunde[x.kunde_id] = dauerJeKunde[x.kunde_id] || []).push(tage(x.faellig, z.datum));
     });
     var median = function (werte) {
@@ -180,7 +182,9 @@
     (offen || []).forEach(function (o) {
       var kid = o.r.kunde_id || "", werte = dauerJeKunde[kid] || [], med = median(werte);
       var erwartet = med != null && o.r.faellig ? U.plusTage(o.r.faellig, med) : null;
-      var eintrag = { r: o.r, rest: o.rest, faellig: o.r.faellig || null, erwartet: erwartet, median: med, zahlungen: werte.length, neu: med == null };
+      var heuteIso = U.isoTag();
+      var eintrag = { r: o.r, rest: o.rest, faellig: o.r.faellig || null, erwartet: erwartet, median: med, zahlungen: werte.length, neu: med == null,
+        unsicher: med != null && werte.length < 3, erwartetVergangen: !!erwartet && erwartet < heuteIso, ohneFaelligkeit: !o.r.faellig };
       var g = jeKunde[kid] || (jeKunde[kid] = { kunde_id: kid || null, rest: 0, eintraege: [], median: med, zahlungen: werte.length, neu: med == null, fruehesteErwartung: null, fruehesteFaelligkeit: null });
       g.rest = rund(g.rest + o.rest); g.eintraege.push(eintrag);
       if (erwartet && (!g.fruehesteErwartung || erwartet < g.fruehesteErwartung)) g.fruehesteErwartung = erwartet;
@@ -196,7 +200,8 @@
     var stand = r[0][0], aus = r[1], re = r[2], za = r[3], km = r[4], bel = r[5], bez = {};
     za.forEach(function (z) { bez[z.rechnung_id] = rund((bez[z.rechnung_id] || 0) + +z.betrag); });
     var heute = new Date(); heute.setHours(0, 0, 0, 0); var bis = new Date(heute.getTime() + 91 * 864e5), heuteIso = U.isoTag();
-    var offen = re.filter(function (x) { return x.status !== "bezahlt"; }).map(function (x) { return { r: x, rest: rund(+x.brutto - (bez[x.id] || 0)) }; }).filter(function (x) { return x.rest > 0; });
+    // Auch eine als „bezahlt“ markierte Rechnung mit Restbetrag ist offen – sonst verschwindet Geld.
+    var offen = re.map(function (x) { return { r: x, rest: rund(+x.brutto - (bez[x.id] || 0)) }; }).filter(function (x) { return x.rest > 0; });
     var kalender = K.geldkalender(offen, re, za), erwartetJeRechnung = {};
     kalender.forEach(function (g) { g.eintraege.forEach(function (e) { erwartetJeRechnung[e.r.id] = e.erwartet; }); });
     offen.forEach(function (o) { var ziel = erwartetJeRechnung[o.r.id] || o.r.faellig; o.am = ziel && new Date(ziel + "T12:00") > heute ? new Date(ziel + "T12:00") : heute; });
@@ -215,21 +220,33 @@
     za.forEach(function (z) { if (new Date(z.datum + "T12:00") >= jahr0) { var x = re.filter(function (y) { return y.id === z.rechnung_id; })[0]; eingangNetto += x && +x.brutto ? +z.betrag * (+x.netto / +x.brutto) : +z.betrag; } });
     // Geldkalender-Abschnitt: je Kunde, fällig und erwartet getrennt, mit Rechenweg
     var faelligSumme = rund(offen.filter(function (o) { return o.r.faellig && o.r.faellig <= heuteIso; }).reduce(function (s, o) { return s + o.rest; }, 0));
-    var in14 = U.plusTage(null, 14), erwartet14 = 0;
-    kalender.forEach(function (g) { g.eintraege.forEach(function (e) { if (e.erwartet && e.erwartet <= in14) erwartet14 = rund(erwartet14 + e.rest); }); });
+    /* Getrennte Töpfe statt einer vermischten Zahl: schon erwartet und noch
+       offen / in 14 Tagen erwartet / ohne Historie fällig (kein Datum ehrlich
+       schätzbar). Früher zählte „bis in 14 Tagen erwartet“ auch Vergangenes
+       mit und ließ neue Kunden ganz weg. */
+    var in14 = U.plusTage(null, 14), erwartet14 = 0, erwartetVergangen = 0, neuFaellig14 = 0;
+    kalender.forEach(function (g) { g.eintraege.forEach(function (e) {
+      if (e.erwartet && e.erwartet < heuteIso) erwartetVergangen = rund(erwartetVergangen + e.rest);
+      else if (e.erwartet && e.erwartet <= in14) erwartet14 = rund(erwartet14 + e.rest);
+      if (e.neu && e.faellig && e.faellig <= in14) neuFaellig14 = rund(neuFaellig14 + e.rest);
+    }); });
     var medianText = function (g) {
       if (g.neu) return "neu – noch keine Zahlungshistorie, deshalb kein erwartetes Datum";
       return "zahlt üblicherweise " + (g.median === 0 ? "am Fälligkeitstag" : g.median > 0 ? g.median + (g.median === 1 ? " Tag" : " Tage") + " nach Fälligkeit" : Math.abs(g.median) + (g.median === -1 ? " Tag" : " Tage") + " vor Fälligkeit") +
-        " (Median aus " + g.zahlungen + (g.zahlungen === 1 ? " Zahlung" : " Zahlungen") + ": Zahlungsdatum minus Fälligkeit)";
+        " (Median aus " + g.zahlungen + (g.zahlungen === 1 ? " Zahlung" : " Zahlungen") + ": Zahlungsdatum minus Fälligkeit" + (g.zahlungen < 3 ? " – noch unsicher, wenige Zahlungen" : "") + ")";
     };
     var geldkalenderHtml = '<section class="karte"><h2>Geldkalender – erwartete Eingänge je Kunde</h2>' +
-      (offen.length ? "<p>Bereits fällig: <b>" + U.eur(faelligSumme) + "</b> · nach bisherigem Zahlungsverhalten bis " + U.datum(in14) + " erwartet: <b>" + U.eur(erwartet14) + "</b>. Das ist eine Orientierung aus Ihren bisherigen Zahlungen, keine Zusage.</p>" +
+      (offen.length ? "<p>Bereits fällig: <b>" + U.eur(faelligSumme) + "</b>" +
+        (erwartetVergangen ? " · davon sollte nach bisherigem Zahlungsverhalten schon <b>" + U.eur(erwartetVergangen) + "</b> da sein (noch offen)" : "") +
+        " · in den nächsten 14 Tagen (bis " + U.datum(in14) + ") erwartet: <b>" + U.eur(erwartet14) + "</b>" +
+        (neuFaellig14 ? " · ohne Zahlungshistorie bis dahin fällig: <b>" + U.eur(neuFaellig14) + "</b> (dafür gibt es ehrlich kein erwartetes Datum)" : "") +
+        ". Das ist eine Orientierung aus Ihren bisherigen Zahlungen, keine Zusage.</p>" +
         kalender.map(function (g) {
           return "<h3>" + h(km[g.kunde_id] ? km[g.kunde_id].name : "Ohne Kunde") + " · " + U.eur(g.rest) + " offen</h3><p class=\"still\">" + h(medianText(g)) + "</p>" +
             '<ul class="liste">' + g.eintraege.map(function (e) {
               return '<li><a href="#/rechnungen/' + e.r.id + '">' + h(e.r.nr) + "</a> · <b>" + U.eur(e.rest) + "</b> · " +
                 (e.faellig ? (e.faellig < heuteIso ? '<span class="pill rot">fällig seit ' + U.datum(e.faellig) + "</span>" : "fällig " + U.datum(e.faellig)) : "kein Fälligkeitsdatum hinterlegt") +
-                " · " + (e.erwartet ? "erwartet " + U.datum(e.erwartet) + " <small>(Fälligkeit " + (e.median >= 0 ? "+ " : "− ") + Math.abs(e.median) + (Math.abs(e.median) === 1 ? " Tag" : " Tage") + ")</small>" : "erwartet: noch nicht schätzbar (neu)") + "</li>";
+                " · " + (e.erwartet ? (e.erwartetVergangen ? '<span class="pill rot">erwartet war am ' + U.datum(e.erwartet) + " – noch offen</span>" : "erwartet " + U.datum(e.erwartet)) + " <small>(Fälligkeit " + (e.median >= 0 ? "+ " : "− ") + Math.abs(e.median) + (Math.abs(e.median) === 1 ? " Tag" : " Tage") + (e.unsicher ? ", unsicher" : "") + ")</small>" : e.ohneFaelligkeit ? "erwartet: ohne Fälligkeitsdatum nicht schätzbar" : "erwartet: noch nicht schätzbar (neu)") + "</li>";
             }).join("") + "</ul>";
         }).join("") : '<p class="still">Keine offenen Rechnungen.</p>') + "</section>";
     var proz = +K.ctx.betrieb.ruecklage_prozent || 0;
