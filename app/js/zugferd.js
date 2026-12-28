@@ -96,8 +96,8 @@
       });
     };
     K._pdfLib = Promise.all([
-      laden("vendor/pdf-lib-1.17.1.min.js?v=20261228-37", function () { return !!window.PDFLib; }),
-      laden("vendor/fontkit-1.1.1.umd.min.js?v=20261228-37", function () { return !!window.fontkit; })
+      laden("vendor/pdf-lib-1.17.1.min.js?v=20261228-38", function () { return !!window.PDFLib; }),
+      laden("vendor/fontkit-1.1.1.umd.min.js?v=20261228-38", function () { return !!window.fontkit; })
     ]).catch(function () {
       K._pdfLib = null;   // Fehlversuch nicht merken: nächster Export darf es erneut versuchen
       throw new Error("Die PDF-Bibliothek für den ZUGFeRD-Export konnte nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen – ohne Netz geht der Export nur, wenn er auf diesem Gerät schon einmal online lief.");

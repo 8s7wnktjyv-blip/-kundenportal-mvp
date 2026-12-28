@@ -396,8 +396,10 @@ details.hilfe summary::after { content: "+"; margin-left: auto; font-size: 22px;
 /* ---------- Lager und Finanzen ---------- */
 .karte.warnung { border-left: 4px solid var(--warn, #c77700); }
 .hinweis { padding: 10px 14px; border-radius: 12px; background: var(--signal-soft); color: var(--text); }
-.fv-balken { display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; align-items: end; height: 170px; padding: 8px 0 0; }
-.fv-w { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 0; }
+/* minmax(0,1fr): Datums-Labels dürfen die 13 Spalten nie über die Kartenbreite
+   drücken (sonst seitlicher Überlauf am Handy, je nach Schriftbreite). */
+.fv-balken { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 6px; align-items: end; height: 170px; padding: 8px 0 0; margin-bottom: 34px; }
+.fv-w { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 0; min-width: 0; }
 .fv-oben, .fv-unten { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .fv-oben { flex: 1; justify-content: flex-end; } .fv-unten { height: 0; justify-content: flex-start; }
 .fv-balken.mit-minus .fv-oben, .fv-balken.mit-minus .fv-unten { flex: 1; height: auto; }
