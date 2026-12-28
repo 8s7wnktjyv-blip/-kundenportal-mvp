@@ -171,7 +171,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(-
 /* ---------- App-Rahmen: PC schwebende Glas-Seitenleiste ---------- */
 .leiste{position:sticky;top:0;z-index:40;border-radius:0 0 22px 22px;border-top:0}
 .leiste-rechts{display:flex;align-items:center;gap:10px}
-.theme-knopf{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--text);cursor:pointer;flex:none}
+.theme-knopf{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--text);cursor:pointer;flex:none;background:var(--glas);border:.5px solid var(--glas-kante)}
 .zurueck-knopf{width:44px;height:44px;border-radius:50%;display:none;place-items:center;font-size:20px;color:var(--text);text-decoration:none;flex:none}
 @media (min-width:861px){
   .app-body #app{grid-template-columns:252px minmax(0,1fr)}
@@ -320,7 +320,7 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.18)}
 .chk{min-height:44px;align-items:center}
 .haken-anim{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--erledigt);color:#fff;font-weight:700;animation:haken .22s ease}
 @keyframes haken{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-.inhalt{animation:seite-rein .2s ease}
+.inhalt{animation:seite-rein .2s ease}.inhalt:focus{outline:none}
 @keyframes seite-rein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* ---------- Anmeldung & Portal ---------- */
@@ -437,3 +437,7 @@ html.motion .einblenden:nth-child(3){transition-delay:.12s}
   body::before,.unten,.plus-knopf,.plus-blatt,.nav,.leiste,.site-header,.site-tabbar{display:none!important}
   body{background:#fff;color:#000}.karte,.panel{box-shadow:none;border:1px solid #ccc}
 }
+
+.checkliste .fortschritt i,.checkliste progress,.sc-fortschritt i{background:var(--fill)!important}
+
+.fortschritt span{background:var(--fill)!important}
