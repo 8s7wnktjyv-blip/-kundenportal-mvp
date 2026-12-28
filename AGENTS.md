@@ -63,7 +63,7 @@ Neue Ideen nicht bauen, sondern in `docs/NACH-LAUNCH.md` eintragen.
 - Datenbank-Änderungen als neue Migration **und** als `supabase/Kundario_Update_NNN.sql`, mehrfach ausführbar, auf frischem Postgres und auf dem vorherigen Stand getestet.
 - Die App muss ohne das neue Update weiterlaufen, bis Dominik es eingespielt hat.
 - Neue Lager- oder Buchungsdaten nie direkt überschreiben, immer als Bewegung buchen.
-- Design beibehalten: `app/design.css`, `css/site-design.css`, `css/demo-design.css` (Farben immer in allen drei).
+- Design 2027 nach Bikey-Vorbild: gemeinsame Werte nur in `css/design-2027.css` (eine Stelle für App, Portal, Demo inkl. Hausverwaltung/Makler, Website und Anmeldung). Hintergrund #F5F5F7 mit blauem Schleier (nie über Menüs), dunkel #0B0B0C, Systemschrift, Titel 34 px, Karten halbtransparent Radius 22–26, Glas-Blur nur Menüs/Kopf/Fenster/Eingaben, Hauptknopf schwarz als Pille (dunkel hell), Altes Rotbraun überall verboten, Orange nur Logo/aktiv/Plus, Rot/Gelb/Grün nur Signal, Bereichs-Icons 42×42 Radius 14 mit 16 % Tönung, Übergänge 150–250 ms, `prefers-reduced-motion` schaltet Bewegung ab. PC schwebende Glas-Seitenleiste, Handy schwebende Glas-Leiste unten plus runder Plus-Knopf. Keine Funktion und kein Menüpunkt entfällt durch Design.
 - Website bewirbt nur, was läuft; alles andere als „geplant“ kennzeichnen.
 
 ## 7. Arbeitsweise

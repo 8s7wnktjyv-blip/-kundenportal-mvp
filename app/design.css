@@ -1,41 +1,9 @@
-/* =====================================================================
-   Kundario Design 2026 – „Präzision“
-   Ruhig, kontrastreich, eine Farbe = eine Bedeutung. Liegt über app.css.
-   Konzept und Begründung: unterlagen/Kundario_Designkonzept (privates Archiv).
-   ===================================================================== */
+/* Bausteine dieser Ansicht. Alle gemeinsamen Werte (Farben, Glas, Radien)
+   stehen nur in css/design-2027.css – Design 2027 nach Bikey-Vorbild. */
 @font-face { font-family: "Inter"; src: url("../fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
-:root, :root[data-theme="light"] {
-  /* Flächen */
-  --bg: #F4F5F7; --surface: #FFFFFF; --soft: #EEF0F3; --sunken: #E9ECF0;
-  --line: #E3E6EA; --line-strong: #CDD2D8;
-  /* Text */
-  --text: #111418; --text-2: #3F4750; --muted: #525B65; --faint: #5F6872;
-  /* Aktion (nur für die eine Hauptaktion je Bereich) */
-  --signal: #A83A08; --signal-dark: #8F3106; --signal-hover: #A3360A; --on-signal: #FFFFFF; --signal-text: #B33C0B; --signal-soft: #FCEEE6; --signal-border: #F2B48F; --marke: #E8620F;
-  /* Status – nur als Punkt, Rand oder Text, nie als große Fläche */
-  --kritisch: #C62828; --kritisch-soft: #FDECEC;
-  --heute: #B45309;    --heute-soft: #FEF3E2;
-  --laeuft: #1D4ED8;   --laeuft-soft: #E8EEFD;
-  --erledigt: #15803D; --erledigt-soft: #E8F5EC;
-  --ok: var(--erledigt); --ok-soft: var(--erledigt-soft); --warn: var(--heute); --warn-soft: var(--heute-soft); --rot: var(--kritisch); --rot-soft: var(--kritisch-soft); --info: var(--laeuft); --info-soft: var(--laeuft-soft);
-  /* Navigation */
-  --nav: #15181C; --nav-text: #E6E8EB; --nav-muted: #B9C0C9; --nav-hover: #232830;
-  /* Form */
-  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
-  --schatten-1: 0 1px 2px rgba(17, 20, 24, .05);
-  --schatten-2: 0 1px 2px rgba(17, 20, 24, .04), 0 4px 12px rgba(17, 20, 24, .06);
-  --schatten-3: 0 16px 40px rgba(17, 20, 24, .18), 0 2px 6px rgba(17, 20, 24, .08);
-  --fokus: 0 0 0 3px rgba(194, 65, 12, .22);
-  --header-bg: rgba(255, 255, 255, .92);
-}
-:root[data-theme="dark"] {
-  --bg: #0E1013; --surface: #171A1F; --soft: #1F2329; --sunken: #121418; --line: #2A2F36; --line-strong: #3A4049;
-  --text: #EDEFF2; --text-2: #C2C8CF; --muted: #B4BCC6; --faint: #9AA3AE;
-  --signal: #F0702A; --signal-hover: #FF8A47; --on-signal: #1A0C02; --signal-text: #FF9D5C; --signal-soft: rgba(240, 112, 42, .14); --signal-border: rgba(240, 112, 42, .45);
-  --kritisch: #F87171; --kritisch-soft: rgba(248, 113, 113, .12); --heute: #FBBF24; --heute-soft: rgba(251, 191, 36, .12); --laeuft: #93B4FF; --laeuft-soft: rgba(147, 180, 255, .12); --erledigt: #4ADE80; --erledigt-soft: rgba(74, 222, 128, .12);
-  --nav: #0B0D10; --nav-hover: #1A1E24; --header-bg: rgba(23, 26, 31, .92);
-}
+
+
 
 /* ---------- Grundlagen ---------- */
 body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.5; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
